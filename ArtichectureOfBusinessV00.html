@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Thinking &amp; Decision Systems Architecture — 2027 V01</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#080d2b;--cd:#121a4a;--cd2:#1a2360;--ink:#eef0ff;--mut:#9aa3d6;--go:#e0bb6e;--pu:#8b5cf6;--aq:#7fd6d1;--ln:#2b3680;--ok:#3ecf8e;--bad:#ff6b8b;--warn:#f5b84a}
+body.l{--bg:#f2f4fb;--cd:#fff;--cd2:#eef1fb;--ink:#14194a;--mut:#5b6494;--ln:#d6dbf2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#2a1a6e 0,transparent 45%),var(--bg);color:var(--ink);font:14px/1.8 Vazirmatn,Tahoma,sans-serif}
+body.l{background:var(--bg)}
+header{padding:20px 16px 12px;text-align:center;border-bottom:2px solid var(--go);background:linear-gradient(135deg,#0a1240,#2b1766 60%,#0f4a52)}
+header h1{margin:0;font-size:22px;color:var(--go);letter-spacing:.3px}header p{margin:2px 0;color:var(--aq);font-size:12px;direction:ltr}header small{color:#cfd3ff}
+.bar{position:sticky;top:0;z-index:20;background:var(--cd);border-bottom:1px solid var(--ln);padding:6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+button,select{font:inherit;border-radius:9px;border:1px solid var(--go);background:linear-gradient(135deg,#e0bb6e,#b98b3a);color:#1a1230;padding:5px 11px;font-weight:600;cursor:pointer}
+button.s,select{background:transparent;color:var(--go)}select{padding:4px}
+#q{background:var(--cd2);color:var(--ink);border:1px solid var(--ln);border-radius:9px;padding:5px 10px;font:inherit;width:140px}
+nav{display:flex;gap:4px;overflow:auto;padding:8px;background:var(--cd2);position:sticky;top:46px;z-index:19}
+nav button{white-space:nowrap;background:transparent;color:var(--mut);border:1px solid transparent}
+nav button.on{background:linear-gradient(135deg,var(--pu),#5b34c9);color:#fff;border-color:var(--go)}
+main{max-width:1150px;margin:auto;padding:12px}.tab{display:none}.tab.on{display:block}
+h2{color:var(--go);margin:6px 0 10px;font-size:18px}h2:after{content:"";display:block;width:60px;height:3px;background:linear-gradient(90deg,var(--pu),var(--aq));margin-top:3px;border-radius:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cd,.k{background:linear-gradient(160deg,var(--cd),var(--cd2));border:1px solid var(--ln);border-top:3px solid var(--go);border-radius:14px;padding:12px;position:relative;box-shadow:0 6px 18px #0004}
+.k{text-align:center;border-top-color:var(--aq)}.k b{display:block;font-size:22px;color:var(--aq)}.k span{color:var(--mut);font-size:12px}
+.k.ok b{color:var(--ok)}.k.bad b{color:var(--bad)}.k.w b{color:var(--warn)}
+label{display:block;font-size:11px;color:var(--mut);margin-top:6px}
+input,textarea,select.f{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:5px 8px;font:inherit}
+body.l input,body.l textarea{background:#fff}textarea{min-height:52px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--pu)}input.err{border-color:var(--bad);background:#ff6b8b22}
+.x{position:absolute;left:8px;top:8px;background:transparent;color:var(--bad);border:0;padding:0 6px}
+.pb{height:7px;background:var(--bg);border-radius:6px;margin-top:4px;overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--pu),var(--aq))}
+.add{margin:12px 0}.note{font-size:12px;color:var(--mut)}.warn{background:#f5b84a22;border:1px solid var(--warn);border-radius:10px;padding:6px 10px;font-size:12px;margin:8px 0}
+.tag{display:inline-block;background:var(--pu);color:#fff;border-radius:20px;padding:0 9px;font-size:11px}
+.road{position:relative;padding:6px 0}.road:before{content:"";position:absolute;right:19px;top:0;bottom:0;width:3px;background:linear-gradient(var(--go),var(--pu),var(--aq))}
+.st{position:relative;margin:0 46px 12px 0}.st .pin{position:absolute;right:-46px;top:6px;width:30px;height:30px;border-radius:50%;background:var(--go);color:#1a1230;text-align:center;line-height:30px;font-weight:800;border:3px solid var(--bg)}
+.bars div{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px}.bars b{width:70px;color:var(--mut);font-weight:400}.bars i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--pu),var(--aq));display:block}
+.z{border-radius:14px;padding:12px;text-align:center;font-weight:800;margin:10px 0;border:1px solid var(--go)}
+#toast{position:fixed;bottom:14px;right:50%;transform:translateX(50%);background:var(--go);color:#1a1230;padding:8px 16px;border-radius:12px;display:none;z-index:99;max-width:90%}
+.lock{filter:blur(8px);pointer-events:none}
+@media print{.bar,nav,.add,.x,header small{display:none!important}.tab{display:block!important;page-break-after:always}body{background:#fff;color:#000}.cd,.k{box-shadow:none;background:#fff;color:#000}input,textarea{border:0;background:none;color:#000}}
+</style></head><body>
+<header><h1>معمار سیستم‌های فکری و تصمیم‌گیری کسب‌وکار</h1><p>Business Thinking &amp; Decision Systems Architecture</p><small>Strategic Roadmap | Financial Intelligence | AI | Risk | Global Growth — ۲۰۲۷ • V01</small></header>
+<div class="bar">
+<input id="q" placeholder="🔍 جست‌وجو">
+<button onclick="saveFile()">💾 ذخیره در فایل</button><button class="s" onclick="expJSON()">⬇ JSON</button><button class="s" onclick="$('#imp').click()">⬆ ورود JSON</button><input type="file" id="imp" accept=".json" hidden>
+<button class="s" onclick="csv()">CSV تب</button><button class="s" onclick="print()">🖨 PDF/چاپ</button>
+<select id="unit" onchange="S.unit=this.value;go()"><option value="m">میلیون ت</option><option value="b">میلیارد ت</option><option value="t">تومان</option></select>
+<button class="s" onclick="document.body.classList.toggle('l');S.light=document.body.classList.contains('l')">🌓</button>
+<button class="s" onclick="rst()">↩</button></div>
+<nav id="nav"></nav>
+<main id="M"></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fa=n=>isFinite(n)?(+n).toLocaleString('fa-IR',{maximumFractionDigits:1}):'—';
+const en=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3200)};
+const ST=['برنامه‌ریزی‌شده','در جریان','انجام‌شده','متوقف'];
+const C={
+goals:[['t','عنوان هدف'],['a','شرح'],['s','وضعیت',ST],['p','پیشرفت ٪'],['t','مسئول'],['t','شاخص موفقیت']],
+months:[['t','ماه / دوره'],['t','هدف اصلی'],['a','اقدامات اجرایی'],['t','منابع موردنیاز'],['n','هزینه پیش‌بینی (م.ت)'],['t','خروجی قابل تحویل'],['t','شاخص موفقیت'],['t','ریسک‌ها'],['t','اقدام اصلاحی'],['t','مسئول'],['d','مهلت'],['s','وضعیت',ST],['p','پیشرفت ٪']],
+partners:[['t','نقش'],['t','نام و مشخصات'],['t','منبع معرفی'],['t','حوزه فعالیت'],['a','مسئله / نیاز'],['a','ارزش همکاری'],['s','وضعیت ارتباط',['شناسایی','اولین تماس','جلسه انجام شد','مذاکره','همکاری قطعی','متوقف']],['d','تاریخ آخرین جلسه'],['a','اقدام بعدی'],['p','احتمال همکاری ٪'],['n','ارزش اقتصادی احتمالی (م.ت)']],
+products:[['t','محصول'],['a','ویژگی‌ها'],['a','نقشه توسعه'],['s','نسخه MVP',['طراحی','در ساخت','آماده آزمون','منتشرشده']],['n','هزینه ساخت (م.ت)'],['n','زمان توسعه (ماه)'],['p','وضعیت فنی ٪'],['n','مشتریان آزمایشی'],['p','نرخ استفاده ٪'],['n','درآمد ماهانه (م.ت)'],['n','هزینه نگهداری (م.ت)'],['p','نرخ تمدید ٪'],['p','حاشیه سود ٪'],['a','بازخورد مشتری'],['n','خطاهای باز'],['a','برنامه توسعه بعدی']],
+risks:[['t','ریسک'],['n','احتمال (۱-۵)'],['n','شدت (۱-۵)'],['n','مواجهه مالی (م.ت)'],['a','راهکار پیشگیری'],['a','برنامه پاسخ'],['t','مسئول پیگیری']],
+kpis:[['t','شاخص'],['n','هدف'],['n','مقدار واقعی'],['a','اقدام اصلاحی']],
+horizons:[['t','افق'],['a','چشم‌انداز'],['a','مدل درآمدی'],['a','توسعه جغرافیایی'],['a','ساختار مالکیت'],['a','نیاز سرمایه‌ای'],['a','زیرساخت انسانی'],['a','ریسک‌های اصلی'],['n','درآمد شرکت (میلیون $)'],['n','سود شرکت (میلیون $)'],['n','درآمد شخصی (میلیون $)'],['n','ثروت خالص (میلیون $)'],['a','سناریوی خوش‌بینانه'],['a','سناریوی پایه'],['a','سناریوی بدبینانه']],
+caps:[['t','سناریو'],['n','سرمایه کل (میلیارد ت)'],['n','ذخیره زندگی (میلیارد ت)'],['n','سهم مالکیت سرمایه‌گذار ٪'],['n','مدت بازپرداخت (ماه)'],['n','نرخ هزینه فرصت سالانه ٪'],['n','تعهدشده (میلیارد ت)'],['n','دریافت‌شده (میلیارد ت)'],['a','تعهدات قراردادی']]};
+const FIN=[['rec','درآمد تکرارشونده ماهانه'],['cons','درآمد خدمات مشاوره'],['varp','هزینه متغیر ٪ از درآمد'],['fixed','هزینه ثابت'],['sal','حقوق و دستمزد'],['dev','هزینه توسعه محصول'],['living','هزینه زندگی'],['debt','اقساط بدهی و هزینه تأمین مالی'],['tax','مالیات ٪ از سود'],['cash','موجودی نقد'],['recv','مطالبات'],['payb','بدهی‌ها'],['infl','تورم ٪'],['fx','افزایش نرخ ارز ٪ (اثر بر هزینه توسعه)'],['salg','رشد حقوق ٪'],['price','تغییر قیمت فروش ٪'],['drop','افت تقاضا ٪'],['delay','تأخیر وصول (روز)'],['rsv','حداقل ذخیره نقدی (ماه هزینه)'],['buf','ذخیره زمانی برنامه ٪ (۱۰–۱۵)'],['t1','آستانه ۱ ٪'],['t2','آستانه ۲ ٪'],['t3','آستانه ۳ ٪']];
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const MG=['تثبیت هویت و تعریف ۴ شریک هدف','ساخت زیرساخت مالی و حقوقی','طراحی MVP محصول اول','جلسات حضوری با شرکای هدف','توسعه Business Health Intelligence','آزمون با مشتریان پایلوت','ساخت Financial Command Center','جذب سرمایه اولیه','توسعه Strategic Decision OS','تجاری‌سازی و فروش','اعتبارسنجی مدل مالی','بازنگری و برنامه سال بعد'];
+const DEF=()=>({unit:'m',light:0,sample:1,
+goals:[['تثبیت جایگاه معمار سیستم‌های تصمیم‌گیری و ارتباط با ۴ فرد قدرتمند و ثروتمند واقعی خارج از فضای تبلیغات مجازی'],['ایجاد زیرساخت سخت‌افزاری، نرم‌افزاری، سرمایه‌ای، انسانی و حقوقی'],['ساخت سه محصول هوش مصنوعی: Business Health Intelligence، Financial Command Center، Strategic Decision Intelligence OS'],['درآمد شخصی پایدار ماهانه ۴۰۰ میلیون تومان (جدا از درآمد و سود شرکت و بازگشت سرمایه سرمایه‌گذار)'],['مسیر جهانی (چشم‌انداز بلندپروازانه، نیازمند سناریوسازی): درآمد ۱ میلیارد $ سال ۵، ثروت ۱ میلیارد $ سال ۱۰، درآمد ۱ تریلیون $ سال ۱۵، ثروت ۱ تریلیون $ سال ۲۰']].map(g=>({'0':g[0],'2':'برنامه‌ریزی‌شده','3':0})),
+months:MG.map((g,i)=>({'0':MN[i]+' ۱۴۰۶','1':g,'4':0,'11':'برنامه‌ریزی‌شده','12':0})),
+partners:['سرمایه‌گذار و مالک کسب‌وکار','سرمایه‌گذار مالی','شریک فناوری','شریک توسعه بازار'].map(r=>({'0':r,'6':'شناسایی','9':0})),
+products:['Business Health Intelligence','Financial Command Center','Strategic Decision Intelligence OS'].map(n=>({'0':n,'3':'طراحی','6':0})),
+risks:[['کاهش فروش',3,4,500],['افزایش تورم',4,3,300],['نوسان ارز',3,3,200],['تأخیر وصول مطالبات',3,3,400],['از دست دادن مشتری اصلی',2,5,600],['اختلال فناوری',2,4,200],['شکست محصول',3,4,800],['تأخیر سرمایه‌گذار',3,4,1000],['ریسک حقوقی',2,4,300],['ریسک امنیت داده',2,5,400],['فورس‌ماژور',1,5,500]].map(r=>({'0':r[0],'1':r[1],'2':r[2],'3':r[3]})),
+kpis:['درآمد ماهانه','درآمد تکرارشونده','سود عملیاتی','سود خالص','جریان نقدی','نقطه سربه‌سر','پوشش نقطه سربه‌سر ٪','ذخیره نقدی','نرخ تمدید ٪','نرخ تبدیل فروش ٪','هزینه جذب مشتری','ارزش طول عمر مشتری','درصد تکمیل محصولات ٪','خطای پیش‌بینی ٪','تعداد روابط راهبردی','سرمایه تعهدشده','سرمایه دریافت‌شده','پیشرفت نقشه‌راه ٪'].map(k=>({'0':k,'1':0,'2':0})),
+horizons:[5,10,15,20].map((y,i)=>({'0':'افق '+y+' ساله','8':[1000,0,0,0][i]*0,'9':0,'10':0,'11':0})),
+caps:[['حداقلی',14],['پایه',21],['توسعه‌ای',30]].map(c=>({'0':c[0],'1':c[1],'2':10,'3':0,'4':0,'5':0,'6':0,'7':0})),
+capSel:1,periods:[['۶ماهه ۱: زیرساخت و اعتبارسنجی'],['۶ماهه ۲: رشد و تجاری‌سازی'],['۳ماهه ۱: طراحی'],['۳ماهه ۲: ساخت'],['۳ماهه ۳: توسعه'],['۳ماهه ۴: تجاری‌سازی']].map(p=>({'0':p[0]})),
+fin:{rec:800,cons:1200,varp:25,fixed:400,sal:900,dev:600,living:300,debt:100,tax:10,cash:6000,recv:1500,payb:500,infl:0,fx:0,salg:0,price:0,drop:0,delay:30,rsv:6,buf:12,t1:80,t2:100,t3:120,bt:'eco'}});
+C.periods=[['t','عنوان دوره'],['a','هدف دوره'],['a','خروجی قابل تحویل'],['t','مسئول']];
+let S=DEF();
+try{const r=localStorage.getItem('rm2027');if(r)S=Object.assign(DEF(),JSON.parse(r))}catch(e){}
+const TABS=[['dash','📊 داشبورد'],['goals','🎯 اهداف'],['months','📅 تقویم ۱۲ ماهه'],['periods','🗓 دوره‌ها (۶ و ۳ ماهه)'],['charts','📉 نمودارها'],['partners','🤝 شرکا'],['products','🧩 محصولات'],['fin','💹 موتور مالی'],['caps','🏦 سرمایه'],['risks','⚠️ ریسک'],['kpis','📈 KPI'],['horizons','🌍 افق‌های ۵–۲۰ ساله'],['help','📘 راهنما']];
+function calcFin(f,reserveCap,opp,exp){const g=k=>+f[k]||0,cmr=1-g('varp')/100;
+ const rev=(g('rec')+g('cons'))*(1+g('price')/100)*(1-g('drop')/100);
+ const fixOp=g('fixed')*(1+g('infl')/100)+g('sal')*(1+g('salg')/100)+g('dev')*(1+g('infl')/100)*(1+g('fx')/100);
+ const bu=1+g('buf')/100,div=cmr>0?cmr:NaN;
+ const op=fixOp*bu/div,cash=(fixOp*bu+g('debt')+g('living'))/div,eco=(fixOp*bu+g('debt')+g('living')+(opp||0))/div;
+ const oprofit=rev*cmr-fixOp,flow=rev*cmr-fixOp-g('debt')-g('living'),net=oprofit>0?oprofit*(1-g('tax')/100):oprofit;
+ const burn=flow<0?-flow:0,run=burn>0?g('cash')/burn:Infinity,mon=fixOp+g('debt')+g('living');
+ return{rev,cmr,fixOp,op,cash,eco,oprofit,net,flow,run,wc:rev*g('delay')/30,gateCash:g('cash')>=g('rsv')*mon,gateRisk:(exp||0)<=g('cash')*0.5,bep:{op,cash,eco}[f.bt||'eco'],cov:{op:rev/op,cash:rev/cash,eco:rev/eco}}}
+function F(){const c=S.caps[S.capSel]||{},biz=((+c[1]||0)-(+c[2]||0))*1000,opp=biz*(+c[5]||0)/1200;
+ const exp=S.risks.reduce((a,r)=>a+(+r[3]||0)*((+r[1]||0)*(+r[2]||0))/25,0);return calcFin(S.fin,0,opp,exp)}
+function money(v){const u=S.unit;return u=='b'?fa(v/1000)+' میلیارد ت':u=='t'?fa(v*1e6)+' تومان':fa(v)+' میلیون ت'}
+function zone(p){const f=S.fin;return p<f.t1?['بازنگری اساسی','var(--bad)']:p<f.t2?['رفع اشکال و تثبیت','var(--warn)']:p<f.t3?['رشد کنترل‌شده','var(--aq)']:['بررسی تجاری‌سازی و توسعه','var(--ok)']}
+const avg=(a,k)=>a.length?a.reduce((s,x)=>s+(+x[k]||0),0)/a.length:0;
+function build(){$('#nav').innerHTML=TABS.map((t,i)=>`<button data-t="${t[0]}" class="${i?'':'on'}">${t[1]}</button>`).join('');
+ $('#M').innerHTML=TABS.map((t,i)=>`<section class="tab ${i?'':'on'}" id="t_${t[0]}"></section>`).join('');
+ $('#unit').value=S.unit;document.body.classList.toggle('l',!!S.light)}
+function card(k,it,i){const c=C[k];let extra='';
+ if(k=='risks')extra=`<div class="tag" style="background:${(it[1]*it[2])>=15?'var(--bad)':(it[1]*it[2])>=8?'var(--warn)':'var(--ok)'}">امتیاز ${fa((it[1]||0)*(it[2]||0))}</div>`;
+ if(k=='kpis'){const d=+it[1]?(it[2]-it[1])/it[1]*100:0;extra=`<div class="tag">انحراف ${fa(d)}٪</div>`}
+ return `<div class="cd" data-i="${i}"><button class="x" data-del="${k}:${i}">✕</button>${extra}`+c.map((f,j)=>{const v=it[j]??'',a=`data-k="${k}" data-i="${i}" data-f="${j}"`;
+  if(f[0]=='a')return `<label>${f[1]}</label><textarea ${a}>${v}</textarea>`;
+  if(f[0]=='s')return `<label>${f[1]}</label><select class="f" ${a}>${f[2].map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')}</select>`;
+  if(f[0]=='p')return `<label>${f[1]}</label><input ${a} inputmode="decimal" value="${v}"><div class="pb"><i style="width:${Math.min(100,+v||0)}%"></i></div>`;
+  return `<label>${f[1]}</label><input ${a} ${f[0]=='n'?'inputmode="decimal"':''} value="${v}">`}).join('')+'</div>'}
+function list(k,t){return `<h2>${t}</h2><div class="grid">${S[k].map((x,i)=>card(k,x,i)).join('')}</div><button class="add" data-add="${k}">＋ افزودن</button>`}
+function render(){const F0=F(),f=S.fin,z=zone(F0.cov[f.bt]*100);
+ const capT=S.caps.reduce((a,c)=>a+(+c[6]||0),0),capR=S.caps.reduce((a,c)=>a+(+c[7]||0),0);
+ const mp=avg(S.months,12),pp=avg(S.products,6),rel=S.partners.filter(p=>['همکاری قطعی','مذاکره'].includes(p[6])).length;
+ const k=(l,v,c='')=>`<div class="k ${c}"><b>${v}</b><span>${l}</span></div>`;
+ $('#t_dash').innerHTML=`<h2>داشبورد مدیریتی</h2>${S.sample?'<div class="warn">⚠️ ارقام این نسخه <b>نمونه</b> هستند، نه واقعی. آن‌ها را در تب‌ها با اعداد خودتان جایگزین کنید.</div>':''}
+ <div class="grid">${k('پیشرفت نقشه‌راه ۱۲ ماهه',fa(mp)+'٪')}${k('پوشش نقطه سربه‌سر ('+{op:'عملیاتی',cash:'نقدی',eco:'اقتصادی'}[f.bt]+')',fa(F0.cov[f.bt]*100)+'٪',F0.cov[f.bt]>=1?'ok':'bad')}${k('درآمد ماهانه (تعدیل‌شده)',money(F0.rev))}${k('سود عملیاتی',money(F0.oprofit),F0.oprofit>=0?'ok':'bad')}${k('سود خالص',money(F0.net),F0.net>=0?'ok':'bad')}${k('جریان نقدی ماهانه',money(F0.flow),F0.flow>=0?'ok':'bad')}${k('ذخیره نقدی',money(+f.cash))}${k('تکمیل محصولات',fa(pp)+'٪')}${k('روابط راهبردی فعال',fa(rel)+' از '+fa(S.partners.length))}${k('سرمایه تعهدشده',fa(capT)+' میلیارد')}${k('سرمایه دریافت‌شده',fa(capR)+' میلیارد')}${k('ریسک‌های بحرانی (امتیاز ≥۱۵)',fa(S.risks.filter(r=>r[1]*r[2]>=15).length),'w')}</div>
+ <div class="z" style="color:${z[1]}">منطقه تصمیم: ${z[0]}</div>
+ <div class="grid"><div class="cd"><b>شروط مستقل توسعه</b><p>${F0.gateCash?'✅':'❌'} نقدینگی و ذخیره نقدی ≥ ${fa(f.rsv)} ماه هزینه<br>${F0.gateRisk?'✅':'❌'} مواجهه ریسک موزون ≤ ۵۰٪ نقد<br>${F0.cov[f.bt]>=1?'✅':'❌'} پوشش سربه‌سر ≥ ۱۰۰٪<br>مدت دوام نقدی: ${isFinite(F0.run)?fa(F0.run)+' ماه':'بدون مصرف نقد'}</p></div>
+ <div class="cd"><b>پیشرفت ماهانه</b><div class="bars">${S.months.map(m=>`<div><b>${(m[0]||'').split(' ')[0]}</b><i style="width:${Math.min(100,+m[12]||0)*.6}%"></i> ${fa(+m[12]||0)}٪</div>`).join('')}</div></div>
+ <div class="cd"><b>مسیر اهداف</b><div class="road">${S.goals.map((g,i)=>`<div class="st"><span class="pin">${fa(i+1)}</span>${(g[0]||'').slice(0,70)}…<div class="pb"><i style="width:${+g[3]||0}%"></i></div></div>`).join('')}</div></div></div>
+ <p class="note">آخرین به‌روزرسانی: ${S.upd?new Date(S.upd).toLocaleString('fa-IR'):'—'}</p>`;
+ $('#t_goals').innerHTML=list('goals','اهداف کلان');$('#t_months').innerHTML=list('months','تقویم استراتژیک (۱۲ ماه) — شش‌ماهه‌ها، سه‌ماهه‌ها و ماهانه');
+ $('#t_partners').innerHTML=`<h2>چهار شریک راهبردی <button class="s" onclick="lockP()">🔒 قفل</button></h2><div class="warn">اطلاعات این تب حساس است؛ قفل فقط مانع نمایش اتفاقی است و رمزنگاری قوی نیست.</div><div class="${S.pin&&!window.unl?'lock':''}">${list('partners','')}</div>`;
+ $('#t_products').innerHTML=list('products','سه محصول هوش مصنوعی');
+ $('#t_fin').innerHTML=`<h2>موتور مالی و نقطه سربه‌سر (مبالغ: میلیون تومان در ماه)</h2><div class="cd"><div class="grid">${FIN.map(x=>`<div><label>${x[1]}</label><input data-fin="${x[0]}" inputmode="decimal" value="${f[x[0]]}"></div>`).join('')}<div><label>نوع BEP برای منطقه تصمیم</label><select class="f" data-fin="bt"><option value="op" ${f.bt=='op'?'selected':''}>عملیاتی</option><option value="cash" ${f.bt=='cash'?'selected':''}>نقدی</option><option value="eco" ${f.bt=='eco'?'selected':''}>اقتصادی</option></select></div></div></div>
+ <h2>نتایج</h2><div class="grid">${k('BEP عملیاتی',money(F0.op))}${k('BEP نقدی',money(F0.cash))}${k('BEP اقتصادی (با هزینه فرصت)',money(F0.eco))}${k('پوشش عملیاتی',fa(F0.cov.op*100)+'٪')}${k('پوشش نقدی',fa(F0.cov.cash*100)+'٪')}${k('پوشش اقتصادی',fa(F0.cov.eco*100)+'٪')}${k('نیاز سرمایه در گردش (تأخیر وصول)',money(F0.wc))}${k('نسبت حاشیه مشارکت',fa(F0.cmr*100)+'٪')}</div>
+ <p class="note">BEP = هزینه ثابت ÷ نسبت حاشیه مشارکت؛ پوشش = درآمد ÷ BEP. هزینه ثابت با ذخیره زمانی/بافر تعدیل می‌شود. BEP نقدی اقساط و هزینه زندگی را و BEP اقتصادی علاوه بر آن‌ها هزینه فرصت سرمایه را دارد. محاسبات قطعی‌اند و خروجی هوش مصنوعی نیستند.</p><button onclick="selfTest()">🧪 آزمون اعتبارسنجی محاسبات</button>`;
+ $('#t_caps').innerHTML=list('caps','سناریوهای سرمایه (میلیارد تومان)')+`<div class="cd"><label>سناریوی فعال در موتور مالی</label><select class="f" data-cap>${S.caps.map((c,i)=>`<option value="${i}" ${i==S.capSel?'selected':''}>${c[0]}</option>`).join('')}</select><p>سرمایه عملیاتی = کل − ذخیره زندگی: <b>${fa(((+(S.caps[S.capSel]||{})[1]||0)-(+(S.caps[S.capSel]||{})[2]||0)))} میلیارد ت</b></p><p class="note">هیچ بازده تضمین‌شده‌ای برای سرمایه‌گذار فرض نشده است. بازپرداخت، سهم مالکیت، هزینه فرصت و تعهدات قراردادی جدا ثبت می‌شوند.</p></div>`;
+ $('#t_risks').innerHTML=list('risks','ماتریس ریسک')+`<p class="note">مواجهه موزون: ${money(S.risks.reduce((a,r)=>a+(+r[3]||0)*(r[1]*r[2])/25,0))}</p>`;
+ $('#t_kpis').innerHTML=list('kpis','KPI — هدف، واقعی، انحراف');
+ $('#t_horizons').innerHTML=list('horizons','نقشه‌راه ۵، ۱۰، ۱۵ و ۲۰ ساله')+'<p class="note">چشم‌اندازها بلندپروازانه‌اند و پیش‌بینی قطعی نیستند. درآمد شرکت، سود شرکت، درآمد شخصی و ثروت خالص جدا ثبت می‌شوند.</p>';
+ $('#t_help').innerHTML=`<h2>راهنما</h2><div class="cd"><p><b>ویرایش:</b> همه فیلدها مستقیم قابل ویرایش‌اند و در مرورگر خودکار ذخیره می‌شوند.</p><p><b>ذخیره روی ویندوز:</b> «💾 ذخیره در فایل» (Chrome/Edge) فایل JSON را روی دیسک می‌نویسد؛ «⬇ JSON» پشتیبان دانلودی است.</p><p><b>گوشی:</b> «⬇ JSON» را بزنید تا در پوشه دانلود ذخیره شود و با «⬆ ورود JSON» برگردانید. فایل HTML را هم نگه دارید.</p><p><b>PDF:</b> «چاپ» و سپس Save as PDF. <b>CSV:</b> جدول تب فعال.</p><p class="warn">ذخیره‌سازی مرورگر امن نیست: داده مالی و شخصی فقط محلی است. با پاک شدن داده مرورگر از بین می‌رود؛ هفتگی پشتیبان بگیرید. نسخه تجاری: Backend، پایگاه داده امن، احراز هویت، سطح دسترسی و نسخه پشتیبان لازم است.</p></div>`;
+ renderV1();applyQ()}
+function go(){render()}
+let tm;function persist(){S.upd=Date.now();clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem('rm2027',JSON.stringify(S))}catch(e){toast('ذخیره مرورگر ناموفق بود')}},300)}
+function applyQ(){const q=en($('#q').value).trim();$$('.cd[data-i]').forEach(c=>c.style.display=!q||c.textContent.includes(q)||[...c.querySelectorAll('input,textarea')].some(i=>i.value.includes(q))?'':'none')}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.t){$$('nav button').forEach(b=>b.classList.toggle('on',b==t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id=='t_'+t.dataset.t))}
+ if(t.dataset.add){const k=t.dataset.add;S[k].push({});S.sample=S.sample;persist();go()}
+ if(t.dataset.del){const[k,i]=t.dataset.del.split(':');if(confirm('این مورد حذف شود؟')){S[k].splice(+i,1);persist();go()}}});
+document.addEventListener('change',e=>{const t=e.target;
+ if('cap' in t.dataset){S.capSel=+t.value;persist();return go()}
+ if(t.dataset.fin){const k=t.dataset.fin;if(k=='bt')S.fin.bt=t.value;else{const v=parseFloat(en(t.value));if(isNaN(v)||v<0||(/^(varp|tax|drop|buf|t1|t2|t3)$/.test(k)&&v>100)){t.classList.add('err');return toast('مقدار نامعتبر: عدد غیرمنفی (درصد حداکثر ۱۰۰) وارد کنید')}t.classList.remove('err');S.fin[k]=v}persist();return go()}
+ if(t.dataset.k){const{k,i,f}=t.dataset,def=C[k][+f];let v=t.value;
+  if(def[0]=='n'||def[0]=='p'){v=parseFloat(en(v));if(isNaN(v)||v<0||(def[0]=='p'&&v>100)||(k=='risks'&&(f==1||f==2)&&(v<1||v>5))){t.classList.add('err');return toast('مقدار نامعتبر: '+def[1])}t.classList.remove('err')}
+  if(def[0]=='d'&&v&&!/^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}$/.test(en(v))){t.classList.add('err');toast('تاریخ را مثل ۱۴۰۶/۰۲/۱۵ وارد کنید')}else t.classList.remove('err');
+  S[k][i][f]=v;S.sample=0;persist();go()}});
+$('#q').oninput=applyQ;
+function data(){return JSON.stringify(S,null,1)}
+function dl(n,c,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)}
+function expJSON(){dl('roadmap2027_backup_'+new Date().toISOString().slice(0,10)+'.json',data(),'application/json');toast('پشتیبان JSON دانلود شد')}
+async function saveFile(){if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:'roadmap2027.json',types:[{accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(data());await w.close();toast('در فایل ذخیره شد')}catch(e){}}else expJSON()}
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.goals||!o.fin)throw 0;if(!confirm('داده فعلی با فایل جایگزین شود؟'))return;S=Object.assign(DEF(),o);persist();build();render();toast('ورود انجام شد')}catch(x){toast('فایل JSON معتبر نیست')}};r.readAsText(f);e.target.value=''};
+function csv(){const k=$('.tab.on').id.slice(2);if(!C[k])return toast('این تب جدول ندارد');const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';dl(k+'.csv','\ufeff'+[C[k].map(c=>q(c[1])),...S[k].map(x=>C[k].map((c,j)=>q(x[j])))].map(r=>r.join(',')).join('\n'),'text/csv')}
+function rst(){if(confirm('همه داده‌ها به نمونه اولیه برگردد؟')){S=DEF();localStorage.removeItem('rm2027');build();render()}}
+function lockP(){const p=prompt(S.pin?'برای باز/بسته کردن، رمز را وارد کنید (خالی = حذف قفل)':'رمز جدید برای تب شرکا:');if(p===null)return;const h=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+ if(S.pin){if(h(p)==S.pin||p===''&&confirm('قفل حذف شود؟')){window.unl=!window.unl;if(p==='')S.pin=0}else toast('رمز نادرست')}else if(p){S.pin=h(p);window.unl=false}persist();go()}
+function selfTest(){const r=calcFin({rec:1000,cons:0,varp:20,fixed:400,sal:0,dev:0,living:0,debt:0,tax:0,infl:0,fx:0,salg:0,price:0,drop:0,buf:0,cash:0,delay:0,rsv:0,bt:'op'},0,0,0);
+ const ok=Math.abs(r.op-500)<1e-9&&Math.abs(r.cov.op-2)<1e-9&&Math.abs(r.oprofit-400)<1e-9;toast(ok?'✅ آزمون موفق: BEP=۵۰۰، پوشش=۲۰۰٪':'❌ آزمون ناموفق')}
+
+const SV=(w,h,c)=>`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;direction:ltr" font-family="Vazirmatn,Tahoma" font-size="11">${c}</svg>`;
+const TX=(x,y,t,a='middle',c='var(--mut)')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:${c}">${t}</text>`;
+const LN=(a,b,c,d,col='var(--ln)',w=1,da='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="stroke:${col};stroke-width:${w}" stroke-dasharray="${da}"/>`;
+const RC=(x,y,w,h,col,o=1,r=3)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" style="fill:${col};opacity:${o}"/>`;
+const ST2=(a,b)=>{const m=S.months.slice(a,b);return{cost:m.reduce((s,x)=>s+(+x[4]||0),0),pr:avg(m,12),n:m.filter(x=>x[11]=='انجام‌شده').length,len:m.length}};
+const ch=(t,svg,x='')=>`<div class="cd"><b>${t}</b>${svg}${x}</div>`;
+function renderV1(){
+ S.periods=S.periods||DEF().periods;
+ const PN=[[0,6],[6,12],[0,3],[3,6],[6,9],[9,12]],sh=MN.map(m=>m.slice(0,4));
+ const cards=PN.map((r,i)=>{const s=ST2(r[0],r[1]);return `<div><div class="cd" style="margin-bottom:6px"><span class="tag">${i<2?'شش‌ماهه':'سه‌ماهه'} • ماه ${fa(r[0]+1)} تا ${fa(r[1])}</span><div class="pb"><i style="width:${s.pr}%"></i></div><span class="note">پیشرفت ${fa(s.pr)}٪ • هزینه ${money(s.cost)} • ${fa(s.n)} از ${fa(s.len)} ماه انجام‌شده</span></div>${card('periods',S.periods[i]||{},i).replace(/<button class="x".*?<\/button>/,'')}</div>`}).join('');
+ const x0=120,cw=(640-x0)/12;let gt=MN.map((m,i)=>TX(x0+cw*i+cw/2,14,sh[i])).join('');
+ PN.forEach((r,i)=>{const y=26+i*30,s=ST2(r[0],r[1]),w=(r[1]-r[0])*cw,col=i<2?'var(--go)':'var(--pu)';
+  gt+=TX(x0-8,y+15,(S.periods[i]&&S.periods[i][0]||'').slice(0,24),'end','var(--ink)')+RC(x0+r[0]*cw+1,y,w-2,20,col,.25,6)+RC(x0+r[0]*cw+1,y,(w-2)*s.pr/100,20,'var(--aq)',.9,6)+TX(x0+r[0]*cw+w/2,y+14,fa(s.pr)+'٪','middle','var(--ink)')});
+ for(let i=0;i<=12;i++)gt+=LN(x0+i*cw,20,x0+i*cw,208,'var(--ln)',.5);
+ $('#t_periods').innerHTML=`<h2>دوره‌های شش‌ماهه و سه‌ماهه</h2>`+ch('تایم‌لاین گانت دوره‌ها (پیشرفت از ماه‌ها محاسبه می‌شود)',SV(640,216,gt))+`<div class="grid" style="margin-top:12px">${cards}</div><p class="note">هزینه و پیشرفت هر دوره از جدول ماهانه جمع/میانگین گرفته می‌شود؛ عنوان، هدف و خروجی را اینجا ویرایش کنید.</p>`;
+ const F0=F(),f=S.fin,cmr=F0.cmr,bep=F0.bep,mx=Math.max(1,...S.months.map(m=>+m[4]||0));
+ let c1=LN(40,190,620,190,'var(--ln)');const bw=560/12;
+ S.months.forEach((m,i)=>{const h=(+m[4]||0)/mx*150,x=44+i*bw;c1+=RC(x+4,190-h,bw-8,h,'var(--pu)',.85,4)+TX(x+bw/2,206,sh[i])});
+ c1+='<polyline fill="none" style="stroke:var(--aq);stroke-width:2.5" points="'+S.months.map((m,i)=>`${44+i*bw+bw/2},${190-(+m[12]||0)*1.5}`).join(' ')+'"/>'+S.months.map((m,i)=>`<circle cx="${44+i*bw+bw/2}" cy="${190-(+m[12]||0)*1.5}" r="3.5" style="fill:var(--go)"/>`).join('')+TX(40,14,'■ هزینه (بنفش)  ● پیشرفت ٪ (آبی)','start');
+ const X=Math.max(bep*1.8,F0.rev*1.3,1),px=v=>40+v/X*360,py=v=>220-v/X*200,Ft=bep*cmr;let c2=LN(40,220,400,220,'var(--mut)')+LN(40,20,40,220,'var(--mut)');
+ if(isFinite(bep)&&cmr>0){c2+=`<polygon points="${px(0)},${py(Ft)} ${px(bep)},${py(bep)} ${px(X)},${py(Ft+X*(1-cmr))} ${px(X)},${py(X)}" style="fill:var(--ok);opacity:.12"/><polygon points="${px(0)},${py(Ft)} ${px(bep)},${py(bep)} ${px(0)},${py(0)}" style="fill:var(--bad);opacity:.14"/>`+LN(px(0),py(0),px(X),py(X),'var(--go)',2.5)+LN(px(0),py(Ft),px(X),py(Ft+X*(1-cmr)),'var(--pu)',2.5)+LN(px(F0.rev),220,px(F0.rev),20,'var(--aq)',1.5,'4 3')+`<circle cx="${px(bep)}" cy="${py(bep)}" r="6" style="fill:var(--bad)"/>`+TX(px(bep),py(bep)-10,'BEP: '+fa(bep),'middle','var(--ink)')+TX(px(F0.rev),32,'درآمد فعلی','middle','var(--aq)')+TX(60,234,'ناحیه زیان','start','var(--bad)')+TX(390,34,'ناحیه سود','end','var(--ok)')+TX(60,246,'■ درآمد (طلایی)  ■ هزینه کل (بنفش) — میلیون ت','start')}
+ const it=[['درآمد',F0.rev],['هزینه متغیر',-F0.rev*(1-cmr)],['ثابت عملیاتی',-F0.fixOp],['اقساط',-(+f.debt)],['هزینه زندگی',-(+f.living)],['جریان نقدی',F0.flow]],M=Math.max(1,...it.map(x=>Math.abs(x[1])));let c3='';
+ it.forEach((r,i)=>{const y=8+i*34,w=Math.abs(r[1])/M*230;c3+=TX(612,y+16,r[0],'end','var(--ink)')+RC(r[1]>=0?330:330-w,y,w,22,i==5?(r[1]>=0?'var(--ok)':'var(--bad)'):r[1]>=0?'var(--go)':'var(--pu)',.9,5)+TX(r[1]>=0?330+w+6:330-w-6,y+16,fa(r[1]),r[1]>=0?'start':'end','var(--ink)')});
+ c3+=LN(330,0,330,214,'var(--mut)');
+ let c4='';for(let p=1;p<=5;p++)for(let v=1;v<=5;v++){const sc=p*v;c4+=RC(70+(v-1)*54,10+(5-p)*40,52,38,sc>=15?'var(--bad)':sc>=8?'var(--warn)':'var(--ok)',.3,4)}
+ for(let i=1;i<=5;i++)c4+=TX(96+(i-1)*54,222,fa(i))+TX(58,34+(5-i)*40,fa(i),'end');
+ const cnt={};S.risks.forEach((r,i)=>{const k=r[1]+'_'+r[2],n=cnt[k]=(cnt[k]||0)+1,px2=70+(r[2]-1)*54+14+((n-1)%3)*12,py2=10+(5-r[1])*40+14+Math.floor((n-1)/3)*14;if(r[1]>=1&&r[1]<=5&&r[2]>=1&&r[2]<=5)c4+=`<circle cx="${px2}" cy="${py2}" r="7" style="fill:var(--ink)"/>`+TX(px2,py2+4,fa(i+1),'middle','var(--bg)')});
+ c4+=TX(10,110,'احتمال','start')+TX(200,240,'شدت اثر');
+ const kp=S.kpis.filter(k=>+k[1]>0);let c5='';
+ kp.forEach((k,i)=>{const y=6+i*26,r=k[2]/k[1]*100,col=r>=100?'var(--ok)':r>=80?'var(--warn)':'var(--bad)';c5+=TX(630,y+14,(k[0]||'').slice(0,26),'end','var(--ink)')+RC(20,y,400,18,'var(--ln)',.35,5)+RC(20,y,Math.min(r,150)/150*400,18,col,.9,5)+TX(26,y+13,fa(r)+'٪','start','var(--bg)')});
+ if(kp.length)c5=SV(640,kp.length*26+14,c5+LN(20+400/1.5,0,20+400/1.5,kp.length*26+10,'var(--go)',1.5,'4 3'));else c5='<p class="note">برای نمایش، «هدف» (بزرگ‌تر از صفر) و «مقدار واقعی» را در تب KPI وارد کنید.</p>';
+ const H=S.horizons,cols=['var(--go)','var(--pu)','var(--aq)','var(--ok)'],nm=['درآمد شرکت','سود شرکت','درآمد شخصی','ثروت خالص'],vm=Math.max(1,...H.flatMap(h=>[8,9,10,11].map(j=>+h[j]||0))),L=v=>Math.log10(v+1)/Math.log10(vm+1)*160;let c6=LN(30,200,620,200,'var(--ln)');
+ H.forEach((h,i)=>{[8,9,10,11].forEach((j,k)=>{const v=+h[j]||0,x=40+i*148+k*30;c6+=RC(x,200-L(v),24,L(v),cols[k],.9,4)+(v?TX(x+12,194-L(v),fa(v),'middle','var(--ink)'):'')});c6+=TX(40+i*148+60,218,(h[0]||'').replace('افق ',''))});
+ c6+=nm.map((n,k)=>TX(620-k*100,14,'■ '+n,'end',cols[k])).join('');
+ const cv=F0.cov[f.bt]*100,pc=Math.min(Math.max(cv,0),200),Q=(p,r=90)=>{const a=Math.PI*(1-p/200);return[150+r*Math.cos(a),110-r*Math.sin(a)]},sg=(a,b,col)=>{a=Math.min(a,200);b=Math.min(b,200);if(b<=a)return'';const u=Q(a),v=Q(b);return `<path d="M${u[0]} ${u[1]} A90 90 0 0 1 ${v[0]} ${v[1]}" fill="none" style="stroke:${col};stroke-width:16"/>`},nd=Q(pc,72);
+ const gauge=SV(300,150,sg(0,f.t1,'var(--bad)')+sg(f.t1,f.t2,'var(--warn)')+sg(f.t2,f.t3,'var(--aq)')+sg(f.t3,200,'var(--ok)')+LN(150,110,nd[0],nd[1],'var(--ink)',3)+'<circle cx="150" cy="110" r="6" style="fill:var(--ink)"/>'+TX(150,138,fa(cv)+'٪ — '+zone(cv)[0],'middle','var(--ink)')+TX(55,128,'۰')+TX(245,128,'۲۰۰٪'));
+ $('#t_charts').innerHTML=`<h2>نمودارهای مدیریتی</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">`+ch('نقطه سربه‌سر (BEP) — درآمد در برابر هزینه کل',SV(420,252,c2))+ch('گیج پوشش BEP و منطقه تصمیم',gauge)+ch('بودجه ماهانه و پیشرفت',SV(640,214,c1))+ch('آبشار سود و زیان ماهانه (میلیون ت)',SV(640,216,c3))+ch('نقشه حرارتی ریسک (شماره = ردیف در تب ریسک)',SV(360,246,c4),'<ol class="note" style="columns:2;margin:4px 0">'+S.risks.map(r=>`<li>${r[0]||''}</li>`).join('')+'</ol>')+ch('KPI: واقعی نسبت به هدف',c5)+ch('افق‌های بلندمدت (مقیاس لگاریتمی، میلیون $)',SV(640,228,c6),'<p class="note">درآمد، سود، درآمد شخصی و ثروت خالص جدا نمایش داده می‌شوند؛ چشم‌انداز است نه پیش‌بینی.</p>')+'</div>';
+ $('#t_dash').insertAdjacentHTML('beforeend',`<div class="grid" style="margin-top:12px">${ch('گیج پوشش BEP',gauge)}</div>`);
+}
+build();render();
+</script></body></html>

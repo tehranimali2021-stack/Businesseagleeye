@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سیستم شخصی ارزیابی عملکرد</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dde1e7;--ac:#2f6fed;--g:#16a34a;--y:#d97706;--r:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1a1f26;--tx:#e8eaed;--mu:#9aa3af;--bd:#2d343d;--ac:#6b9bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1a1f26;--tx:#e8eaed;--mu:#9aa3af;--bd:#2d343d;--ac:#6b9bff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+.w{max-width:960px;margin:auto;padding:12px}
+h1{font-size:20px;margin:6px 0}h2{font-size:16px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+button,.btn{font:inherit;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.on,button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px;width:100%}
+textarea{min-height:48px;resize:vertical}
+input[type=checkbox]{width:auto}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.big{font-size:26px;font-weight:800}
+.row{display:grid;grid-template-columns:1.2fr 90px;gap:8px;border-top:1px solid var(--bd);padding:8px 0}
+.row small{color:var(--mu);display:block}
+.row .nt{grid-column:1/-1}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mu{color:var(--mu);font-size:13px}
+.ok{color:var(--g)}.mid{color:var(--y)}.bad{color:var(--r)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--bd);padding:5px 7px;text-align:center;white-space:nowrap}
+.pb{height:8px;background:var(--bd);border-radius:5px;min-width:80px}.pb i{display:block;height:100%;border-radius:5px;background:var(--ac)}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+[hidden]{display:none!important}
+@media(max-width:560px){.g3{grid-template-columns:1fr}.row{grid-template-columns:1fr 80px}}
+@media print{.nav,.noprint,button{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#999}.bar{position:static}[data-tab][hidden]{display:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>سیستم شخصی ارزیابی عملکرد روزانه</h1>
+<div class="nav noprint" id="nav">
+<button data-t="day" class="on">ثبت روزانه</button>
+<button data-t="cmp">مقایسه و روند</button>
+<button data-t="io">اکسل / PDF</button>
+</div>
+
+<section data-tab="day">
+<div class="card noprint g2" style="align-items:end">
+<div><label class="mu">تاریخ</label><input type="date" id="dt"></div>
+<div style="display:flex;gap:6px"><button id="pv">روز قبل</button><button id="td">امروز</button><button id="nx">روز بعد</button></div>
+</div>
+<div class="card bar"><div><div class="mu" id="fdate"></div><span class="big" id="S">—</span> <span id="lv"></span></div><div class="mu" id="doms"></div></div>
+<div id="day"></div>
+</section>
+
+<section data-tab="cmp" hidden>
+<div class="card noprint"><label class="mu">نوع مقایسه</label>
+<select id="gr"><option value="d">روزانه</option><option value="m">ماهانه</option><option value="y">سالانه</option></select></div>
+<div id="cmp"></div>
+<button class="noprint" onclick="window.print()">ذخیره گزارش به‌صورت PDF</button>
+</section>
+
+<section data-tab="io" hidden>
+<div class="card"><h2>۱) اکسل (قابل بازیابی)</h2>
+<p class="mu">فایل اکسل شامل همه روزها، امتیازها، یادداشت‌ها و خلاصه ماهانه و سالانه است. می‌توانید آن را در اکسل ویرایش کنید و دوباره وارد برنامه کنید. ستون‌های برگه Daily و Notes را حذف یا تغییر نام ندهید.</p>
+<button class="p" id="ex">دریافت فایل اکسل</button>
+<div style="margin-top:8px"><label class="mu">بازیابی از اکسل (جایگزین روزهای هم‌تاریخ می‌شود)</label><input type="file" id="im" accept=".xlsx,.xls"></div>
+<p id="msg" class="mu"></p></div>
+<div class="card"><h2>۲) PDF</h2>
+<p class="mu">برای PDF، دکمه زیر پنجره چاپ را باز می‌کند؛ مقصد را «Save as PDF / ذخیره به‌صورت PDF» انتخاب کنید. صفحه‌ای که باز است (ثبت روزانه یا مقایسه) در PDF ذخیره می‌شود. اگر پنجره چاپ باز نشد، صفحه را در یک تب جدا باز کنید.</p>
+<button class="p" onclick="window.print()">چاپ / ذخیره PDF</button></div>
+<div class="card"><h2>۳) ذخیره‌سازی</h2><p class="mu">داده‌ها فقط در مرورگر همین دستگاه ذخیره می‌شوند. پاک کردن اطلاعات مرورگر آن‌ها را حذف می‌کند؛ پس مرتب از اکسل نسخه پشتیبان بگیرید.</p></div>
+</section>
+</div>
+
+<script>
+const IND=[
+["دقت پیش‌بینی","درصد پیش‌بینی‌های درست (فروش، هزینه، سود، ریسک)","پیش‌بینی و احتمال را قبل از نتیجه ثبت کن؛ اشتباه‌ها را هم نگه دار."],
+["کیفیت تصمیم","تصمیم‌های مهم را با هدف اولیه مقایسه کن","نتیجه خوب = تصمیم خوب نیست؛ منطق تصمیم با اطلاعات همان زمان را بسنج."],
+["سرعت تشخیص مسئله","زمان از مشاهده انحراف تا علت قابل‌آزمون","سریع نتیجه نگیر؛ علت را با داده یا سند مستقل بسنج."],
+["کیفیت شواهد","درصد ادعاهای مهم با سند قابل‌ردیابی","منبع، تاریخ، تعریف و روش محاسبه؛ نظر شخصی را داده نشمار."],
+["کاهش خطای تحلیل","تعداد خطاهای تأییدشده در محاسبات و گزارش‌ها","نمونه‌ای را مستقل دوباره محاسبه کن؛ خطای کشف‌نشده را صفر فرض نکن."],
+["رشد درآمد واقعی","درآمد دوره جاری نسبت به دوره مشابه","اثر تورم، قیمت، برگشت از فروش و درآمد غیرتکراری را جدا کن."],
+["حاشیه سود","سود ناخالص و عملیاتی نسبت به درآمد","هزینه‌های حذف‌شده، هزینه فرصت و تفاوت سود با وجه نقد را ببین."],
+["کیفیت جریان نقدی","وصول مطالبات، پرداخت تعهدات، تغییر مانده نقد","سود ثبت‌شده ≠ پول قابل‌استفاده؛ گردش حساب را تطبیق بده."],
+["بهره‌وری زمان","ارزش خروجی‌های تکمیل‌شده نسبت به ساعت کار","ساعت واقعی ثبت کن؛ جلسه و گزارش طولانی ≠ ارزش."],
+["بازده سرمایه‌گذاری","منفعت افزایشی نسبت به کل هزینه اقدام","هزینه اجرا، نگهداری، زمان و ریسک؛ با سناریوی «عدم اقدام» بسنج."],
+["جذب مشتری بالقوه","تعداد سرنخ‌های واجد شرایط جدید در هفته","معیار واجد شرایط بودن را از قبل تعریف کن."],
+["نرخ تبدیل","مشتریان تبدیل‌شده ÷ مشتریان بالقوه واجد شرایط","دوره و گروه را ثابت نگه دار؛ مخرج را بعد از نتیجه تغییر نده."],
+["نرخ پیشنهاد به قرارداد","قراردادهای نهایی ÷ پیشنهادهای معتبر ارسال‌شده","در جریان را از نهایی جدا کن؛ علت رد را ثبت کن."],
+["ارزش تحویلی به مشتری","میزان تحقق اهداف توافق‌شده مشتری","نظر مشتری را با شواهد (کاهش خطا، صرفه‌جویی زمان) مقایسه کن."],
+["یادگیری قابل‌استفاده","تعداد مهارت‌های جدیدِ به‌کاررفته در کار واقعی","مطالعه ≠ یادگیری؛ خروجی واقعی یا آزمون عملی لازم است."],
+["کیفیت فرضیه‌های مخالف","دست‌کم یک توضیح جایگزین برای هر تصمیم مهم","بپرس: چه داده‌ای ثابت می‌کند برداشت من غلط است؟"],
+["کالیبراسیون اعتماد","احتمال پیش‌بینی‌ها در برابر نتایج واقعی","اگر همیشه ۹۰٪ مطمئنی اما غلط‌ها زیاد است، کالیبره نیستی."],
+["انضباط در اجرای برنامه","اقدامات مهم تکمیل‌شده ÷ برنامه‌ریزی‌شده","برنامه را وسط روز برای زیباتر شدن درصد بازنویسی نکن."],
+["سرعت اصلاح اشتباه","زمان کشف خطا تا اجرای اقدام اصلاحی","خطا را پنهان نکن؛ به‌خاطر هزینه قبلی تصمیم غلط را ادامه نده."],
+["پایداری عملکرد","نتایج هفتگی و ماهانه در کنار روزانه","یک روز را نماینده کل ندان؛ روند و نوسان را جدا ببین."]];
+const DOM=[["تحلیل و تصمیم‌گیری (۳۰٪)",.30,0,5],["مالی و اقتصادی (۳۰٪)",.30,5,10],["رشد و کسب‌وکار (۲۵٪)",.25,10,15],["کنترل خطاهای ذهنی (۱۵٪)",.15,15,20]];
+const FQ=["قبل از دیدن نتیجه، هدف و معیار موفقیت را مشخص کرده بودم؟","عدد منبع قابل‌ردیابی دارد و محاسبه‌اش قابل تکرار است؟","شواهد مخالف برداشت خودم را هم بررسی کردم؟","اثر عوامل بیرونی (تورم، شانس، فصل، ترکیب مشتری) را جدا کردم؟","شخص دیگری با دیدن داده‌هایم به نتیجه مشابه می‌رسد؟"];
+const TR=[["تأییدطلبی","فقط شواهد موافق را می‌بینی","قوی‌ترین استدلال مخالف را بنویس"],["اعتمادبه‌نفس بیش‌ازحد","پیش‌بینی با قطعیت بالا","احتمال عددی و محدوده عدم‌قطعیت ثبت کن"],["سوگیری نتیجه","نتیجه خوب را دلیل تصمیم درست می‌دانی","کیفیت فرایند را مستقل از نتیجه ارزیابی کن"],["هزینه ازدست‌رفته","چون زیاد هزینه کرده‌ای ادامه می‌دهی","از نقطه امروز گزینه‌های آینده را مقایسه کن"],["دست‌کاری معیار","بعد از نتیجه تعریف موفقیت را عوض می‌کنی","تعریف شاخص، هدف و دوره را از قبل ثبت کن"]];
+const PL=[["۳ دقیقه — صبح: انتخاب یک نتیجه مهم","اقدامی با بیشترین اثر اقتصادی/حرفه‌ای و نتیجه قابل‌اندازه‌گیری آن"],["۹ دقیقه — طی روز: اقدام و ثبت شواهد","خروجی، زمان صرف‌شده، عدد اولیه و هر انحراف مهم"],["۳ دقیقه — شب: ارزیابی و اصلاح","چه چیزی بهتر شد؟ چه چیزی هنوز اثبات نشده؟ فردا کدام اقدام تکرار/اصلاح شود؟"]];
+const MN=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const $=s=>document.querySelector(s);
+const fa=(x,d=1)=>x==null||isNaN(x)?"—":(+x).toLocaleString("fa-IR",{maximumFractionDigits:d});
+const iso=d=>d.toLocaleDateString("sv");
+const sh=(k,n)=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
+function jp(k){const o={};new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date(k+"T12:00:00")).forEach(x=>o[x.type]=x.value);return{y:+o.year,m:+o.month,d:+o.day}}
+const fdate=k=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",{dateStyle:"full"}).format(new Date(k+"T12:00:00"));
+let db={days:{}};
+try{db=JSON.parse(localStorage.getItem("pds_v1"))||db}catch(e){}
+const save=()=>{try{localStorage.setItem("pds_v1",JSON.stringify(db))}catch(e){}};
+const blank=()=>({s:Array(20).fill(null),n:Array(20).fill(""),f:[0,0,0,0,0],t:[0,0,0,0,0],p:["","",""],g:{m:"",b:"",t:"",f:"",c:"",n:""},note:""});
+let key=iso(new Date()),cur;
+const get=k=>db.days[k]||blank();
+function calc(d){let tot=0,w=0;const dom=DOM.map(([,wt,a,b])=>{const v=d.s.slice(a,b).filter(x=>x!==null&&x!==""&&!isNaN(x)).map(Number);if(!v.length)return null;const m=v.reduce((x,y)=>x+y)/v.length;tot+=m*wt;w+=wt;return m});return{dom,S:w?tot/w:null}}
+const lvl=S=>S==null?["فاقد داده کافی",""]:S>=85?["عملکرد قوی","ok"]:S>=60?["قابل‌قبول","mid"]:["نیازمند اصلاح","bad"];
+function rd(){
+cur=get(key);const c=cur;
+let h=`<div class="card"><h2>برنامه ۱۵ دقیقه‌ای</h2>`+PL.map((p,i)=>`<label class="mu"><b>${p[0]}</b> — ${p[1]}</label><textarea data-p="${i}">${c.p[i]||""}</textarea>`).join("")+`</div>`;
+DOM.forEach(([nm,wt,a,b],di)=>{h+=`<div class="card"><h2>حوزه ${di+1}: ${nm}</h2><p class="mu">امتیاز را از روی شواهد بده؛ اگر داده کافی نداری، خالی بگذار (فاقد داده).</p>`;
+for(let i=a;i<b;i++)h+=`<div class="row"><div><b>${fa(i+1,0)}. ${IND[i][0]}</b><small>اندازه‌گیری: ${IND[i][1]}</small><small>صحت‌سنجی: ${IND[i][2]}</small></div><input type="number" min="0" max="100" inputmode="decimal" placeholder="۰–۱۰۰" data-s="${i}" value="${c.s[i]??""}"><textarea class="nt" placeholder="شواهد / یادداشت" data-n="${i}">${c.n[i]||""}</textarea></div>`;
+h+=`</div>`});
+h+=`<div class="card"><h2>فیلتر ضدخودفریبی (هر شب)</h2>`+FQ.map((q,i)=>`<label class="chk"><input type="checkbox" data-f="${i}" ${c.f[i]?"checked":""}><span>${q}</span></label>`).join("")+`<p>پاسخ‌های تأییدشده: <b id="fc"></b> از ۵ <span class="mu">— هر مورد تأییدنشده یک نقطه برای بررسی بیشتر است.</span></p>
+<h2>تله‌های ذهنی که امروز دیدم</h2><div class="tw"><table><tr><th>دیدم</th><th>تله</th><th>نشانه هشدار</th><th>اقدام اصلاحی</th></tr>`+TR.map((t,i)=>`<tr><td><input type="checkbox" data-t="${i}" ${c.t[i]?"checked":""}></td><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join("")+`</table></div></div>
+<div class="card"><h2>بررسی رشد (شاخص اصلی)</h2><div class="g2"><div><label class="mu">شاخص اصلی</label><input data-g="m" value="${c.g.m}"></div><div><label class="mu">خط مبنا (داده واقعی)</label><input type="number" step="any" data-g="b" value="${c.g.b}"></div><div><label class="mu">هدف</label><input type="number" step="any" data-g="t" value="${c.g.t}"></div><div><label class="mu">مقدار فعلی</label><input type="number" step="any" data-g="c" value="${c.g.c}"></div></div>
+<label class="mu">فرمول محاسبه (از قبل بنویس)</label><input data-g="f" value="${c.g.f}"><label class="mu">یادداشت روند هفتگی/ماهانه (پایدار؟ تکرارپذیر؟ ارزشمند؟)</label><textarea data-g="n">${c.g.n}</textarea><p id="gr2" class="mu"></p>
+<p class="mu">نکته: افزایش نسبی ۰٫۱۷٪ روی نرخ ۱۰٪ برابر ۱۰٫۰۱۷٪ است، نه ۱۰٫۱۷٪؛ و با نمونه کم، نوسان تصادفی می‌تواند بزرگ‌تر از این تغییر باشد.</p></div>
+<div class="card"><h2>جمع‌بندی شب</h2><textarea data-note="1">${c.note||""}</textarea></div>`;
+$("#day").innerHTML=h;$("#dt").value=key;upd()}
+function upd(){const{dom,S}=calc(cur),l=lvl(S);
+$("#fdate").textContent=fdate(key);$("#S").textContent=fa(S);$("#lv").textContent=l[0];$("#lv").className=l[1];
+$("#doms").innerHTML=DOM.map((d,i)=>`${d[0].split(" (")[0]}: <b>${fa(dom[i])}</b>`).join(" | ");
+const f=$("#fc");if(f)f.textContent=fa(cur.f.reduce((a,b)=>a+b,0),0);
+const g=cur.g,b=parseFloat(g.b),cc=parseFloat(g.c),t=parseFloat(g.t),o=[];
+if(b&&!isNaN(cc))o.push("تغییر نسبی نسبت به خط مبنا: "+fa((cc-b)/b*100,3)+"٪");
+if(!isNaN(b)&&!isNaN(t)&&!isNaN(cc)&&t!==b)o.push("پیشرفت تا هدف: "+fa((cc-b)/(t-b)*100,1)+"٪");
+const e=$("#gr2");if(e)e.textContent=o.join(" | ")}
+$("#day").addEventListener("input",e=>{const x=e.target,D=x.dataset;
+if(D.s!==undefined){let v=x.value===""?null:Math.max(0,Math.min(100,+x.value));cur.s[D.s]=v}
+else if(D.n!==undefined)cur.n[D.n]=x.value;
+else if(D.f!==undefined)cur.f[D.f]=x.checked?1:0;
+else if(D.t!==undefined)cur.t[D.t]=x.checked?1:0;
+else if(D.p!==undefined)cur.p[D.p]=x.value;
+else if(D.g!==undefined)cur.g[D.g]=x.value;
+else if(D.note!==undefined)cur.note=x.value;else return;
+db.days[key]=cur;save();upd()});
+function go(k){if(k){key=k;rd()}}
+$("#dt").onchange=e=>go(e.target.value);$("#pv").onclick=()=>go(sh(key,-1));$("#nx").onclick=()=>go(sh(key,1));$("#td").onclick=()=>go(iso(new Date()));
+$("#nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b===e.target));document.querySelectorAll("[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);if(t==="cmp")rc()};
+const allDays=()=>Object.keys(db.days).sort().map(k=>({k,...calc(db.days[k])})).filter(x=>x.S!==null);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function agg(list){return{n:list.length,S:avg(list.map(x=>x.S)),dom:DOM.map((_,i)=>avg(list.map(x=>x.dom[i]).filter(v=>v!==null)))}}
+const ym=k=>{const p=jp(k);return p.y*100+p.m};
+function dl(a,b){if(a==null||b==null)return'<span class="mu">—</span>';const d=a-b;return`<span class="${d>=0?"ok":"bad"}">${d>=0?"▲":"▼"} ${fa(Math.abs(d))}</span>`}
+function rc(){
+const A=allDays(),sel=A.find(x=>x.k===key)||{k:key,...calc(get(key))};
+const prevDay=A.find(x=>x.k===sh(key,-1)),sp=jp(key);
+const mo=A.filter(x=>ym(x.k)===ym(key)),pm=(sp.m===1?(sp.y-1)*100+12:ym(key)-1),pmo=A.filter(x=>ym(x.k)===pm);
+const yr=A.filter(x=>jp(x.k).y===sp.y),pyr=A.filter(x=>jp(x.k).y===sp.y-1);
+const aM=agg(mo),aPM=agg(pmo),aY=agg(yr),aPY=agg(pyr);
+let h=`<div class="card"><h2>مقایسه روز انتخاب‌شده (${fdate(key)})</h2><div class="g2">
+<div class="card"><div class="mu">امتیاز این روز</div><div class="big">${fa(sel.S)}</div></div>
+<div class="card"><div class="mu">نسبت به روز قبل</div><div class="big">${dl(sel.S,prevDay&&prevDay.S)}</div></div>
+<div class="card"><div class="mu">نسبت به میانگین ماه</div><div class="big">${dl(sel.S,aM.S)}</div></div>
+<div class="card"><div class="mu">نسبت به میانگین سال</div><div class="big">${dl(sel.S,aY.S)}</div></div>
+<div class="card"><div class="mu">میانگین این ماه (${fa(aM.n,0)} روز) نسبت به ماه قبل</div><div class="big">${fa(aM.S)} ${dl(aM.S,aPM.S)}</div></div>
+<div class="card"><div class="mu">میانگین امسال (${fa(aY.n,0)} روز) نسبت به سال قبل</div><div class="big">${fa(aY.S)} ${dl(aY.S,aPY.S)}</div></div></div></div>`;
+const gr=$("#gr").value,M=new Map();
+A.forEach(x=>{const p=jp(x.k),kk=gr==="d"?x.k:gr==="m"?p.y*100+p.m:p.y;if(!M.has(kk))M.set(kk,[]);M.get(kk).push(x)});
+let rows=[...M.entries()].sort((a,b)=>a[0]>b[0]?1:-1).map(([k,l])=>({k,l,...agg(l)}));
+rows.forEach((r,i)=>{r.d=i?r.S-rows[i-1].S:null;r.lab=gr==="d"?new Intl.DateTimeFormat("fa-IR-u-ca-persian",{dateStyle:"medium"}).format(new Date(r.k+"T12:00:00")):gr==="m"?MN[r.k%100-1]+" "+fa(Math.floor(r.k/100),0).replace(/٬/g,""):fa(r.k,0).replace(/٬/g,"")});
+if(gr==="d")rows=rows.slice(-60);rows.reverse();
+h+=`<div class="card"><h2>جدول ${gr==="d"?"روزانه (۶۰ روز اخیر)":gr==="m"?"ماهانه":"سالانه"}</h2><div class="tw"><table><tr><th>دوره</th><th>امتیاز کل</th><th>روند</th><th>تغییر نسبت به قبل</th><th>تحلیل</th><th>مالی</th><th>رشد</th><th>ذهنی</th><th>روز</th></tr>`;
+h+=rows.map(r=>`<tr><td>${r.lab}</td><td><b class="${lvl(r.S)[1]}">${fa(r.S)}</b></td><td><div class="pb"><i style="width:${r.S}%"></i></div></td><td>${r.d==null?"—":dl(r.S,r.S-r.d)}</td>${r.dom.map(v=>`<td>${fa(v)}</td>`).join("")}<td>${fa(r.n,0)}</td></tr>`).join("")||`<tr><td colspan="9">هنوز داده‌ای ثبت نشده است.</td></tr>`;
+$("#cmp").innerHTML=h+`</table></div></div>`}
+$("#gr").onchange=rc;
+function toRows(){const R=[],N=[];Object.keys(db.days).sort().forEach(k=>{const d=db.days[k],c=calc(d),p=jp(k),o={date:k,jalali:`${p.y}/${p.m}/${p.d}`};
+d.s.forEach((v,i)=>o["s"+(i+1)]=v===null?"":v);
+o.A=c.dom[0]??"";o.B=c.dom[1]??"";o.C=c.dom[2]??"";o.D=c.dom[3]??"";o.S=c.S??"";
+d.f.forEach((v,i)=>o["f"+(i+1)]=v);d.t.forEach((v,i)=>o["trap"+(i+1)]=v);
+o.planMorning=d.p[0];o.planDay=d.p[1];o.planNight=d.p[2];
+o.g_metric=d.g.m;o.g_baseline=d.g.b;o.g_target=d.g.t;o.g_formula=d.g.f;o.g_current=d.g.c;o.g_note=d.g.n;o.note=d.note;R.push(o);
+d.n.forEach((t,i)=>{if(t)N.push({date:k,indicator:i+1,name:IND[i][0],note:t})})});return[R,N]}
+$("#ex").onclick=()=>{if(typeof XLSX==="undefined"){$("#msg").textContent="کتابخانه اکسل بارگذاری نشد؛ اینترنت را بررسی کنید.";return}
+const[R,N]=toRows(),A=allDays(),wb=XLSX.utils.book_new();
+const grp=f=>{const M=new Map();A.forEach(x=>{const p=jp(x.k),kk=f(p);if(!M.has(kk))M.set(kk,[]);M.get(kk).push(x)});return[...M.entries()].sort().map(([k,l])=>{const a=agg(l);return{period:k,days:a.n,S:a.S,A:a.dom[0],B:a.dom[1],C:a.dom[2],D:a.dom[3]}})};
+const add=(n,r)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(r.length?r:[{}]),n);
+add("Daily",R);add("Notes",N);add("Monthly",grp(p=>p.y+"-"+String(p.m).padStart(2,"0")));add("Yearly",grp(p=>p.y));
+XLSX.writeFile(wb,"performance-"+iso(new Date())+".xlsx");$("#msg").textContent="فایل اکسل ساخته شد."};
+$("#im").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{
+const wb=XLSX.read(ev.target.result,{type:"array"}),D=XLSX.utils.sheet_to_json(wb.Sheets.Daily||{}),N=wb.Sheets.Notes?XLSX.utils.sheet_to_json(wb.Sheets.Notes):[];let c=0;
+D.forEach(o=>{if(!o.date)return;const k=String(o.date).slice(0,10),d=blank();
+for(let i=0;i<20;i++){const v=o["s"+(i+1)];d.s[i]=v===""||v==null?null:+v}
+for(let i=0;i<5;i++){d.f[i]=+o["f"+(i+1)]||0;d.t[i]=+o["trap"+(i+1)]||0}
+d.p=[o.planMorning||"",o.planDay||"",o.planNight||""];
+d.g={m:o.g_metric??"",b:o.g_baseline??"",t:o.g_target??"",f:o.g_formula??"",c:o.g_current??"",n:o.g_note??""};d.note=o.note||"";
+db.days[k]=d;c++});
+N.forEach(o=>{const k=String(o.date).slice(0,10);if(db.days[k]&&o.indicator)db.days[k].n[o.indicator-1]=o.note||""});
+save();rd();$("#msg").textContent=c+" روز از فایل اکسل بازیابی شد."}catch(x){$("#msg").textContent="خواندن فایل ناموفق بود: "+x.message}};r.readAsArrayBuffer(f);e.target.value=""};
+rd();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماژول مطالبه حرفه‌ای حق‌الزحمه V01</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2433;--mut:#6b7689;--br:#e1e6ef;--pr:#4f46e5;--ok:#16a34a;--bad:#dc2626;--wa:#d97706;--soft:#eef0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#171e2e;--tx:#e8ecf5;--mut:#93a0b8;--br:#273049;--pr:#818cf8;--soft:#1e2540}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.7;padding:0 12px 40px}
+header{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:0 0 22px 22px;padding:22px 16px 16px;margin:0 -12px 14px}
+header h1{margin:0;font-size:20px}#quote{margin:6px 0 0;opacity:.92;font-size:14px;min-height:24px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+nav button{flex:1;white-space:nowrap;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:9px 12px;border-radius:12px;font:inherit;cursor:pointer}
+nav button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.f label{display:block;font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--br);border-radius:10px;background:var(--bg);color:var(--tx)}
+textarea{min-height:90px}
+input[type=checkbox]{width:auto}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;margin:4px 0 0 4px}
+.btn.g{background:var(--soft);color:var(--pr)}.btn.r{background:#fee2e2;color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px}.kpi small{color:var(--mut)}
+.bar{height:9px;background:var(--br);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f46e5,#22c55e)}
+.steps{position:relative;padding-right:22px;border-right:3px solid var(--br);margin-right:8px}
+.step{position:relative;margin-bottom:12px}
+.step:before{content:"";position:absolute;right:-33px;top:12px;width:16px;height:16px;border-radius:50%;background:var(--pr);border:3px solid var(--bg)}
+.step.done:before{background:var(--ok)}
+.task{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--br);border-top:4px solid var(--pr);border-radius:16px;padding:12px}
+.pc h4{margin:0}.pc .m{color:var(--mut);font-size:12px}
+.row{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+.tag{display:inline-block;background:var(--soft);color:var(--pr);border-radius:20px;padding:0 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px;border-bottom:1px solid var(--br);text-align:center}
+.wrap{overflow-x:auto}svg{width:100%;height:auto;display:block}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.note{font-size:13px;color:var(--mut)}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:9px;border-radius:12px;font:inherit;cursor:pointer}.seg button.on{background:#7c3aed;color:#fff;border-color:#7c3aed}.flt{display:flex;gap:8px;align-items:center;margin-bottom:10px}.flt select{width:auto}.bd{font-size:11px;border-radius:20px;padding:0 8px;background:#fef3c7;color:#92400e}
+</style>
+</head>
+<body>
+<header><h1>🎯 ماژول مطالبه حرفه‌ای حق‌الزحمه — برنامه ۳۰ روزه <small style="opacity:.7;font-size:12px">V01</small></h1><p id="quote"></p></header>
+<nav id="nav">
+<button data-t="road" class="on">🗺️ مسیر و ثبت روزانه</button><button data-t="proj">🗂️ پروژه‌ها</button><button data-t="rep">📊 گزارش تحلیلی</button><button data-t="adm">⚙️ مدیریت</button>
+</nav>
+
+<section class="tab on" id="road">
+<div class="seg" id="seg_road"><button data-g="n" onclick="setGrp('n')">👥 افراد معمولی</button><button data-g="p" onclick="setGrp('p')">👑 ثروتمند و قدرتمند</button></div>
+<div class="card"><h3>شاخص‌های ماه (KPI)</h3><div class="kpis" id="kpis"></div></div>
+<div class="card"><h3>مراحل برنامه</h3><div class="steps" id="steps"></div></div>
+<div class="card"><h3>نکات و پاسخ‌های آماده</h3><div class="pcards" id="cards"></div></div>
+<div class="card"><h3>ثبت روزانه</h3>
+<div class="grid">
+<div class="f"><label>تاریخ شمسی</label><input id="d_date"></div>
+<div class="f"><label>مبلغ اعلام‌شده (تومان)</label><input id="d_amt" inputmode="numeric"></div>
+<div class="f pz"><label>Anchor (عدد اولیه)</label><input id="d_anc" inputmode="numeric"></div>
+<div class="f pz"><label>Target (هدف)</label><input id="d_tar" inputmode="numeric"></div>
+<div class="f pz"><label>Floor (کف)</label><input id="d_flo" inputmode="numeric"></div>
+<div class="f pz"><label>قیمت نهایی</label><input id="d_fin" inputmode="numeric"></div>
+<div class="f"><label>واکنش طرف مقابل</label><select id="d_re"><option>قبول</option><option>مذاکره</option><option>رد</option><option>هنوز پاسخ نداده</option></select></div>
+<div class="f"><label>اضطراب قبل (۰–۱۰)</label><input id="d_b" type="number" min="0" max="10" value="5"></div>
+<div class="f"><label>اضطراب بعد (۰–۱۰)</label><input id="d_a" type="number" min="0" max="10" value="3"></div>
+</div>
+<label class="task"><input type="checkbox" id="d_ask" checked> امروز مطالبه مالی واقعی داشتم</label>
+<label class="task"><input type="checkbox" id="d_ap"> بابت قیمت عذرخواهی/توجیه اضافه کردم</label>
+<label class="task"><input type="checkbox" id="d_hold"> فوراً تخفیف ندادم و قیمت را حفظ کردم</label>
+<label class="task pz"><input type="checkbox" id="d_sil"> بعد از اعلام قیمت سکوت کردم</label>
+<div class="f"><label>یادداشت</label><input id="d_note"></div>
+<button class="btn" onclick="addDay()">ثبت</button></div>
+<div class="card"><h3>نمودار رشد روزانه (امتیاز ۰–۱۰۰)</h3><div id="ch_day"></div></div>
+<div class="card pz"><h3>Anchor / Target / Floor / نهایی</h3><div id="ch_atf"></div></div>
+<div class="card"><h3>مقایسه ماهانه</h3><div class="wrap" id="mtab"></div><div id="ch_mon"></div></div>
+<div class="card"><h3>سوابق روزانه</h3><div class="wrap" id="dtab"></div></div>
+</section>
+
+<section class="tab" id="proj">
+<div class="flt"><b>فیلتر گروه:</b><select id="f_proj" onchange="setF('proj',this.value)"><option value="all">همه</option><option value="n">افراد معمولی</option><option value="p">ثروتمند و قدرتمند</option></select></div>
+<div class="card"><h3 id="pf_t">پروژه جدید</h3>
+<div class="grid">
+<div class="f"><label>گروه طرف پروژه</label><select id="p_g" onchange="fillTypes()"><option value="n">افراد معمولی</option><option value="p">ثروتمند و قدرتمند</option></select></div>
+<div class="f"><label>نام پروژه</label><input id="p_name"></div>
+<div class="f"><label>نام طرف پروژه</label><input id="p_cl"></div>
+<div class="f"><label>تاریخ شمسی</label><input id="p_date"></div>
+<div class="f"><label>نوع پروژه</label><select id="p_type"></select></div>
+<div class="f"><label>مبلغ درخواستی</label><input id="p_req" inputmode="numeric"></div>
+<div class="f"><label>مبلغ دریافتی</label><input id="p_rec" inputmode="numeric"></div>
+<div class="f"><label>مدت زمان (ساعت)</label><input id="p_h" inputmode="decimal"></div>
+</div>
+<div class="f"><label>کارهای مورد توافق</label><textarea id="p_work"></textarea></div>
+<button class="btn" onclick="saveProj()">ذخیره پروژه</button><button class="btn g" onclick="resetP()">انصراف</button></div>
+<div class="card"><button class="btn g" onclick="expCSV()">⬇️ خروجی اکسل (CSV)</button>
+<label class="btn g" style="display:inline-block">⬆️ ورود از اکسل (CSV)<input type="file" accept=".csv,text/csv" hidden onchange="impCSV(this)"></label>
+<p class="note">ستون «گروه» در فایل: عادی یا ثروتمند.</p></div>
+<div class="pcards" id="pcards"></div>
+</section>
+
+<section class="tab" id="rep">
+<div class="flt"><b>فیلتر گروه:</b><select id="f_rep" onchange="setF('rep',this.value)"><option value="all">همه</option><option value="n">افراد معمولی</option><option value="p">ثروتمند و قدرتمند</option></select></div>
+<div class="card"><h3>مقایسه دو گروه</h3><div class="wrap" id="gtab"></div></div>
+<div class="card"><h3>خلاصه آماری (طبق فیلتر)</h3><div class="kpis" id="rk"></div><p id="insight" class="note"></p></div>
+<div class="card"><h3>هزینه من در برابر دریافتی هر پروژه</h3><div id="c1"></div></div>
+<div class="card"><h3>پراکندگی: هزینه من ↔ دریافتی</h3><div id="c2"></div></div>
+<div class="card"><h3>شکاف (دریافتی − هزینه)</h3><div id="c3"></div></div>
+<div class="card"><h3>جدول تحلیلی پروژه‌ها</h3><div class="wrap" id="rtab"></div></div>
+</section>
+
+<section class="tab" id="adm">
+<div class="seg" id="seg_adm"><button data-g="n" onclick="setF('adm','n')">👥 تنظیمات افراد معمولی</button><button data-g="p" onclick="setF('adm','p')">👑 تنظیمات ثروتمند و قدرتمند</button></div>
+<div class="card"><h3>جملات تاکیدی (هر خط یک جمله)</h3><textarea id="a_q"></textarea><button class="btn" onclick="saveQ()">ذخیره</button></div>
+<div class="card"><h3>انواع پروژه و هزینه ساعتی پایه — هر خط: نوع | مبلغ</h3><textarea id="a_t"></textarea><button class="btn" onclick="saveT()">ذخیره</button></div>
+<div class="card"><h3>هزینه ساعتی ویژه (سال / ماه / روز)</h3>
+<p class="note">بازه مثل ۱۴۰۵ یا ۱۴۰۵/۰۷ یا ۱۴۰۵/۰۷/۲۵؛ دقیق‌ترین بازه اعمال می‌شود.</p>
+<div class="grid"><div class="f"><label>بازه</label><input id="o_s"></div><div class="f"><label>نوع پروژه</label><select id="o_t"></select></div><div class="f"><label>هزینه ساعتی</label><input id="o_r" inputmode="numeric"></div></div>
+<button class="btn" onclick="addO()">افزودن</button><div class="wrap" id="otab"></div></div>
+<div class="card"><h3>مراحل برنامه — خط اول عنوان، بقیه وظایف؛ هفته‌ها با «---» جدا شوند</h3><textarea id="a_w" style="min-height:220px"></textarea><button class="btn" onclick="saveW()">ذخیره</button></div>
+<div class="card"><h3>کارت‌های نکات — هر خط: عنوان | متن</h3><textarea id="a_c" style="min-height:160px"></textarea><button class="btn" onclick="saveC()">ذخیره</button></div>
+<div class="card"><h3>هدف‌های KPI</h3><div class="grid"><div class="f"><label>حداقل مطالبه واقعی</label><input id="k1" type="number"></div><div class="f"><label>حداقل مذاکرهٔ بدون تخفیف</label><input id="k3" type="number"></div></div><button class="btn" onclick="saveK()">ذخیره</button></div>
+<div class="card"><h3>پشتیبان‌گیری کامل (هر دو گروه)</h3><button class="btn g" onclick="expJ()">⬇️ دانلود پشتیبان</button>
+<label class="btn g" style="display:inline-block">⬆️ بازیابی<input type="file" accept=".json" hidden onchange="impJ(this)"></label>
+<button class="btn r" onclick="if(confirm('همه داده‌ها پاک شود؟')){localStorage.removeItem(K);location.reload()}">پاک‌سازی همه</button></div>
+</section>
+
+<script>
+var K='neg_module_v1';
+var Q1=["من مسئول تعیین ارزش کار خودم هستم؛ طرف مقابل مسئول تصمیم‌گیری درباره خرید آن است.","رایگان کار کردن هم قیمت دارد؛ فقط مشتری آن را پرداخت نمی‌کند، من پرداخت می‌کنم.","مشتری ساعت تو را نمی‌خرد؛ نتیجه تو را می‌خرد.","من پول کسی را طلب نمی‌کنم؛ فرصت خرید یک خدمت را پیشنهاد می‌کنم.","بعد از اعلام قیمت، سکوت."];
+var Q2=["او منابع و مسئله دارد؛ من تخصص و راه‌حل دارم. مذاکره یعنی تعیین شرایط مبادله.","آدم‌های قدرتمند از ابهام و بی‌ثباتی قیمت بدشان می‌آید، نه از درخواست پول.","قیمت را خبری بگو، بعد سکوت.","تخفیف نه؛ امتیاز در ازای شرایط.","Calm confidence، نه Dominance."];
+var W1=[["هفته ۱ — تشخیص و بازسازی ذهن","روز ۱: حسابرسی ارزش — حداقل ۳۰ مورد که می‌توانم بابتشان پول بگیرم","روز ۲: محاسبه «هزینه رایگان بودن»","روز ۳ تا ۵: تمرین آینه — اعلام قیمت و سکوت (۵ دقیقه)","روز ۶: ضبط ۵ ویس و امتیازدهی به اعتمادبه‌نفس صدا","روز ۷: اولین آزمایش واقعی با یک کار کوچک"],["هفته ۲ — حذف عذرخواهی","حذف جمله‌های ممنوع (ببخشید بابت هزینه، اگر مقدوره، …)","جایگزین: «هزینه این کار X تومان است.»","هر روز یک بار تمرین «نه شنیدن»","تمرین پاسخ به «زیاده»: محدوده کار را تغییر بده، نه ارزش خودت را"],["هفته ۳ — مذاکره واقعی","حداقل ۳ مطالبه مالی واقعی (کوچک، متوسط، بزرگ)","قیمت را با ارزش توضیح بده، نه با ساعت","بعد از اعلام قیمت چیزی اضافه نکن","ثبت: قیمت اعلامی → قیمت نهایی → زمان → نتیجه"],["هفته ۴ — ساختن سیستم حرفه‌ای","تعریف سه سطح: کار کوچک / پروژه / پشتیبانی","طراحی پکیج پشتیبانی با دامنه مشخص","پیش‌فرض جدید: «جزو پشتیبانی حساب کنیم یا جداگانه؟»","مرور داده‌ها: نرخ پذیرش و میانگین قیمت نهایی"]];
+var W2=[["هفته ۱ — Body & Voice","هر روز ۵ دقیقه آینه: «این خدمت ۱۰ میلیون تومان است.»","۵ دقیقه تمرین سکوت: قیمت را بگو و ۱۰ ثانیه هیچ نگو","۵ دقیقه ضبط ویس: لرزش؟ سرعت؟ بالا رفتن آخر جمله؟ لحن سؤالی؟ عذرخواهی؟","ظاهر: تمیز، ساده، مرتب؛ حرکات ۱۵–۲۰٪ آهسته‌تر"],["هفته ۲ — Objection Training","هر روز یک اعتراض را با صدای بلند تمرین کن (گرونه، فلانی ارزون‌تره، بعداً حساب می‌کنیم، …)","برای هر اعتراض حداقل ۳ پاسخ بنویس","هر روز یک «نه» بدون توضیح اضافه"],["هفته ۳ — مذاکره واقعی","حداقل ۵ مذاکره مالی واقعی","هیچ قیمتی را با «ببخشید» شروع نکن","قیمت را خبری بگو، نه سؤالی؛ بعد سکوت","تخفیف را فقط به‌صورت امتیاز بده"],["هفته ۴ — مذاکره سطح بالا","قبل از هر مذاکره یک صفحه Negotiation Brief بنویس","تعیین Anchor / Target / Floor","فهرست امتیازهای قابل‌معامله و موارد غیرقابل‌مذاکره","اجرای پیشنهاد «مدل همکاری جدید» و پکیج پشتیبانی"]];
+var C1=[["جمله‌های ممنوع","ببخشید بابت هزینه، اگر مقدوره، هرچقدر صلاح دونستید، …"],["جایگزین","«هزینه این کار X تومان است.» / «این مورد خارج از خدمات قبلی است و جداگانه محاسبه می‌شود.»"],["پیش‌فرض جدید","«بررسی می‌کنم. جزو پشتیبانی حساب کنیم یا جداگانه؟»"],["وقتی گفتند زیاده","«اگر بودجه را پایین بیاوریم، محدوده کار هم محدودتر می‌شود.»"]];
+var C2=[["اصل صفر","او منابع و مسئله دارد؛ من تخصص و راه‌حل دارم. نه بالاتر، نه پایین‌تر."],["جمله خبری","«پیشنهاد من برای این همکاری X تومان است.» نه سؤالی، نه با اجازه‌گرفتن."],["بعد از قیمت: سکوت","اگر ساکت ماند یا اعتراض کرد، چیزی اضافه نکن. Silence ≠ Rejection."],["اگر گفت «زیاده»","«ممکنه. کدوم بخش پیشنهاد برای شما بالاست؟» سپس: قیمت ↓ فقط در برابر خدمات ↓"],["«فلانی ارزان‌تر می‌گیره»","«اگر محدوده خدمات و مسئولیت یکسانه، مقایسه منطقیه؛ بیایید دو پیشنهاد را کنار هم بررسی کنیم.»"],["«فعلاً انجام بده، بعداً حساب می‌کنیم»","«حتماً، فقط قبل از شروع مبلغ و محدوده کار رو مشخص کنیم.»"],["«ما همیشه با تو کار می‌کنیم»","«من هم راضی‌ام؛ برای همین بهتره مدل همکاری شفاف‌تر و حرفه‌ای‌تر بشه.»"],["Anchor / Target / Floor","سه عدد قبل از ورود؛ Floor را نگو. مثال: ۳۵ / ۳۰ / ۲۵."],["تخفیف = امتیاز","«اگر پرداخت کامل ابتدای همکاری باشد، X کم می‌کنم.» نه «باشه، تخفیف.»"],["ظاهر و رفتار","تمیز، ساده، دقیق؛ برندبازی، ساعت قرضی و تعریف از ارتباطات ممنوع."]];
+var TY=[["طراحی سیستم",600000],["پشتیبانی",400000],["مشاوره مالی",500000],["رفع خطا",300000]];
+function mk(q,w,c,k1,k3){return{quotes:q.slice(),weeks:w.map(function(x){return x.slice()}),cards:c.map(function(x){return x.slice()}),k1:k1,k3:k3,types:TY.map(function(t){return{n:t[0],r:t[1]}}),over:[]}}
+var S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{};
+if(!S.cfg){var o=S;S={cfg:{n:mk(o.quotes||Q1,o.weeks||W1,C1,o.k1||10,o.k3||3),p:mk(Q2,W2,C2,5,3)},grp:'n',done:{},days:(o.days||[]).map(function(e){e.g='n';return e}),projects:(o.projects||[]).map(function(e){e.g='n';return e})};
+if(o.types)S.cfg.n.types=o.types;if(o.over)S.cfg.n.over=o.over;for(var kk in (o.done||{}))S.done['n-'+kk]=o.done[kk]}
+S.f=S.f||{proj:'all',rep:'all',adm:'n'};
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var PD='۰۱۲۳۴۵۶۷۸۹';
+function n2e(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(d){return PD.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+function num(v){return parseFloat(n2e(v).replace(/[,٬،\s]/g,''))||0}
+function fa(n,d){return Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d==null?0:d})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function g2j(gy,gm,gd){var g=[0,31,59,90,120,151,181,212,243,273,304,334],g2=gm>2?gy+1:gy,days=355666+365*gy+Math.floor((g2+3)/4)-Math.floor((g2+99)/100)+Math.floor((g2+399)/400)+gd+g[gm-1],jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365}var jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30),jd=1+(days<186?days%31:(days-186)%30);return[jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;var days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186),gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}var gd=days+1,sal=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31],gm;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return[gy,gm,gd]}
+function p2(n){return(n<10?'0':'')+n}
+function today(){var t=new Date(),j=g2j(t.getFullYear(),t.getMonth()+1,t.getDate());return j[0]+'/'+p2(j[1])+'/'+p2(j[2])}
+function nd(s){var p=n2e(s).split(/[\/\-.]/).map(Number);if(p.length<3||p.some(isNaN))return today();return p[0]+'/'+p2(p[1])+'/'+p2(p[2])}
+var WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+function wday(s){var p=nd(s).split('/').map(Number),g=j2g(p[0],p[1],p[2]);return WD[new Date(g[0],g[1]-1,g[2]).getDay()]}
+function fd(s){return s.replace(/\d/g,function(d){return PD[d]})}
+function rate(type,date,g){var c=S.cfg[g||'n'],best=null,bl=-1;c.over.forEach(function(o){if((o.type==='*'||o.type===type)&&date.indexOf(o.scope)===0&&o.scope.length>bl){best=o;bl=o.scope.length}});if(best)return best.rate;var t=c.types.filter(function(x){return x.n===type})[0];return t?t.r:0}
+/* stats */
+function mean(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function vari(a){if(a.length<2)return 0;var m=mean(a);return a.reduce(function(s,x){return s+(x-m)*(x-m)},0)/(a.length-1)}
+function corr(a,b){var n=a.length;if(n<2)return NaN;var ma=mean(a),mb=mean(b),sx=0,sa=0,sb=0;for(var i=0;i<n;i++){sx+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)*(a[i]-ma);sb+=(b[i]-mb)*(b[i]-mb)}return sa&&sb?sx/Math.sqrt(sa*sb):NaN}
+/* charts */
+function line(el,labels,series){var W=640,H=230,L=40,R=10,T=14,B=34,all=[];series.forEach(function(s){all=all.concat(s.v)});if(!all.length){$(el).innerHTML='<p class="note">هنوز داده‌ای نیست.</p>';return}
+var mx=Math.max.apply(0,all),mn=Math.min(0,Math.min.apply(0,all));if(mx==mn)mx=mn+1;var n=labels.length,X=function(i){return W-R-(n<2?(W-L-R)/2:i*(W-L-R)/(n-1))},Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))};
+var o='<svg viewBox="0 0 '+W+' '+H+'">';for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4,y=Y(v);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" opacity=".12"/><text x="'+(L-4)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">'+fa(v)+'</text>'}
+var step=Math.ceil(n/8);labels.forEach(function(l,i){if(i%step==0||i==n-1)o+='<text x="'+X(i)+'" y="'+(H-14)+'" font-size="10" text-anchor="middle" fill="currentColor" opacity=".6">'+esc(l)+'</text>'});
+series.forEach(function(s){var pts=s.v.map(function(v,i){return X(i)+','+Y(v)}).join(' ');o+='<polyline fill="none" stroke="'+s.c+'" stroke-width="2.5" points="'+pts+'"/>';s.v.forEach(function(v,i){o+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="'+s.c+'"/>'})});
+o+='</svg><div class="note">'+series.map(function(s){return '<span style="color:'+s.c+'">●</span> '+s.n}).join(' &nbsp; ')+'</div>';$(el).innerHTML=o}
+function bars(el,labels,series){var W=640,H=240,L=50,R=10,T=14,B=44,all=[];series.forEach(function(s){all=all.concat(s.v)});if(!all.length){$(el).innerHTML='<p class="note">هنوز داده‌ای نیست.</p>';return}
+var mx=Math.max(0,Math.max.apply(0,all)),mn=Math.min(0,Math.min.apply(0,all));if(mx==mn)mx=1;var Y=function(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))},n=labels.length,gw=(W-L-R)/n,bw=Math.min(28,gw/(series.length+1));
+var o='<svg viewBox="0 0 '+W+' '+H+'">';for(var g=0;g<=4;g++){var v=mn+(mx-mn)*g/4,y=Y(v);o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="currentColor" opacity=".12"/><text x="'+(L-4)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">'+fa(v)+'</text>'}
+labels.forEach(function(l,i){var cx=W-R-gw*(i+.5);series.forEach(function(s,j){var x=cx+(j-(series.length-1)/2)*bw-bw/2,y0=Y(0),y1=Y(s.v[i]);o+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+(bw-2)+'" height="'+Math.abs(y0-y1)+'" rx="3" fill="'+(s.cf?(s.v[i]>=0?'#16a34a':'#dc2626'):s.c)+'"/>'});o+='<text x="'+cx+'" y="'+(H-24)+'" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">'+esc(l.length>10?l.slice(0,9)+'…':l)+'</text>'});
+o+='</svg><div class="note">'+series.map(function(s){return '<span style="color:'+(s.c||'#888')+'">●</span> '+s.n}).join(' &nbsp; ')+'</div>';$(el).innerHTML=o}
+function scatter(el,xs,ys){if(xs.length<1){$(el).innerHTML='<p class="note">هنوز داده‌ای نیست.</p>';return}var W=640,H=260,L=56,R=14,T=14,B=34,x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);if(x1==x0)x1=x0+1;if(y1==y0)y1=y0+1;
+var X=function(v){return W-R-(W-L-R)*(v-x0)/(x1-x0)},Y=function(v){return T+(H-T-B)*(1-(v-y0)/(y1-y0))};var o='<svg viewBox="0 0 '+W+' '+H+'"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'" fill="none" stroke="currentColor" opacity=".15"/>';
+o+='<text x="'+(W/2)+'" y="'+(H-6)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">هزینه من (تومان) ←</text><text x="'+(L-6)+'" y="'+(T+10)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">'+fa(y1)+'</text><text x="'+(L-6)+'" y="'+(H-B)+'" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">'+fa(y0)+'</text>';
+var mx=mean(xs),my=mean(ys),sxx=0,sxy=0;xs.forEach(function(x,i){sxx+=(x-mx)*(x-mx);sxy+=(x-mx)*(ys[i]-my)});if(sxx){var b=sxy/sxx,a=my-b*mx;o+='<line x1="'+X(x0)+'" y1="'+Y(a+b*x0)+'" x2="'+X(x1)+'" y2="'+Y(a+b*x1)+'" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>'}
+xs.forEach(function(x,i){o+='<circle cx="'+X(x)+'" cy="'+Y(ys[i])+'" r="6" fill="#4f46e5" opacity=".8"/>'});$(el).innerHTML=o+'</svg>'}
+/* roadmap */
+function G(){return S.cfg[S.grp]}
+function sc(e){var d=Math.max(0,Math.min(10,e.b-e.a));return e.g==='p'?(e.ask?30:0)+(e.ap?0:20)+(e.hold?15:0)+(e.sil?15:0)+d*2:(e.ask?40:0)+(e.ap?0:30)+(e.hold?10:0)+d*2}
+function setGrp(g){S.grp=g;save();qi=0;render();rq()}
+function setF(k,v){S.f[k]=v;save();render()}
+function addDay(){S.days.push({id:Date.now(),g:S.grp,date:nd($('d_date').value),amt:num($('d_amt').value),re:$('d_re').value,ask:$('d_ask').checked,ap:$('d_ap').checked,hold:$('d_hold').checked,sil:$('d_sil').checked,b:num($('d_b').value),a:num($('d_a').value),anc:num($('d_anc').value),tar:num($('d_tar').value),flo:num($('d_flo').value),fin:num($('d_fin').value),note:$('d_note').value});S.days.sort(function(x,y){return x.date<y.date?-1:x.date>y.date?1:x.id-y.id});save();['d_amt','d_note','d_anc','d_tar','d_flo','d_fin'].forEach(function(i){$(i).value=''});render()}
+function delDay(id){S.days=S.days.filter(function(x){return x.id!=id});save();render()}
+function tg(k){S.done[k]=!S.done[k];save();render()}
+function renderRoad(){var c=G(),g=S.grp,D=S.days.filter(function(e){return e.g===g});
+document.querySelectorAll('#seg_road button').forEach(function(b){b.classList.toggle('on',b.dataset.g===g)});
+document.querySelectorAll('.pz').forEach(function(x){x.style.display=g==='p'?'':'none'});
+var asks=D.filter(function(e){return e.ask}).length,aps=D.filter(function(e){return e.ap}).length,neg=D.filter(function(e){return e.re==='مذاکره'&&e.hold}).length,sil=D.filter(function(e){return e.sil}).length;
+function kp(t,v,gl,ok){return '<div class="kpi"><small>'+t+'</small><b class="'+(ok?'up':'')+'">'+fa(v)+' / '+fa(gl)+'</b><div class="bar"><i style="width:'+Math.min(100,gl?v/gl*100:0)+'%"></i></div></div>'}
+$('kpis').innerHTML=kp('مطالبه مالی واقعی',asks,c.k1,asks>=c.k1)+kp('مذاکره بدون تخفیف',neg,c.k3,neg>=c.k3)+(g==='p'?kp('سکوت بعد از قیمت',sil,c.k1,sil>=c.k1):'')+'<div class="kpi"><small>عذرخواهی بابت قیمت</small><b class="'+(aps?'dn':'up')+'">'+fa(aps)+' / ۰</b></div>';
+var h='';c.weeks.forEach(function(w,wi){var ts=w.slice(1),dn=ts.filter(function(t,ti){return S.done[g+'-'+wi+'-'+ti]}).length;h+='<div class="step'+(dn==ts.length?' done':'')+'"><b>'+esc(w[0])+'</b> <span class="tag">'+fa(dn)+'/'+fa(ts.length)+'</span><div class="bar"><i style="width:'+(ts.length?dn/ts.length*100:0)+'%"></i></div>'+ts.map(function(t,ti){var key=g+'-'+wi+'-'+ti;return '<label class="task"><input type="checkbox" '+(S.done[key]?'checked':'')+' onchange="tg(\''+key+'\')"> <span>'+esc(t)+'</span></label>'}).join('')+'</div>'});$('steps').innerHTML=h;
+$('cards').innerHTML=c.cards.map(function(x){return '<div class="pc"><h4>'+esc(x[0])+'</h4><div class="note">'+esc(x[1])+'</div></div>'}).join('');
+var byD={};D.forEach(function(e){(byD[e.date]=byD[e.date]||[]).push(sc(e))});var ds=Object.keys(byD).sort();line('ch_day',ds.map(function(d){return fd(d.slice(5))}),[{n:'امتیاز روزانه',c:'#4f46e5',v:ds.map(function(d){return mean(byD[d])})}]);
+if(g==='p'){var E=D.filter(function(e){return e.anc||e.fin});line('ch_atf',E.map(function(e){return fd(e.date.slice(5))}),[{n:'Anchor',c:'#7c3aed',v:E.map(function(e){return e.anc})},{n:'Target',c:'#16a34a',v:E.map(function(e){return e.tar})},{n:'Floor',c:'#dc2626',v:E.map(function(e){return e.flo})},{n:'نهایی',c:'#d97706',v:E.map(function(e){return e.fin})}])}
+var byM={};D.forEach(function(e){var m=e.date.slice(0,7);var o=byM[m]=byM[m]||{n:0,ask:0,acc:0,ap:0,hold:0,dr:[],sc:[]};o.n++;if(e.ask)o.ask++;if(e.re==='قبول')o.acc++;if(e.ap)o.ap++;if(e.hold)o.hold++;o.dr.push(e.b-e.a);o.sc.push(sc(e))});
+var ms=Object.keys(byM).sort(),t='<table><tr><th>ماه</th><th>مطالبه</th><th>قبول</th><th>عذرخواهی</th><th>حفظ قیمت</th><th>کاهش اضطراب</th><th>امتیاز</th><th>تغییر</th></tr>';
+ms.forEach(function(m,i){var o=byM[m],s=mean(o.sc),pv=i?mean(byM[ms[i-1]].sc):null,d=pv==null?'—':'<span class="'+(s>=pv?'up':'dn')+'">'+(s>=pv?'▲ ':'▼ ')+fa(Math.abs(s-pv),1)+'</span>';t+='<tr><td>'+fd(m)+'</td><td>'+fa(o.ask)+'</td><td>'+fa(o.acc)+'</td><td>'+fa(o.ap)+'</td><td>'+fa(o.hold)+'</td><td>'+fa(mean(o.dr),1)+'</td><td>'+fa(s,1)+'</td><td>'+d+'</td></tr>'});$('mtab').innerHTML=ms.length?t+'</table>':'<p class="note">هنوز ثبتی نیست.</p>';
+bars('ch_mon',ms.map(fd),[{n:'مطالبه‌ها',c:'#4f46e5',v:ms.map(function(m){return byM[m].ask})},{n:'قبول‌شده',c:'#16a34a',v:ms.map(function(m){return byM[m].acc})},{n:'عذرخواهی',c:'#dc2626',v:ms.map(function(m){return byM[m].ap})}]);
+var r='<table><tr><th>تاریخ</th><th>روز</th><th>مبلغ</th><th>واکنش</th><th>اضطراب</th><th>امتیاز</th><th></th></tr>';D.slice().reverse().slice(0,40).forEach(function(e){r+='<tr><td>'+fd(e.date)+'</td><td>'+wday(e.date)+'</td><td>'+fa(e.fin||e.amt)+'</td><td>'+e.re+'</td><td>'+fa(e.b)+'→'+fa(e.a)+'</td><td>'+fa(sc(e))+'</td><td><button class="btn r" onclick="delDay('+e.id+')">✕</button></td></tr>'});$('dtab').innerHTML=D.length?r+'</table>':'<p class="note">هنوز ثبتی نیست.</p>'}
+/* projects */
+var editId=null;
+function fillTypes(){var cur=$('p_type').value,o=S.cfg[$('p_g').value].types.map(function(t){return '<option>'+esc(t.n)+'</option>'}).join('');$('p_type').innerHTML=o;if(cur)$('p_type').value=cur}
+function resetP(){editId=null;['p_name','p_cl','p_req','p_rec','p_h','p_work'].forEach(function(i){$(i).value=''});$('p_date').value=today();$('p_g').value=S.grp;fillTypes();$('pf_t').textContent='پروژه جدید'}
+function saveProj(){var p={id:editId||Date.now(),g:$('p_g').value,name:$('p_name').value.trim(),cl:$('p_cl').value.trim(),date:nd($('p_date').value),type:$('p_type').value,req:num($('p_req').value),rec:num($('p_rec').value),h:num($('p_h').value),work:$('p_work').value};if(!p.name){alert('نام پروژه را وارد کنید');return}
+if(editId)S.projects=S.projects.map(function(x){return x.id==editId?p:x});else S.projects.push(p);save();resetP();render()}
+function editP(id){var p=S.projects.filter(function(x){return x.id==id})[0];editId=id;$('p_g').value=p.g||'n';fillTypes();$('p_name').value=p.name;$('p_cl').value=p.cl;$('p_date').value=p.date;$('p_type').value=p.type;$('p_req').value=p.req;$('p_rec').value=p.rec;$('p_h').value=p.h;$('p_work').value=p.work;$('pf_t').textContent='ویرایش پروژه';scrollTo(0,0)}
+function delP(id){if(confirm('حذف شود؟')){S.projects=S.projects.filter(function(x){return x.id!=id});save();render()}}
+function flt(k){return S.projects.filter(function(p){return S.f[k]==='all'||(p.g||'n')===S.f[k]})}
+function renderProj(){$('pcards').innerHTML=flt('proj').sort(function(a,b){return a.date<b.date?1:-1}).map(function(p){var pc=p.req?Math.round(p.rec/p.req*100):0,pw=p.g==='p';return '<div class="pc" style="border-top-color:'+(pw?'#7c3aed':'#4f46e5')+'"><h4>'+esc(p.name)+'</h4><div class="m">👤 '+esc(p.cl)+' · <span class="tag">'+esc(p.type)+'</span> <span class="bd">'+(pw?'👑 ثروتمند':'👥 عادی')+'</span></div><div class="m">📅 '+fd(p.date)+' — '+wday(p.date)+' · ⏱ '+fa(p.h,1)+' ساعت</div><div class="row"><span>درخواستی</span><b>'+fa(p.req)+'</b></div><div class="row"><span>دریافتی</span><b class="'+(p.rec>=p.req?'up':'')+'">'+fa(p.rec)+'</b></div><div class="bar"><i style="width:'+Math.min(100,pc)+'%"></i></div><div class="note">وصول: '+fa(pc)+'٪</div><div class="note">'+esc(p.work).replace(/\n/g,'<br>')+'</div><button class="btn g" onclick="editP('+p.id+')">ویرایش</button><button class="btn r" onclick="delP('+p.id+')">حذف</button></div>'}).join('')||'<p class="note">پروژه‌ای در این فیلتر نیست.</p>'}
+var HD=['نام پروژه','نام طرف','تاریخ شمسی','روز','نوع','مبلغ درخواستی','مبلغ دریافتی','مدت (ساعت)','کارهای توافقی','گروه'];
+function dl(name,txt,mime){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:mime||'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function expCSV(){var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};var rows=[HD].concat(S.projects.map(function(p){return[p.name,p.cl,p.date,wday(p.date),p.type,p.req,p.rec,p.h,p.work,p.g==='p'?'ثروتمند':'عادی']}));dl('projects-V01.csv',rows.map(function(r){return r.map(q).join(',')}).join('\r\n'))}
+function parseCSV(t){var rows=[],r=[],c='',q=false;t=t.replace(/^\ufeff/,'');for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','||ch==';'||ch=='\t'){r.push(c);c=''}else if(ch=='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!='\r')c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+function impCSV(inp){var f=inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var rows=parseCSV(rd.result).slice(1).filter(function(r){return r[0]});rows.forEach(function(r,i){var g=/ثروتمند|قدرتمند/.test(r[9]||'')?'p':'n',c=S.cfg[g],t=r[4]||c.types[0].n;if(!c.types.some(function(x){return x.n===t}))c.types.push({n:t,r:0});S.projects.push({id:Date.now()+i,g:g,name:r[0],cl:r[1]||'',date:nd(r[2]),type:t,req:num(r[5]),rec:num(r[6]),h:num(r[7]),work:r[8]||''})});save();render();alert(rows.length+' پروژه وارد شد')};rd.readAsText(f);inp.value=''}
+/* report */
+function calc(L){return L.filter(function(p){return p.h>0}).map(function(p){var r=rate(p.type,p.date,p.g);return{p:p,r:r,cost:p.h*r,gap:p.rec-p.h*r}})}
+function renderRep(){var P=calc(flt('rep'));
+var C=P.map(function(x){return x.cost}),R=P.map(function(x){return x.p.rec}),Q=P.map(function(x){return x.p.req}),G2=P.map(function(x){return x.gap});
+function k(t,v){return '<div class="kpi"><small>'+t+'</small><b style="font-size:17px">'+v+'</b></div>'}
+function cf(v){return isNaN(v)?'—':fa(v,2)}
+$('rk').innerHTML=k('تعداد پروژه',fa(P.length))+k('میانگین هزینه من',fa(mean(C)))+k('میانگین دریافتی',fa(mean(R)))+k('واریانس دریافتی',fa(vari(R)))+k('انحراف معیار دریافتی',fa(Math.sqrt(vari(R))))+k('واریانس هزینه',fa(vari(C)))+k('انحراف معیار هزینه',fa(Math.sqrt(vari(C))))+k('انحراف معیار شکاف',fa(Math.sqrt(vari(G2))))+k('همبستگی هزینه↔دریافتی',cf(corr(C,R)))+k('همبستگی درخواستی↔دریافتی',cf(corr(Q,R)));
+var sc2=C.reduce(function(a,b){return a+b},0),sr=R.reduce(function(a,b){return a+b},0),under=G2.filter(function(g){return g<0}).length;
+$('insight').innerHTML=P.length?'مجموع هزینه من '+fa(sc2)+' و مجموع دریافتی '+fa(sr)+' تومان ('+(sr>=sc2?'<b class="up">بالاتر از ارزش زمانی</b>':'<b class="dn">پایین‌تر از ارزش زمانی</b>')+'). '+fa(under)+' پروژه زیر هزینهٔ ساعتی‌ات قیمت خورده‌اند. (واریانس و انحراف معیار نمونه‌ای، n−1)':'پروژه‌ای با مدت زمان ثبت‌شده در این فیلتر نیست.';
+var L=P.map(function(x){return x.p.name});bars('c1',L,[{n:'هزینه من',c:'#d97706',v:C},{n:'دریافتی',c:'#4f46e5',v:R}]);scatter('c2',C,R);bars('c3',L,[{n:'شکاف (سبز مثبت، قرمز منفی)',cf:1,v:G2}]);
+$('rtab').innerHTML=P.length?'<table><tr><th>پروژه</th><th>گروه</th><th>ساعت</th><th>نرخ</th><th>هزینه من</th><th>دریافتی</th><th>شکاف</th><th>دریافتی/هزینه</th></tr>'+P.map(function(x){return '<tr><td>'+esc(x.p.name)+'</td><td>'+(x.p.g==='p'?'👑':'👥')+'</td><td>'+fa(x.p.h,1)+'</td><td>'+fa(x.r)+'</td><td>'+fa(x.cost)+'</td><td>'+fa(x.p.rec)+'</td><td class="'+(x.gap>=0?'up':'dn')+'">'+fa(x.gap)+'</td><td>'+(x.cost?fa(x.p.rec/x.cost,2):'—')+'</td></tr>'}).join('')+'</table>':'';
+var gt='<table><tr><th>معیار</th><th>👥 عادی</th><th>👑 ثروتمند</th></tr>',A=calc(S.projects.filter(function(p){return(p.g||'n')==='n'})),B=calc(S.projects.filter(function(p){return p.g==='p'}));
+function row(t,f){gt+='<tr><td>'+t+'</td><td>'+f(A)+'</td><td>'+f(B)+'</td></tr>'}
+var m=function(l,f){return l.length?fa(mean(l.map(f))):'—'};
+row('تعداد پروژه',function(l){return fa(l.length)});row('میانگین هزینه من',function(l){return m(l,function(x){return x.cost})});row('میانگین دریافتی',function(l){return m(l,function(x){return x.p.rec})});row('میانگین شکاف',function(l){return m(l,function(x){return x.gap})});row('انحراف معیار دریافتی',function(l){return l.length>1?fa(Math.sqrt(vari(l.map(function(x){return x.p.rec})))):'—'});row('همبستگی هزینه↔دریافتی',function(l){return cf(corr(l.map(function(x){return x.cost}),l.map(function(x){return x.p.rec})))});
+row('وصول (دریافتی/درخواستی)',function(l){var q=l.reduce(function(s,x){return s+x.p.req},0),r=l.reduce(function(s,x){return s+x.p.rec},0);return q?fa(r/q*100)+'٪':'—'});$('gtab').innerHTML=gt+'</table>'}
+/* admin */
+function renderAdm(){var g=S.f.adm,c=S.cfg[g];document.querySelectorAll('#seg_adm button').forEach(function(b){b.classList.toggle('on',b.dataset.g===g)});
+$('a_q').value=c.quotes.join('\n');$('a_t').value=c.types.map(function(t){return t.n+' | '+t.r}).join('\n');$('a_w').value=c.weeks.map(function(w){return w.join('\n')}).join('\n---\n');$('a_c').value=c.cards.map(function(x){return x.join(' | ')}).join('\n');$('k1').value=c.k1;$('k3').value=c.k3;
+$('o_t').innerHTML='<option value="*">همه انواع</option>'+c.types.map(function(t){return '<option>'+esc(t.n)+'</option>'}).join('');
+$('otab').innerHTML=c.over.length?'<table><tr><th>بازه</th><th>نوع</th><th>نرخ</th><th></th></tr>'+c.over.map(function(o,i){return '<tr><td>'+fd(o.scope)+'</td><td>'+(o.type==='*'?'همه':esc(o.type))+'</td><td>'+fa(o.rate)+'</td><td><button class="btn r" onclick="delO('+i+')">✕</button></td></tr>'}).join('')+'</table>':''}
+function AC(){return S.cfg[S.f.adm]}
+function saveQ(){AC().quotes=$('a_q').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);save();render();alert('ذخیره شد')}
+function saveT(){AC().types=$('a_t').value.split('\n').map(function(l){var p=l.split('|');return{n:p[0].trim(),r:num(p[1])}}).filter(function(t){return t.n});save();render();alert('ذخیره شد')}
+function addO(){var s=n2e($('o_s').value).trim().replace(/-/g,'/');if(!s)return;s=s.split('/').map(function(x,i){return i?p2(+x):x}).join('/');AC().over.push({scope:s,type:$('o_t').value,rate:num($('o_r').value)});save();render()}
+function delO(i){AC().over.splice(i,1);save();render()}
+function saveW(){AC().weeks=$('a_w').value.split(/\n-{3,}\n?/).map(function(b){return b.split('\n').map(function(x){return x.trim()}).filter(Boolean)}).filter(function(w){return w.length});save();render();alert('ذخیره شد')}
+function saveC(){AC().cards=$('a_c').value.split('\n').map(function(l){var p=l.split('|');return[p[0].trim(),p.slice(1).join('|').trim()]}).filter(function(x){return x[0]});save();render();alert('ذخیره شد')}
+function saveK(){AC().k1=num($('k1').value);AC().k3=num($('k3').value);save();render()}
+function expJ(){dl('negotiation-backup-V01.json',JSON.stringify(S),'application/json')}
+function impJ(inp){var f=inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result.replace(/^\ufeff/,''));if(!j.cfg)throw 0;localStorage.setItem(K,JSON.stringify(j));location.reload()}catch(e){alert('فایل نامعتبر است')}};rd.readAsText(f)}
+/* boot */
+function render(){['proj','rep'].forEach(function(k){$('f_'+k).value=S.f[k]});renderRoad();renderProj();renderRep();renderAdm()}
+var qi=0;function rq(){var q=G().quotes;if(q.length){$('quote').textContent='«'+q[qi++%q.length]+'»'}}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#nav button,.tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');$(b.dataset.t).classList.add('on')}});
+$('d_date').value=today();$('p_date').value=today();$('p_g').value=S.grp;fillTypes();render();rq();setInterval(rq,9000);
+</script>
+</body>
+</html>

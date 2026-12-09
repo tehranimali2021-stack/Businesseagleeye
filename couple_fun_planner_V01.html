@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامه‌ریز تفریحات زندگی مشترک</title>
+<style>
+/* ---------- تم عاشقانه ملایم (صورتی/بنفش) ---------- */
+:root{
+  --p1:#f8e1ec; --p2:#f3cfe0; --acc:#c2558a; --acc2:#8e6bb5;
+  --bg:#fdf7fa; --card:#fff; --txt:#4a2e3d; --ok:#3d9a6c; --warn:#c0392b;
+  --border:#eccddb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Vazirmatn,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.7}
+header.app{background:linear-gradient(135deg,var(--p1),#ece0f4);padding:12px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+header.app h1{margin:0;font-size:1.1rem;color:var(--acc)}
+#statusBar{font-size:.75rem;color:#7a5566;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.badgeUnsaved{background:var(--warn);color:#fff;border-radius:8px;padding:1px 8px;font-size:.7rem;display:none}
+/* تب‌ها: پایین در موبایل، بالا در دسکتاپ */
+nav.tabs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+nav.tabs button{flex:1;min-width:0;padding:9px 6px;border:0;border-radius:12px;background:rgba(255,255,255,.55);cursor:pointer;font-family:inherit;font-size:.8rem;position:relative}
+nav.tabs button.active{background:var(--acc);color:#fff}
+nav.tabs button .tabBadge{position:absolute;top:-4px;inset-inline-start:-4px;background:var(--warn);color:#fff;border-radius:50%;width:16px;height:16px;font-size:.6rem;line-height:16px}
+main{padding:12px;padding-bottom:90px;max-width:760px;margin:0 auto}
+@media(min-width:720px){nav.tabs{flex-wrap:nowrap}main{padding-bottom:20px}nav.tabs button{font-size:.95rem}}
+/* کارت و فرم */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(180,120,160,.08)}
+h2{font-size:1rem;color:var(--acc2);margin:0 0 8px}
+h3{font-size:.9rem;color:var(--acc);margin:8px 0 4px}
+label.fld{display:block;margin-bottom:8px;font-size:.8rem}
+input,select,textarea{font-family:inherit;font-size:1rem;padding:8px;border:1px solid var(--border);border-radius:10px;width:100%;background:#fff;color:var(--txt)}
+input[type=checkbox]{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+button.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-family:inherit;font-size:.9rem;cursor:pointer}
+button.btn.sec{background:var(--acc2)}
+button.btn.ghost{background:var(--p1);color:var(--acc)}
+button.btn.big{padding:14px;font-size:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{border:1px solid var(--border);background:#fff;border-radius:20px;padding:8px 12px;font-family:inherit;font-size:.85rem;cursor:pointer}
+.chips button.on{background:var(--p2);border-color:var(--acc);color:var(--acc);font-weight:bold}
+.mini{font-size:.75rem;color:#8a6577}
+.dayNav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dayNav input{flex:1;min-width:130px}
+/* کارت تفریح */
+.planCard{border-inline-start:4px solid var(--acc)}
+.planCard h3{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.planCard h3 .avgScore{background:var(--p2);border-radius:10px;padding:2px 8px;font-size:.8rem}
+.stars{color:#e2a13c;letter-spacing:1px}
+ul.needs{list-style:none;padding:0;margin:4px 0}
+ul.needs li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0;border-bottom:1px dashed var(--p1)}
+.doneNeed{text-decoration:line-through;color:#9a7f8c}
+.stBar{display:flex;gap:8px;align-items:center}
+.stBar input[type=range]{width:100%}
+/* ناوبری شناور ذخیره */
+#saveFab{position:fixed;bottom:16px;inset-inline-start:16px;display:none;z-index:30}
+/* toast */
+#toasts{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:6px;width:min(92vw,400px)}
+.toast{background:#333;color:#fff;border-radius:10px;padding:10px 14px;font-size:.85rem;opacity:.95}
+.toast.err{background:var(--warn)}
+/* modal */
+#modalWrap{position:fixed;inset:0;background:rgba(60,20,40,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:12px}
+#modalWrap.open{display:flex}
+#modalBox{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+/* جدول لاگ */
+table.log{width:100%;font-size:.75rem;border-collapse:collapse}
+table.log td{border-bottom:1px solid var(--p1);padding:4px;vertical-align:top}
+.barWrap{display:flex;align-items:center;gap:6px;font-size:.8rem}
+.barWrap .bar{height:16px;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:8px}
+details summary{cursor:pointer;color:var(--acc2);font-size:.85rem}
+.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.searchBox{width:100%}
+
+/* ================== استایل چاپ ================== */
+.printBar{display:flex;justify-content:flex-end;margin-bottom:8px}
+#printHeader{display:none}
+@media print{
+  @page{margin:12mm}
+  header.app,nav.tabs,#saveFab,#toasts,#modalWrap,.printBar,.btn,button,input,select,textarea,.searchBox,.chips{display:none !important}
+  body{background:#fff;color:#000;font-size:12px}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;page-break-inside:avoid}
+  details{display:block}
+  details>summary{display:none}
+  details>*:not(summary){display:block !important}
+  #printHeader{display:block;text-align:center;border-bottom:2px solid #999;margin-bottom:10px;padding-bottom:6px}
+  #printHeader h1{margin:0;font-size:1.1rem}
+  #printHeader .pDate{font-size:.8rem;color:#555}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>💞 برنامه‌ریز تفریحات زندگی مشترک</h1>
+  <div id="statusBar"><span id="stMode">حالت: دستی</span><span id="stLast"></span><span id="stBadge" class="badgeUnsaved">تغییرات ذخیره‌نشده</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="daily" class="active">📅 برنامه روزانه</button>
+    <button data-tab="stats">📊 تحلیل نمرات</button>
+    <button data-tab="defs">🗂 مدیریت تعاریف</button>
+    <button data-tab="store">💾 ذخیره‌سازی و لاگ</button>
+  </nav>
+</header>
+<main id="main"></main>
+<div id="printHeader"><h1>💞 برنامه‌ریز تفریحات زندگی مشترک</h1><div class="pDate" id="printDate"></div></div>
+<button class="btn big" id="saveFab" onclick="manualSave()">💾 ذخیره فایل‌ها</button>
+<div id="toasts"></div>
+<div id="modalWrap"><div id="modalBox"></div></div>
+<script>
+"use strict";
+/* ================== ابزارهای عمومی ================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const faDigits=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const faNum=n=>faDigits(Number(n||0).toLocaleString("en-US")); // جداکننده هزارگان + ارقام فارسی
+const uid=()=> (crypto.randomUUID? crypto.randomUUID() : "id-"+Date.now()+"-"+Math.random().toString(36).slice(2,9));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const jalaliFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const jl=d=>{try{return jalaliFmt.format(new Date(d+"T12:00:00"))}catch(e){return d}};
+const jlShort=d=>{try{return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(d+"T12:00:00")).replace(/\//g,"/")}catch(e){return d}};
+const clockFa=dt=>{const p=n=>faDigits(String(n).padStart(2,"0"));return p(dt.getHours())+":"+p(dt.getMinutes())+":"+p(dt.getSeconds())};
+const dateFa=dt=>new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).format(dt);
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
+/* toast پیام کوتاه */
+function toast(msg,isErr){const t=document.createElement("div");t.className="toast"+(isErr?" err":"");t.textContent=msg;$("#toasts").appendChild(t);setTimeout(()=>t.remove(),3500)}
+function modal(html){$("#modalBox").innerHTML=html;$("#modalWrap").classList.add("open")}
+function closeModal(){$("#modalWrap").classList.remove("open")}
+$("#modalWrap").addEventListener("click",e=>{if(e.target.id==="modalWrap")closeModal()});
+
+/* ================== داده‌ها و وضعیت ================== */
+const DEFAULT_TYPES=[["کافه‌گردی","☕"],["سینما","🎬"],["طبیعت‌گردی","🌲"],["رستوران","🍽"],["پیاده‌روی","🚶"],["سفر یک‌روزه","🚗"],["بازی/سرگرمی","🎲"],["کنسرت/تئاتر","🎭"],["خرید","🛍"]]
+  .map(([name,icon])=>({id:uid(),name,icon}));
+const DEFAULT_PLACES=[["کافه نمونه یک",""],["پارک شهری",""],["سینما مرکزی",""]].map(([name,address])=>({id:uid(),name,address,mapLink:"",typeIds:[]}));
+const NEED_CATS=["غذا","نوشیدنی","تجهیزات","سایر"];
+const DEFAULT_NEEDS=[["ساندویچ","غذا"],["میوه","غذا"],["تنقلات","غذا"],["چای/فلاسک","نوشیدنی"],["آب معدنی","نوشیدنی"],["نوشابه/آبمیوه","نوشیدنی"],["زیرانداز","تجهیزات"],["بلندگو","تجهیزات"],["کتاب","سایر"],["پاوربانک","سایر"]]
+  .map(([name,category])=>({id:uid(),name,category}));
+function freshState(){return{version:1,settings:{partnerA:"همسر ۱",partnerB:"همسر ۲"},types:DEFAULT_TYPES,places:DEFAULT_PLACES,needs:DEFAULT_NEEDS,plans:[],updatedAt:new Date().toISOString()}}
+let state=freshState();
+let dirty=false; // تغییرات ذخیره‌نشده
+function markDirty(){dirty=true;updateStatusUI();autoSave()}
+function validateData(d){ // اعتبارسنجی ساختار JSON
+  if(!d||typeof d!=="object")return"ساختار نامعتبر";
+  for(const k of["settings","types","places","needs","plans"])if(!(k in d))return"فیلد "+k+" وجود ندارد";
+  if(!d.settings||!Array.isArray(d.types)||!Array.isArray(d.places)||!Array.isArray(d.needs)||!Array.isArray(d.plans))return"ساختار نامعتبر";
+  return null;
+}
+function normState(d){ // تکمیل فیلدهای احتمالی با مقدار پیش‌فرض
+  const s=freshState();Object.assign(s,d);
+  s.settings=Object.assign({partnerA:"همسر ۱",partnerB:"همسر ۲"},d.settings||{});
+  s.plans=(d.plans||[]).map(p=>({...p,needs:(p.needs||[]).map(n=>({done:false,...n})),ratings:p.ratings||{}}));
+  return s;
+}
+
+/* ================== لاگ تغییرات ================== */
+let logText="";      // متن کامل لاگ فعلی
+let pendingLogs=[];  // صف لاگ‌های در انتظار نوشتن
+function logAction(action,entity,details){
+  const now=new Date();
+  const line="["+dateFa(now)+" "+clockFa(now)+"] | "+now.toISOString()+" | عمل: "+action+" | موجودیت: "+entity+(details?(" | جزئیات: "+details):"");
+  pendingLogs.push(line);
+  logText=(logText? logText+"\n":"")+line;
+  markDirty();
+  if($("#tabDaily")&&currentTab==="store")renderTab();
+}
+// diff فیلد به فیلد برای ویرایش
+const FIELDS_FA={date:"تاریخ",startTime:"ساعت شروع",endTime:"ساعت پایان",typeIds:"نوع تفریح",placeIds:"مکان",address:"آدرس",budget:"بودجه",actualCost:"هزینه واقعی",status:"وضعیت",notes:"یادداشت",comment:"نظر"};
+function idsToNames(ids,list){return (ids||[]).map(i=>{const o=list.find(x=>x.id===i);return o?o.name:i}).join("، ")||"—"}
+function planLabel(p){return (p.typeIds||[]).map(i=>(state.types.find(t=>t.id===i)||{}).name).join("، ")+" - "+jlShort(p.date)}
+function diffPlan(oldP,newP){const out=[];for(const k in FIELDS_FA){
+  let a=oldP[k]??(k==="typeIds"||k==="placeIds"?[]:""),b=newP[k]??(k==="typeIds"||k==="placeIds"?[]:"");
+  if(k==="typeIds")a=idsToNames(a,state.types),b=idsToNames(b,state.types);
+  else if(k==="placeIds")a=idsToNames(a,state.places),b=idsToNames(b,state.places);
+  else if(k==="budget"||k==="actualCost")a=faNum(a),b=faNum(b);
+  if(String(a)!==String(b))out.push(FIELDS_FA[k]+": "+a+" ← "+b);
+}return out.join(" ؛ ")}
+function diffRating(oldR,newR){ // diff نمرات
+  const names={overall:"نمره کلی",fun:"لذت",place:"مکان",food:"غذا",cost:"هزینه"};
+  const out=[];for(const who of["a","b"]){
+    const o=oldR&&oldR[who]||{},n=newR&&newR[who]||{};
+    for(const k in names){if((o[k]??null)!==(n[k]??null))out.push("نمره "+state.settings[who==="a"?"partnerA":"partnerB"]+" ("+names[k]+"): "+faDigits(o[k]??"—")+" ← "+faDigits(n[k]??"—"))}
+  }return out.join(" ؛ ")}
+
+/* ================== لایه ذخیره‌سازی ================== */
+let dirHandle=null, saveFileHandle=null; // پوشه (حالت A) یا فایل json (حالت B)
+let savedLogHandle=null; // فایل لاگ انتخاب‌شده در حالت B
+const DB_NAME="coupleFunFS", STORE="handles";
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){try{const db=await idbOpen();await new Promise((res,rej)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}}
+async function idbGet(k){try{const db=await idbOpen();return await new Promise((res,rej)=>{const tx=db.transaction(STORE,"readonly");const rq=tx.objectStore(STORE).get(k);rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error)})}catch(e){return null}}
+/* نوشتن فایل در پوشه متصل (حالت A) */
+async function writeFileInDir(dir,name,data){
+  const fh=await dir.getFileHandle(name,{create:true});
+  const w=await fh.createWritable(); await w.write(data); await w.close();
+}
+/* append لاگ در پوشه متصل: خواندن محتوای قبلی + بازنویسی کامل (ساده و مطمئن) */
+async function appendLogInDir(dir){
+  let prev="";
+  try{const fh=await dir.getFileHandle("couple_fun_changelog.txt");const f=await fh.getFile();
+    prev=(await f.text()).replace(/^\uFEFF/,"");if(prev&&!prev.endsWith("\n"))prev+="\n";
+  }catch(e){}
+  await writeFileInDir(dir,"couple_fun_changelog.txt","\uFEFF"+prev+pendingLogs.join("\n")+"\n");
+  pendingLogs=[];
+}
+async function saveToFolder(){
+  if(!dirHandle)return false;
+  try{
+    await writeFileInDir(dirHandle,"couple_fun_data.json",JSON.stringify({...state,updatedAt:new Date().toISOString()},null,1));
+    if(pendingLogs.length)await appendLogInDir(dirHandle);
+    dirty=false;lastSaved=new Date();updateStatusUI();return true;
+  }catch(e){toast("خطا در نوشتن پوشه: "+e.message,true);return false}
+}
+const autoSave=debounce(()=>{if(dirHandle)saveToFolder()},800);
+let lastSaved=null;
+async function pickFolder(){
+  if(!window.showDirectoryPicker){toast("این مرورگر انتخاب پوشه را پشتیبانی نمی‌کند؛ از حالت دستی استفاده کنید",true);return}
+  try{
+    dirHandle=await window.showDirectoryPicker({mode:"readwrite"});
+    await idbSet("dirHandle",dirHandle);
+    // بارگذاری فایل موجود یا ساخت
+    try{
+      const fh=await dirHandle.getFileHandle("couple_fun_data.json");
+      const txt=await (await fh.getFile()).text();
+      const d=JSON.parse(txt);const err=validateData(d);
+      if(err){toast("فایل داده نامعتبر است: "+err,true);return}
+      state=normState(d);
+      try{const lf=await(await dirHandle.getFileHandle("couple_fun_changelog.txt")).getFile();logText=(await lf.text()).replace(/^\uFEFF/,"")}catch(e){}
+    }catch(e){ await saveToFolder(); }
+    logAction("اتصال پوشه","پوشه "+dirHandle.name,"حالت ذخیره خودکار فعال شد");
+    await saveToFolder();
+    toast("پوشه «"+dirHandle.name+"» متصل شد");
+    renderTab();
+  }catch(e){if(e.name!=="AbortError")toast("خطا: "+e.message,true)}
+}
+async function reconnectFolder(){
+  const h=await idbGet("dirHandle");
+  if(!h){toast("پوشه قبلی ذخیره نشده بود",true);return}
+  try{
+    const perm=await h.requestPermission({mode:"readwrite"});
+    if(perm!=="granted"){toast("اجازه دسترسی داده نشد",true);return}
+    dirHandle=h;await pickFolderLoad(h);
+  }catch(e){toast("خطا: "+e.message,true)}
+}
+async function pickFolderLoad(h){ // مشترک برای اتصال مجدد
+  try{
+    const fh=await h.getFileHandle("couple_fun_data.json");
+    const d=JSON.parse(await (await fh.getFile()).text());const err=validateData(d);
+    if(err){toast("فایل داده نامعتبر",true);return}
+    state=normState(d);
+    try{const lf=await(await h.getFileHandle("couple_fun_changelog.txt")).getFile();logText=(await lf.text()).replace(/^\uFEFF/,"")}catch(e){}
+    logAction("اتصال پوشه","پوشه "+h.name,"اتصال مجدد موفق");
+    await saveToFolder();renderTab();toast("اتصال مجدد به «"+h.name+"» انجام شد");
+  }catch(e){await saveToFolder();renderTab()}
+}
+/* حالت B: ورود فایل دستی */
+function pickFiles(){
+  const inp=document.createElement("input");inp.type="file";inp.multiple=true;inp.accept=".json,.txt";
+  inp.onchange=async()=>{
+    for(const f of inp.files){
+      const txt=await f.text();
+      if(f.name.endsWith(".json")){
+        try{const d=JSON.parse(txt);const err=validateData(d);
+          if(err){toast("فایل داده نامعتبر: "+err,true);continue}
+          state=normState(d);toast("فایل داده بارگذاری شد");
+        }catch(e){toast("JSON نامعتبر است",true)}
+      }else{
+        logText=txt.replace(/^\uFEFF/,"");toast("فایل لاگ بارگذاری شد ("+faDigits(logText.split("\n").length)+" خط)");
+      }
+    }
+    renderTab();
+  };
+  inp.click();
+}
+async function manualSave(){ // دکمه ذخیره دستی (حالت B)
+  const json=JSON.stringify({...state,updatedAt:new Date().toISOString()},null,1);
+  const txt="\uFEFF"+(logText||"")+(pendingLogs.length?((logText?"\n":"")+pendingLogs.join("\n")):"");
+  pendingLogs=[];
+  // ۱) تلاش با showSaveFilePicker (همان فایل‌های قبلی بدون پرسش)
+  if(window.showSaveFilePicker){
+    try{
+      if(!saveFileHandle)saveFileHandle=await window.showSaveFilePicker({suggestedName:"couple_fun_data.json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]});
+      const w=await saveFileHandle.createWritable({keepExistingData:false});await w.write(json);await w.close();
+      if(!savedLogHandle){try{savedLogHandle=await window.showSaveFilePicker({suggestedName:"couple_fun_changelog.txt"})}catch(e){}}
+      if(savedLogHandle){const w2=await savedLogHandle.createWritable({keepExistingData:false});await w2.write(txt);await w2.close()}
+      dirty=false;lastSaved=new Date();updateStatusUI();toast("ذخیره شد");return;
+    }catch(e){if(e.name==="AbortError"){pendingLogs=[];return}toast("خطا: "+e.message+" — از اشتراک‌گذاری/دانلود استفاده می‌شود",true)}
+  }
+  // ۲) اشتراک‌گذاری فایل‌ها
+  try{
+    const f1=new File([json],"couple_fun_data.json",{type:"application/json"});
+    const f2=new File([txt],"couple_fun_changelog.txt",{type:"text/plain"});
+    if(navigator.canShare&&navigator.canShare({files:[f1,f2]})){
+      await navigator.share({files:[f1,f2],title:"پشتیبان برنامه تفریحات"});
+      dirty=false;lastSaved=new Date();updateStatusUI();return;
+    }
+  }catch(e){if(e.name==="AbortError")return}
+  // ۳) دانلود مستقیم
+  download(new Blob([json],{type:"application/json"}),"couple_fun_data.json");
+  download(new Blob([txt],{type:"text/plain"}),"couple_fun_changelog.txt");
+  dirty=false;lastSaved=new Date();updateStatusUI();toast("فایل‌ها دانلود شدند");
+}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+function updateStatusUI(){
+  const m=$("#stMode");
+  m.textContent=dirHandle?("پوشه متصل: "+dirHandle.name):"حالت: دستی";
+  $("#stLast").textContent=lastSaved?("آخرین ذخیره: "+clockFa(lastSaved)):"";
+  $("#stBadge").style.display=dirty?"inline":"none";
+  $("#saveFab").style.display=(dirty&&!dirHandle)?"block":"none";
+  const tb=$('nav.tabs button[data-tab="store"] .tabBadge');if(tb)tb.remove();
+  if(dirty&&!dirHandle){const b=document.createElement("span");b.className="tabBadge";b.textContent="!";$('nav.tabs button[data-tab="store"]').appendChild(b)}
+}
+/* خروجی/ورود پشتیبان */
+function exportJson(){download(new Blob([JSON.stringify({...state,updatedAt:new Date().toISOString()},null,1)],{type:"application/json"}),"couple_fun_data.json");toast("خروجی ساخته شد")}
+function importJson(replace){
+  const inp=document.createElement("input");inp.type="file";inp.accept=".json";
+  inp.onchange=async()=>{
+    try{
+      const d=JSON.parse(await inp.files[0].text());const err=validateData(d);
+      if(err){toast("ساختار نامعتبر: "+err,true);return}
+      if(replace)state=normState(d);
+      else{const s=normState(d);
+        // ادغام با آی‌دی؛ در صورت تکرار، نسخه جدیدتر updatedAt جایگزین می‌شود
+        for(const k of["types","places","needs"]){for(const it of s[k]){const ex=state[k].find(x=>x.id===it.id);if(ex)Object.assign(ex,it);else state[k].push(it)}}
+        for(const p of s.plans){const ex=state.plans.find(x=>x.id===p.id);
+          if(ex){if((p.updatedAt||"")>(ex.updatedAt||""))Object.assign(ex,p)}
+          else state.plans.push(p)}
+        state.settings=Object.assign({},s.settings,state.settings?{}:{}, {partnerA:state.settings.partnerA,partnerB:state.settings.partnerB});
+      }
+      logAction("ایمپورت","فایل داده",(replace?"جایگزینی کامل":"ادغام")+" انجام شد");
+      toast("ورود داده انجام شد");renderTab();
+    }catch(e){toast("JSON نامعتبر",true)}
+  };
+  inp.click();
+}
+</script>
+<script>
+"use strict";
+/* ================== تب ۱: برنامه روزانه ================== */
+let currentTab="daily", selDate=todayStr(), editingPlanId=null;
+function setTab(t){currentTab=t;$$("nav.tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));renderTab()}
+$$("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function shiftDate(n){const d=new Date(selDate+"T12:00:00");d.setDate(d.getDate()+n);selDate=todayStrOf(d);renderTab()}
+const todayStrOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function typeName(id){const t=state.types.find(x=>x.id===id);return t?t.icon+" "+t.name:"?"}
+function placeName(id){const p=state.places.find(x=>x.id===id);return p?p.name:"?"}
+const STATUS=["برنامه‌ریزی‌شده","انجام‌شده","لغوشده"];
+function avgScore(p){
+  const v=[];for(const w of["a","b"])if(p.ratings&&p.ratings[w]&&p.ratings[w].overall)v.push(p.ratings[w].overall);
+  return v.length? v.reduce((s,x)=>s+x,0)/v.length : null;
+}
+
+function renderDaily(){
+  const dayPlans=state.plans.filter(p=>p.date===selDate).sort((a,b)=>(a.startTime||"").localeCompare(b.startTime||""));
+  const now=new Date();const nowHM=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  // هفته پیش‌رو
+  const ahead=[];for(let i=1;i<=30;i++){const d=todayStrOf(new Date(now.getTime()+i*864e5));for(const p of state.plans.filter(x=>x.date===d&&x.status==="برنامه‌ریزی‌شده"))ahead.push(p)}
+  const ed=editingPlanId? state.plans.find(p=>p.id===editingPlanId):null;
+  let h=`<div class="card"><h2>📅 ${esc(jl(selDate))}</h2>
+  <div class="dayNav">
+    <button class="btn ghost" onclick="shiftDate(-1)">⬅ روز قبل</button>
+    <input type="date" value="${selDate}" onchange="selDate=this.value;editingPlanId=null;renderTab()">
+    <button class="btn ghost" onclick="shiftDate(1)">روز بعد ➡</button>
+    <button class="btn ghost" onclick="selDate=todayStr();editingPlanId=null;renderTab()">امروز</button>
+  </div>
+  <button class="btn big" style="width:100%;margin-top:8px" onclick="openPlanForm(null)">➕ ثبت تفریح جدید</button></div>`;
+  h+=`<div class="card">${ed?"<h2>✏️ ویرایش تفریح</h2>":""}<div id="planForm">${ed?planFormHTML(ed):'<div class="mini">برای ثبت، دکمه بالا را بزنید.</div>'}</div></div>`;
+  h+=`<h2>تفریحات این روز (${faDigits(dayPlans.length)})</h2>`;
+  if(!dayPlans.length)h+=`<div class="card mini">برنامه‌ای برای این روز ثبت نشده است.</div>`;
+  for(const p of dayPlans){
+    const avg=avgScore(p);
+    h+=`<div class="card planCard">
+    <h3><span>${esc((p.startTime||"—")+" تا "+(p.endTime||"—"))} ${p.status==="انجام‌شده"?"✅":p.status==="لغوشده"?"❌":"⏳"}</span>
+    <span class="avgScore">${avg!=null?"⭐ "+faDigits(avg.toFixed(1)):""}</span></h3>
+    <div>${(p.typeIds||[]).map(typeName).map(esc).join(" | ")||"—"}</div>
+    <div class="mini">📍 ${(p.placeIds||[]).map(placeName).map(esc).join("، ")||"—"}${p.address?" — "+esc(p.address):""}
+    ${p.mapLink?` <a href="${esc(p.mapLink)}" target="_blank" rel="noopener">نقشه</a>`:""}</div>
+    ${p.needs&&p.needs.length?`<h3>🧺 نیازها</h3><ul class="needs">`+p.needs.map((n,i)=>{
+      const nd=state.needs.find(x=>x.id===n.needId);
+      return`<li><input type="checkbox" ${n.done?"checked":""} onchange="toggleNeed('${p.id}',${i},this.checked)">
+      <span class="${n.done?"doneNeed":""}">${esc(nd?nd.name:n.needId)} × ${faDigits(n.qty||1)}</span>
+      ${n.note?`<span class="mini">(${esc(n.note)})</span>`:""}</li>`}).join("")+`</ul>`:""}
+    ${p.budget?`<div class="mini">💰 بودجه: ${faNum(p.budget)} تومان</div>`:""}
+    ${p.actualCost?`<div class="mini">💳 هزینه واقعی: ${faNum(p.actualCost)} تومان</div>`:""}
+    ${p.notes?`<div class="mini">📝 ${esc(p.notes)}</div>`:""}
+    ${p.comment?`<div class="mini">💭 ${esc(p.comment)}</div>`:""}
+    ${p.ratings&&(p.ratings.a||p.ratings.b)?ratingSummaryHTML(p):""}
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost" onclick="openPlanForm('${p.id}')">✏️ ویرایش</button>
+      <button class="btn ghost" onclick="rateModal('${p.id}')">⭐ ثبت نمره</button>
+      <button class="btn ghost" onclick="copyPlanModal('${p.id}')">📋 کپی به روز دیگر</button>
+      <button class="btn ghost" onclick="delPlan('${p.id}')">🗑 حذف</button>
+    </div></div>`;
+  }
+  // نمای پیش‌رو
+  h+=`<details class="card"><summary>🔭 نمای هفته/ماه پیش‌رو (${faDigits(ahead.length)} برنامه)</summary>`;
+  h+=ahead.length?`<table class="log">`+ahead.map(p=>`<tr><td>${esc(jlShort(p.date))}</td><td>${esc((p.typeIds||[]).map(typeName).join("، "))}</td><td>${esc((p.placeIds||[]).map(placeName).join("، "))}</td><td>${esc(p.startTime||"")}</td></tr>`).join("")+`</table>`:"<div class='mini'>برنامه‌ای در پیش نیست.</div>";
+  h+=`</details>`;
+  return h;
+}
+function ratingSummaryHTML(p){
+  const nm={overall:"کلی",fun:"لذت",place:"مکان",food:"غذا",cost:"هزینه"};
+  const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+  return["a","b"].filter(w=>p.ratings[w]&&p.ratings[w].overall).map(w=>{
+    const r=p.ratings[w];
+    return`<div class="mini">⭐ <b>${esc(state.settings[w])}</b>: کلی ${faDigits(r.overall)}/۱۰ — `+
+      ["fun","place","food","cost"].map(k=>nm[k]+` <span class="stars">${r[k]?stars(r[k]):"—"}</span>`).join(" · ")+
+      (r._note||p.ratings.notes&&p.ratings.notes[w]?` — 💭 ${esc((p.ratings.notes||{})[w]||"")}`:"")+`</div>`;
+  }).join("");
+}
+/* --- فرم ثبت/ویرایش --- */
+function chipsHTML(list,selected,fn){
+  return list.map(o=>`<button type="button" class="${selected.includes(o.id)?"on":""}" onclick="${fn}('${o.id}')">${esc(o.icon?o.icon+" ":"")}${esc(o.name)}</button>`).join("");
+}
+function openPlanForm(id){editingPlanId=id;renderTab();
+  if(id)setTimeout(()=>{const f=$("#planForm");if(f)f.scrollIntoView({behavior:"smooth"})},50)}
+function toggleSel(plan,arrKey,id){
+  const p=editingPlanId?state.plans.find(x=>x.id===editingPlanId):formDraft;
+  if(!p)return;
+  p[arrKey]=p[arrKey]||[];
+  const i=p[arrKey].indexOf(id);
+  if(i>=0)p[arrKey].splice(i,1);else p[arrKey].push(id);
+  if(arrKey==="placeIds"){ // پر کردن خودکار آدرس از مکان
+    p.address=(state.places.find(x=>x.id===id)||{}).address||"";
+    p.mapLink=(state.places.find(x=>x.id===id)||{}).mapLink||"";
+  }
+  renderTab();
+}
+let formDraft=null; // پیش‌نویس برنامه جدید قبل از ثبت
+function curDraft(){return editingPlanId?state.plans.find(p=>p.id===editingPlanId):formDraft}
+function planFormHTML(p){
+  const needGroups=NEED_CATS.map(c=>`<div><b class="mini">${c}:</b><div class="chips">${chipsHTML(state.needs.filter(n=>n.category===c),(p.needs||[]).map(n=>n.needId),"toggleNeedDef")}</div></div>`).join("");
+  const selNeeds=(p.needs||[]).map((n,i)=>{
+    const nd=state.needs.find(x=>x.id===n.needId);
+    return`<div class="inline">✅ ${esc(nd?nd.name:n.needId)}
+      <input type="number" min="1" style="width:64px" value="${n.qty||1}" oninput="updNeed(${i},'qty',this.value)" title="تعداد">
+      <input type="text" style="flex:1" placeholder="توضیح" value="${esc(n.note||"")}" oninput="updNeed(${i},'note',this.value)">
+      <button class="btn ghost" onclick="rmNeed(${i})">✖</button></div>`}).join("");
+  return`<form onsubmit="savePlan(event)">
+  <div class="row"><label class="fld">ساعت شروع<input type="time" value="${esc(p.startTime||"")}" onchange="formField('startTime',this.value)" required></label>
+  <label class="fld">ساعت پایان<input type="time" value="${esc(p.endTime||"")}" onchange="formField('endTime',this.value)" required></label></div>
+  <label class="fld">انواع تفریح (حداقل یک مورد) <button type="button" class="btn ghost mini" onclick="quickAdd('type')">+ افزودن سریع</button>
+    <div class="chips">${chipsHTML(state.types,p.typeIds||[],"toggleType")}</div></label>
+  <label class="fld">مکان‌ها <button type="button" class="btn ghost mini" onclick="quickAdd('place')">+ افزودن سریع</button>
+    <div class="chips">${chipsHTML(state.places,p.placeIds||[],"togglePlace")}</div></label>
+  <label class="fld">آدرس<input type="text" value="${esc(p.address||"")}" oninput="formField('address',this.value)"></label>
+  <input type="hidden" value="${esc(p.mapLink||"")}">
+  <label class="fld">نیازها <button type="button" class="btn ghost mini" onclick="quickAdd('need')">+ افزودن سریع</button>${needGroups}</label>
+  ${selNeeds?`<div class="card mini">${selNeeds}</div>`:""}
+  <div class="row"><label class="fld">بودجه (تومان)<input type="number" min="0" value="${p.budget??""}" oninput="formField('budget',this.value)"></label>
+  <label class="fld">هزینه واقعی (تومان)<input type="number" min="0" value="${p.actualCost??""}" oninput="formField('actualCost',this.value)"></label>
+  <label class="fld">وضعیت<select onchange="formField('status',this.value)">${STATUS.map(s=>`<option ${p.status===s?"selected":""}>${s}</option>`).join("")}</select></label></div>
+  <label class="fld">یادداشت<textarea rows="2" oninput="formField('notes',this.value)">${esc(p.notes||"")}</textarea></label>
+  <button class="btn big">💾 ذخیره تفریح</button>
+  ${editingPlanId?`<button type="button" class="btn ghost" onclick="editingPlanId=null;renderTab()">انصراف</button>`:""}
+  </form>`;
+}
+/* تغییرات فرم روی پیش‌نویس/رکورد جاری */
+function formField(k,v){const p=curDraft();if(!p)return;p[k]=v;if(k==="startTime"||k==="endTime")renderTab()}
+function toggleType(id){const p=curDraft();if(!p)return;p.typeIds=p.typeIds||[];const i=p.typeIds.indexOf(id);if(i>=0)p.typeIds.splice(i,1);else p.typeIds.push(id);renderTab()}
+function togglePlace(id){const p=curDraft();if(!p)return;p.placeIds=p.placeIds||[];const i=p.placeIds.indexOf(id);
+  if(i>=0)p.placeIds.splice(i,1);else{p.placeIds.push(id);const pl=state.places.find(x=>x.id===id);if(pl){p.address=pl.address||"";p.mapLink=pl.mapLink||""}}renderTab()}
+function toggleNeedDef(id){const p=curDraft();if(!p)return;p.needs=p.needs||[];
+  if(p.needs.some(n=>n.needId===id))p.needs=p.needs.filter(n=>n.needId!==id);else p.needs.push({needId:id,qty:1,note:"",done:false});renderTab()}
+function updNeed(i,k,v){const p=curDraft();if(!p||!p.needs||!p.needs[i])return;p.needs[i][k]=k==="qty"?Number(v)||1:v}
+function rmNeed(i){const p=curDraft();if(p&&p.needs){p.needs.splice(i,1);renderTab()}}
+/* افزودن سریع تعریف از دل فرم */
+function quickAdd(kind){
+  const title={type:"نوع تفریح",place:"مکان",need:"نیاز"}[kind];
+  let body="";
+  if(kind==="type")body=`<label class="fld">نام<input id="qaName" type="text"></label><label class="fld">ایموجی<input id="qaIcon" type="text" value="✨" style="width:70px"></label>`;
+  else if(kind==="place")body=`<label class="fld">نام<input id="qaName" type="text"></label><label class="fld">آدرس<input id="qaAddr" type="text"></label>`;
+  else body=`<label class="fld">نام<input id="qaName" type="text"></label><label class="fld">دسته<select id="qaCat">${NEED_CATS.map(c=>`<option>${c}</option>`).join("")}</select></label>`;
+  body+=`<button class="btn" onclick="doQuickAdd('${kind}')">افزودن</button>`;
+  modal(`<h2>+ ${title}</h2>${body}`);
+}
+function doQuickAdd(kind){
+  const name=$("#qaName").value.trim();if(!name){toast("نام را وارد کنید",true);return}
+  let item;
+  if(kind==="type"){if(state.types.some(t=>t.name===name)){toast("نام تکراری است",true);return}
+    item={id:uid(),name,icon:$("#qaIcon").value.trim()||"✨"};state.types.push(item);logAction("افزودن نوع تفریح",name,"");}
+  else if(kind==="place"){if(state.places.some(t=>t.name===name)){toast("نام تکراری است",true);return}
+    item={id:uid(),name,address:$("#qaAddr").value.trim(),mapLink:"",typeIds:[]};state.places.push(item);logAction("افزودن مکان",name,"");}
+  else{if(state.needs.some(t=>t.name===name)){toast("نام تکراری است",true);return}
+    item={id:uid(),name,category:$("#qaCat").value};state.needs.push(item);logAction("افزودن نیاز",name,"دسته: "+item.category);}
+  markDirty();closeModal();toast("«"+name+"» افزوده شد");
+}
+/* ذخیره فرم برنامه با اعتبارسنجی */
+function savePlan(ev){
+  ev.preventDefault();
+  const p=curDraft();if(!p)return;
+  if(!p.typeIds||!p.typeIds.length){toast("حداقل یک نوع تفریح انتخاب کنید",true);return}
+  if(p.endTime&&p.startTime&&p.endTime<=p.startTime){toast("ساعت پایان باید بعد از شروع باشد",true);return}
+  const now=new Date().toISOString();
+  if(editingPlanId){
+    const old={...state.plans.find(x=>x.id===editingPlanId)};
+    const ch=diffPlan(old,p);
+    Object.assign(p,{updatedAt:now});
+    logAction("ویرایش برنامه",planLabel(p),ch||"بدون تغییر فیلدی");
+    editingPlanId=null;toast("تفریح ویرایش شد");
+  }else{
+    p.id=uid();p.date=selDate;p.createdAt=now;p.updatedAt=now;p.status=p.status||"برنامه‌ریزی‌شده";
+    p.ratings={};p.comment="";state.plans.push(p);formDraft=null;
+    logAction("افزودن برنامه",planLabel(p),"ساعت: "+(p.startTime||"—"));
+    toast("تفریح ثبت شد");
+  }
+  markDirty();renderTab();
+}
+function delPlan(id){
+  const p=state.plans.find(x=>x.id===id);if(!p)return;
+  modal(`<h2>حذف تفریح</h2><p>«${esc(planLabel(p))}» حذف شود؟</p>
+  <button class="btn" style="background:var(--warn)" onclick="doDelPlan('${id}')">حذف</button>
+  <button class="btn ghost" onclick="closeModal()">انصراف</button>`);
+}
+function doDelPlan(id){const p=state.plans.find(x=>x.id===id);
+  state.plans=state.plans.filter(x=>x.id!==id);
+  logAction("حذف برنامه",planLabel(p),"");markDirty();closeModal();renderTab();toast("حذف شد")}
+/* کپی به روز دیگر */
+function copyPlanModal(id){
+  const p=state.plans.find(x=>x.id===id);if(!p)return;
+  modal(`<h2>کپی به روز دیگر</h2><label class="fld">تاریخ مقصد<input type="date" id="cpDate" value="${todayStr()}"></label>
+  <button class="btn" onclick="doCopyPlan('${id}')">کپی</button> <button class="btn ghost" onclick="closeModal()">انصراف</button>`);
+}
+function doCopyPlan(id){
+  const p=state.plans.find(x=>x.id===id);
+  const c={...structuredClone(p),id:uid(),date:$("#cpDate").value,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),status:"برنامه‌ریزی‌شده",ratings:{},comment:""};
+  state.plans.push(c);logAction("کپی برنامه",planLabel(c),"از: "+planLabel(p));
+  markDirty();closeModal();toast("کپی شد");
+}
+/* تیک نیاز */
+function toggleNeed(pid,i,done){
+  const p=state.plans.find(x=>x.id===pid);if(!p||!p.needs[i])return;
+  const was=p.needs[i].done;p.needs[i].done=done;
+  const nd=state.needs.find(x=>x.id===p.needs[i].needId);
+  logAction("تیک نیاز",planLabel(p),(nd?nd.name:"نیاز")+": "+(was?"آماده نشد":"آماده شد"));
+  markDirty();renderTab();
+}
+/* --- پنجره ثبت نمره --- */
+function rateModal(pid){
+  const p=state.plans.find(x=>x.id===pid);if(!p)return;
+  const crit=[["fun","لذت/هیجان"],["place","مکان"],["food","غذا و نوشیدنی"],["cost","ارزش هزینه"]];
+  const sec=w=>`<h3>${esc(state.settings[w])}</h3>
+  <label class="fld">نمره کلی (۱ تا ۱۰): <b id="ov_${w}">${faDigits((p.ratings[w]||{}).overall||5)}</b>
+  <input type="range" min="1" max="10" value="${(p.ratings[w]||{}).overall||5}" oninput="document.getElementById('ov_${w}').textContent=faDigits(this.value)"></label>
+  ${crit.map(([k,nm])=>`<label class="fld">${nm}:
+  <select id="r_${w}_${k}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${((p.ratings[w]||{})[k]||0)===n?"selected":""}>${"★".repeat(n)}</option>`).join("")}<option value="0" ${!((p.ratings[w]||{})[k])?"selected":""}>—</option></select></label>`).join("")}
+  <label class="fld">نظر / درس‌آموخته<textarea id="cm_${w}" rows="2">${esc((p.ratings.notes||{})[w]||"")}</textarea></label>`;
+  modal(`<h2>⭐ ثبت نمره — ${esc(planLabel(p))}</h2>${sec("a")}${sec("b")}
+  <button class="btn big" onclick="saveRating('${pid}')">ثبت نمره</button>
+  <button class="btn ghost" onclick="closeModal()">انصراف</button>`);
+}
+function saveRating(pid){
+  const p=state.plans.find(x=>x.id===pid);if(!p)return;
+  const old=structuredClone(p.ratings||{});
+  const notes={};let any=false;
+  for(const w of["a","b"]){
+    const r={overall:Number(document.getElementById("ov_"+w).textContent.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)))};
+    for(const[k]of[["fun"],["place"],["food"],["cost"]]){const v=Number(document.getElementById(`r_${w}_${k}`).value);r[k]=v||0;if(v)any=true}
+    p.ratings[w]=r;const c=document.getElementById("cm_"+w).value.trim();if(c){notes[w]=c;any=true}
+  }
+  p.ratings.notes=notes;
+  if(notes.a||notes.b)p.comment=[notes.a?("["+state.settings.partnerA+"] "+notes.a):"",notes.b?("["+state.settings.partnerB+"] "+notes.b):""].filter(Boolean).join(" | ");
+  p.status="انجام‌شده";p.updatedAt=new Date().toISOString();
+  logAction("ثبت نمره",planLabel(p),diffRating(old,p.ratings));
+  markDirty();closeModal();renderTab();toast("نمره ثبت شد و وضعیت به «انجام‌شده» تغییر کرد");
+}
+</script>
+<script>
+"use strict";
+/* ================== تب ۲: تحلیل نمرات ================== */
+let filterFrom="",filterTo="";
+function ratedPlans(){
+  return state.plans.filter(p=>p.ratings&&((p.ratings.a&&p.ratings.a.overall)||(p.ratings.b&&p.ratings.b.overall))
+    &&(!filterFrom||p.date>=filterFrom)&&(!filterTo||p.date<=filterTo))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+}
+function scoreOf(p){const v=["a","b"].map(w=>p.ratings[w]&&p.ratings[w].overall).filter(Boolean);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
+function renderStats(){
+  const ps=ratedPlans();
+  const doneCount=state.plans.filter(p=>p.status==="انجام‌شده"&&(!filterFrom||p.date>=filterFrom)&&(!filterTo||p.date<=filterTo)).length;
+  const scores=ps.map(scoreOf).filter(Boolean);
+  const avg=scores.length?scores.reduce((s,x)=>s+x,0)/scores.length:null;
+  const avgOf=w=>{const v=ps.map(p=>p.ratings[w]&&p.ratings[w].overall).filter(Boolean);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+  const cost=ps.reduce((s,p)=>s+(Number(p.actualCost)||0),0);
+  const perScore=(avg&&cost)?cost/avg:null;
+  let h=`<div class="card"><h2>📊 تحلیل نمرات</h2>
+  <div class="row"><label class="fld">از تاریخ<input type="date" value="${filterFrom}" onchange="filterFrom=this.value;renderTab()"></label>
+  <label class="fld">تا تاریخ<input type="date" value="${filterTo}" onchange="filterTo=this.value;renderTab()"></label>
+  <button class="btn ghost" onclick="filterFrom='';filterTo='';renderTab()">حذف فیلتر</button></div>
+  <div class="row">
+    <div class="card mini">تفریح انجام‌شده<br><b>${faDigits(doneCount)}</b></div>
+    <div class="card mini">میانگین نمره کلی<br><b>${avg!=null?"⭐ "+faDigits(avg.toFixed(1)):"—"}</b></div>
+    <div class="card mini">میانگین ${esc(state.settings.partnerA)}<br><b>${avgOf("a")!=null?faDigits(avgOf("a").toFixed(1)):"—"}</b></div>
+    <div class="card mini">میانگین ${esc(state.settings.partnerB)}<br><b>${avgOf("b")!=null?faDigits(avgOf("b").toFixed(1)):"—"}</b></div>
+    <div class="card mini">مجموع هزینه<br><b>${faNum(cost)}</b> تومان</div>
+    <div class="card mini">هزینه به ازای هر امتیاز<br><b>${perScore!=null?faNum(perScore.toFixed(0)):"—"}</b></div>
+  </div></div>`;
+  // رتبه‌بندی بر اساس نوع و مکان
+  const byGroup=(keyFn,list,label)=>{
+    const g={};for(const p of ps){for(const id of keyFn(p)){(g[id]=g[id]||[]).push(scoreOf(p))}}
+    const rows=Object.entries(g).map(([id,v])=>({name:(list.find(x=>x.id===id)||{name:id}).name,avg:v.reduce((s,x)=>s+x,0)/v.length,n:v.length}))
+      .sort((a,b)=>b.avg-a.avg);
+    if(!rows.length)return`<div class="card mini">${label}: داده‌ای نیست.</div>`;
+    const max=rows[0].avg||1;
+    return`<div class="card"><h2>${label}</h2>`+rows.map(r=>`<div class="barWrap"><span style="min-width:90px">${esc(r.name)}</span>
+      <span class="bar" style="width:${Math.round(r.avg/max*60)+8}%"></span><span>${faDigits(r.avg.toFixed(1))} (${faDigits(r.n)})</span></div>`).join("")+`</div>`;
+  };
+  h+=byGroup(p=>p.typeIds||[],state.types,"🏆 رتبه‌بندی نوع تفریح");
+  h+=byGroup(p=>p.placeIds||[],state.places,"📍 رتبه‌بندی مکان");
+  // روند زمانی (SVG خط ساده)
+  if(ps.length>1){
+    const sc=ps.map(scoreOf).filter(Boolean);const mn=Math.min(...sc)-1,mx=Math.max(...sc)+1;
+    const W=560,H=120,step=W/Math.max(ps.length-1,1);
+    const pts=ps.map((p,i)=>`${(i*step).toFixed(1)},${(H-((scoreOf(p)-mn)/(mx-mn))*H).toFixed(1)}`).join(" ");
+    h+=`<div class="card"><h2>📈 روند نمره در زمان</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:120px" role="img">
+      <polyline points="${pts}" fill="none" stroke="#c2558a" stroke-width="2.5"/>
+      ${ps.map((p,i)=>`<circle cx="${(i*step).toFixed(1)}" cy="${(H-((scoreOf(p)-mn)/(mx-mn))*H).toFixed(1)}" r="3.5" fill="#8e6bb5"><title>${esc(p.date+" "+scoreOf(p).toFixed(1))}</title></circle>`).join("")}
+    </svg><div class="mini">${esc(jlShort(ps[0].date))} → ${esc(jlShort(ps[ps.length-1].date))}</div></div>`;
+  }
+  // اختلاف نظر دو نفر
+  const discord=ps.filter(p=>p.ratings.a&&p.ratings.a.overall&&p.ratings.b&&p.ratings.b.overall&&Math.abs(p.ratings.a.overall-p.ratings.b.overall)>=3);
+  h+=`<div class="card"><h2>⚠️ اختلاف نظر دو نفر (اختلاف ≥ ۳)</h2>`;
+  h+=discord.length?discord.map(p=>`<div class="mini">${esc(planLabel(p))}: ${esc(state.settings.partnerA)} ${faDigits(p.ratings.a.overall)} ↔ ${esc(state.settings.partnerB)} ${faDigits(p.ratings.b.overall)}</div>`).join(""):"<div class='mini'>موردی نیست. 👍</div>";
+  h+=`</div>`;
+  // ضعیف‌ترین معیار
+  const critNm={fun:"لذت/هیجان",place:"مکان",food:"غذا و نوشیدنی",cost:"ارزش هزینه"};
+  const critAvg={};for(const k in critNm){const v=[];for(const p of ps)for(const w of["a","b"]){if(p.ratings[w]&&p.ratings[w][k])v.push(p.ratings[w][k])}if(v.length)critAvg[k]=v.reduce((s,x)=>s+x,0)/v.length}
+  const worst=Object.entries(critAvg).sort((a,b)=>a[1]-b[1])[0];
+  h+=`<div class="card"><h2>🔎 میانگین معیارها</h2>`+(Object.keys(critAvg).length?Object.entries(critAvg).map(([k,v])=>`<div class="mini">${critNm[k]}: ${faDigits(v.toFixed(1))} ${worst&&worst[0]===k?"← ضعیف‌ترین":""}</div>`).join(""):"<div class='mini'>داده‌ای نیست.</div>")+`</div>`;
+  // پیشنهادهای خودکار
+  const tips=[];
+  if(ps.length){
+    const byType={};for(const p of ps)for(const id of p.typeIds||[])(byType[id]=byType[id]||[]).push(scoreOf(p));
+    const typeAvg=Object.entries(byType).map(([id,v])=>({id,avg:v.reduce((s,x)=>s+x,0)/v.length})).sort((a,b)=>b.avg-a.avg);
+    if(typeAvg.length){const nm=state.types.find(t=>t.id===typeAvg[0].id);
+      if(nm)tips.push("نوع «"+nm.name+"» بیشترین رضایت را داشته؛ بیشتر برنامه‌ریزی کنید.");
+      const last=new Map();for(const p of state.plans.filter(x=>x.status!=="لغوشده").sort((a,b)=>a.date.localeCompare(b.date)))for(const id of p.typeIds||[])last.set(id,p.date);
+      const stale=state.types.filter(t=>{const d=last.get(t.id);return !d||(new Date()-new Date(d+"T12:00:00"))>30*864e5});
+      if(stale.length)tips.push("مدت زیادی است که به «"+stale[0].name+"» نرفته‌اید.");
+      if(worst&&worst[1]<3.5){
+        if(worst[0]==="food")tips.push("معیار غذا ضعیف‌ترین است؛ نیازهای غذایی را بهتر آماده کنید.");
+        else if(worst[0]==="place")tips.push("معیار مکان ضعیف‌ترین است؛ مکان‌های جدید امتحان کنید.");
+        else if(worst[0]==="cost")tips.push("ارزش هزینه پایین است؛ بودجه‌بندی دقیق‌تری انجام دهید.");
+        else tips.push("لذت/هیجان پایین است؛ فعالیت‌های هیجان‌انگیزتر را تست کنید.");
+      }
+    }
+  }else tips.push("هنوز نمره‌ای ثبت نشده؛ اولین تفریح را نمره دهید تا تحلیل‌ها فعال شوند.");
+  h+=`<div class="card"><h2>💡 پیشنهادها</h2>`+tips.map(t=>`<div class="mini">• ${esc(t)}</div>`).join("")+`</div>`;
+  // درس‌آموخته‌ها
+  const cm=ps.filter(p=>p.comment);
+  h+=`<div class="card"><h2>💭 درس‌آموخته‌ها</h2>`+(cm.length?cm.map(p=>`<div class="mini"><b>${esc(jlShort(p.date))}</b> — ${esc(p.comment)}</div>`).join(""):"<div class='mini'>ثبتی نیست.</div>")+`</div>`;
+  return h;
+}
+
+/* ================== تب ۳: مدیریت تعاریف ================== */
+const defSearch={type:"",place:"",need:""};
+function renderDefs(){
+  const sec=(kind,title,list,fields)=>{
+    const q=(defSearch[kind]||"").trim();
+    const items=list.filter(o=>o.name.includes(q));
+    let h=`<div class="card"><h2>${title}</h2>
+    <input class="searchBox" placeholder="جستجو…" value="${esc(q)}" oninput="defSearch.${kind}=this.value;renderDefs()">
+    <div class="inline" style="margin:6px 0">${fields}</div>`;
+    h+=items.map(o=>defRow(kind,o)).join("")||'<div class="mini">موردی یافت نشد.</div>';
+    return h+`</div>`;
+  };
+  let h=sec("type","🎭 انواع تفریح",state.types,`
+    <input id="ntName" placeholder="نام" style="flex:2;min-width:110px"><input id="ntIcon" placeholder="ایموجی" value="✨" style="width:64px">
+    <button class="btn" onclick="addDef('type')">افزودن</button>`);
+  h+=sec("place","📍 مکان‌ها",state.places,`
+    <input id="npName" placeholder="نام مکان" style="flex:1;min-width:100px"><input id="npAddr" placeholder="آدرس" style="flex:2;min-width:120px"><input id="npMap" placeholder="لینک نقشه" style="flex:2;min-width:120px">
+    <button class="btn" onclick="addDef('place')">افزودن</button>`);
+  h+=sec("need","🧺 نیازها",state.needs,`
+    <input id="nnName" placeholder="نام" style="flex:2;min-width:110px"><select id="nnCat" style="flex:1;min-width:100px">${NEED_CATS.map(c=>`<option>${c}</option>`).join("")}</select>
+    <button class="btn" onclick="addDef('need')">افزودن</button>`);
+  // تنظیمات
+  h+=`<div class="card"><h2>⚙️ تنظیمات</h2>
+  <div class="row"><label class="fld">نام همسر ۱<input id="saName" value="${esc(state.settings.partnerA)}" onchange="setPartner('A',this.value)"></label>
+  <label class="fld">نام همسر ۲<input id="saName2" value="${esc(state.settings.partnerB)}" onchange="setPartner('B',this.value)"></label></div></div>`;
+  return h;
+}
+function usageCount(kind,id){
+  if(kind==="type")return state.plans.filter(p=>(p.typeIds||[]).includes(id)).length;
+  if(kind==="place")return state.plans.filter(p=>(p.placeIds||[]).includes(id)).length;
+  return state.plans.reduce((s,p)=>s+(p.needs||[]).filter(n=>n.needId===id).length,0);
+}
+function defRow(kind,o){
+  const used=usageCount(kind,o.id);
+  let inner="";
+  if(kind==="type")inner=`<input value="${esc(o.name)}" onchange="updDef('${kind}','${o.id}','name',this.value)" style="flex:2"><input value="${esc(o.icon||"")}" onchange="updDef('${kind}','${o.id}','icon',this.value)" style="width:56px">`;
+  else if(kind==="place")inner=`<input value="${esc(o.name)}" onchange="updDef('${kind}','${o.id}','name',this.value)" style="flex:1;min-width:90px"><input value="${esc(o.address||"")}" placeholder="آدرس" onchange="updDef('${kind}','${o.id}','address',this.value)" style="flex:2;min-width:110px"><input value="${esc(o.mapLink||"")}" placeholder="لینک نقشه" onchange="updDef('${kind}','${o.id}','mapLink',this.value)" style="flex:2;min-width:110px"><div class="chips">${state.types.map(t=>`<button type="button" class="${(o.typeIds||[]).includes(t.id)?"on":""}" onclick="togglePlaceType('${o.id}','${t.id}')">${esc(t.icon+" "+t.name)}</button>`).join("")}</div>`;
+  else inner=`<input value="${esc(o.name)}" onchange="updDef('${kind}','${o.id}','name',this.value)" style="flex:2"><select onchange="updDef('${kind}','${o.id}','category',this.value)">${NEED_CATS.map(c=>`<option ${o.category===c?"selected":""}>${c}</option>`).join("")}</select>`;
+  return`<div class="inline" style="border-bottom:1px dashed var(--p1);padding:4px 0">${inner}
+  <span class="mini">(${faDigits(used)} استفاده)</span>
+  <button class="btn ghost" onclick="delDef('${kind}','${o.id}')">🗑</button></div>`;
+}
+function addDef(kind){
+  const names={type:"نوع تفریح",place:"مکان",need:"نیاز"};
+  let name,item;
+  if(kind==="type"){name=$("#ntName").value.trim();if(!name)return toast("نام را وارد کنید",true);
+    if(state.types.some(t=>t.name===name))return toast("نام تکراری است",true);
+    item={id:uid(),name,icon:$("#ntIcon").value.trim()||"✨"};state.types.push(item);}
+  else if(kind==="place"){name=$("#npName").value.trim();if(!name)return toast("نام را وارد کنید",true);
+    if(state.places.some(t=>t.name===name))return toast("نام تکراری است",true);
+    item={id:uid(),name,address:$("#npAddr").value.trim(),mapLink:$("#npMap").value.trim(),typeIds:[]};state.places.push(item);}
+  else{name=$("#nnName").value.trim();if(!name)return toast("نام را وارد کنید",true);
+    if(state.needs.some(t=>t.name===name))return toast("نام تکراری است",true);
+    item={id:uid(),name,category:$("#nnCat").value};state.needs.push(item);}
+  logAction("افزودن "+names[kind],name,"");markDirty();renderDefs();toast("افزوده شد");
+}
+function updDef(kind,id,k,v){
+  v=String(v).trim();if(!v&&k==="name"){renderDefs();return toast("نام نمی‌تواند خالی باشد",true)}
+  const list={type:state.types,place:state.places,need:state.needs}[kind];
+  const o=list.find(x=>x.id===id);if(!o)return;
+  if(k==="name"&&list.some(x=>x.name===v&&x.id!==id)){renderDefs();return toast("نام تکراری است",true)}
+  const old=o[k];o[k]=v;
+  logAction("ویرایش تعریف",o.name,FIELDS_FA[k]||k+": "+old+" ← "+v);
+  markDirty();renderDefs();
+}
+function togglePlaceType(pid,tid){
+  const p=state.places.find(x=>x.id===pid);if(!p)return;
+  p.typeIds=p.typeIds||[];const i=p.typeIds.indexOf(tid);
+  if(i>=0)p.typeIds.splice(i,1);else p.typeIds.push(tid);
+  markDirty();renderDefs();
+}
+function delDef(kind,id){
+  const list={type:state.types,place:state.places,need:state.needs}[kind];
+  const o=list.find(x=>x.id===id);if(!o)return;
+  const used=usageCount(kind,id);
+  modal(`<h2>حذف تعریف</h2><p>«${esc(o.name)}» حذف شود؟ ${used?`⚠️ این تعریف در <b>${faDigits(used)}</b> برنامه استفاده شده است.`:""}</p>
+  <button class="btn" style="background:var(--warn)" onclick="doDelDef('${kind}','${id}')">حذف</button>
+  <button class="btn ghost" onclick="closeModal()">انصراف</button>`);
+}
+function doDelDef(kind,id){
+  const list={type:state.types,place:state.places,need:state.needs}[kind];
+  const o=list.find(x=>x.id===id);
+  if(kind==="type")state.types=state.types.filter(x=>x.id!==id);
+  else if(kind==="place")state.places=state.places.filter(x=>x.id!==id);
+  else state.needs=state.needs.filter(x=>x.id!==id);
+  logAction("حذف تعریف",o.name,"");markDirty();closeModal();renderDefs();toast("حذف شد");
+}
+function setPartner(w,v){
+  v=v.trim()||("همسر "+faDigits(w));
+  const old=state.settings["partner"+w];state.settings["partner"+w]=v;
+  logAction("تغییر تنظیمات","نام همسر "+faDigits(w),old+" ← "+v);
+  markDirty();toast("ثبت شد");
+}
+</script>
+<script>
+"use strict";
+/* ================== تب ۴: ذخیره‌سازی و لاگ ================== */
+let logQuery="";
+function renderStore(){
+  const lines=(logText+(pendingLogs.length?(logText?"\n":"")+pendingLogs.join("\n"):"")).split("\n").filter(Boolean).reverse();
+  const shown=lines.filter(x=>!logQuery||x.toLowerCase().includes(logQuery.toLowerCase()));
+  return`<div class="card"><h2>💾 ذخیره‌سازی</h2>
+  <p class="mini">در حالت پوشه، فایل داده و لاگ داخل پوشه انتخابی نوشته می‌شوند. Chrome و Edge دسکتاپ، و برخی نسخه‌های اندروید از انتخاب پوشه پشتیبانی می‌کنند. در iPhone Safari و بیشتر مرورگرهای موبایل از حالت دستی استفاده کنید.</p>
+  <div class="row"><button class="btn big" onclick="pickFolder()">📁 انتخاب پوشه ذخیره‌سازی</button>
+  <button class="btn sec big" onclick="reconnectFolder()">🔗 اتصال مجدد به پوشه قبلی</button></div>
+  <hr><button class="btn big" onclick="pickFiles()">📂 باز کردن فایل داده و لاگ</button>
+  <button class="btn big" onclick="manualSave()">💾 ذخیره فایل‌ها</button>
+  <div class="mini" style="margin-top:8px">فایل‌های خروجی: <b>couple_fun_data.json</b> و <b>couple_fun_changelog.txt</b> با UTF-8 و BOM.</div></div>
+  <div class="card"><h2>پشتیبان</h2><button class="btn" onclick="exportJson()">⬇ خروجی JSON</button>
+  <button class="btn ghost" onclick="importJson(true)">⬆ ورود و جایگزینی</button><button class="btn ghost" onclick="importJson(false)">⬆ ورود و ادغام</button></div>
+  <div class="card"><h2>📜 لاگ تغییرات (${faDigits(lines.length)} خط)</h2>
+  <input class="searchBox" placeholder="جستجوی لاگ" value="${esc(logQuery)}" oninput="logQuery=this.value;renderTab()">
+  <button class="btn ghost" style="margin:6px 0" onclick="download(new Blob(['\\uFEFF'+(logText||'')+(pendingLogs.length?'\\n'+pendingLogs.join('\\n'):'')],{type:'text/plain'}),'couple_fun_changelog.txt')">⬇ دانلود لاگ</button>
+  <table class="log">${shown.map(x=>`<tr><td>${esc(x)}</td></tr>`).join("")||"<tr><td class='mini'>لاگی ثبت نشده است.</td></tr>"}</table></div>`;
+}
+/* ================== رندر برنامه ================== */
+function renderTab(){
+  if(currentTab==="daily"){
+    if(!editingPlanId&&!formDraft){};
+    $("#main").innerHTML=renderDaily();
+  }else if(currentTab==="stats")$("#main").innerHTML=renderStats();
+  else if(currentTab==="defs")$("#main").innerHTML=renderDefs();
+  else $("#main").innerHTML=renderStore();
+  // دکمه چاپ بالای محتوای هر تب
+  const bar=document.createElement("div");bar.className="printBar noPrint";
+  bar.innerHTML='<button class="btn ghost" onclick="printCurrentTab()">🖨 چاپ این صفحه</button>';
+  $("#main").prepend(bar);
+  updateStatusUI();
+}
+/* ================== چاپ تب جاری ================== */
+function printCurrentTab(){
+  const TAB_NAMES={daily:"برنامه روزانه",stats:"تحلیل نمرات",defs:"مدیریت تعاریف",store:"ذخیره‌سازی و لاگ"};
+  const now=new Date();
+  const dt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(now);
+  $("#printDate").textContent="تاریخ چاپ: "+dt+" — ساعت: "+clockFa(now)+" — صفحه: "+(TAB_NAMES[currentTab]||currentTab);
+  // در نسخه چاپ فقط محتوای تب جاری (بدون دکمه‌ها) ارسال می‌شود
+  const clone=$("#main").cloneNode(true);
+  clone.querySelectorAll(".printBar,button,input,select,textarea,.chips,.searchBox").forEach(el=>el.remove());
+  clone.querySelectorAll("details").forEach(d=>d.open=true);
+  const w=window.open("","_blank","width=800,height=900");
+  if(!w){toast("پنجره چاپ باز نشد؛ اجازه پاپ‌آپ را بدهید",true);return}
+  w.document.write('<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>چاپ - '+(TAB_NAMES[currentTab]||"")+'</title><style>'+
+    'body{font-family:Tahoma,Vazirmatn,sans-serif;color:#000;font-size:12px;line-height:1.7;margin:14mm}'+
+    '.ph{text-align:center;border-bottom:2px solid #999;padding-bottom:6px;margin-bottom:12px}'+
+    '.ph h1{margin:0;font-size:1.1rem}.ph .pDate{font-size:.8rem;color:#555}'+
+    '.card{border:1px solid #ccc;border-radius:8px;padding:10px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}'+
+    'h2{font-size:1rem;color:#8e6bb5;margin:0 0 6px}h3{font-size:.9rem;margin:6px 0 4px}'+
+    '.planCard{border-inline-start:4px solid #c2558a}.mini{font-size:.75rem;color:#444}'+
+    '.stars{color:#b8860b;letter-spacing:1px}.avgScore{background:#f3cfe0;border-radius:8px;padding:1px 6px}'+
+    'ul.needs{list-style:none;padding:0;margin:4px 0}ul.needs li{border-bottom:1px dashed #eee;padding:2px 0}'+
+    '.doneNeed{text-decoration:line-through;color:#888}table.log{width:100%;font-size:.75rem;border-collapse:collapse}'+
+    'table.log td{border-bottom:1px solid #eee;padding:4px;vertical-align:top}'+
+    '.barWrap{display:flex;align-items:center;gap:6px;font-size:.8rem}.bar{height:14px;background:linear-gradient(90deg,#c2558a,#8e6bb5);border-radius:7px}'+
+    '.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}'+
+    '<\/style></head><body><div class="ph"><h1>💞 برنامه‌ریز تفریحات زندگی مشترک</h1><div class="pDate">'+
+    $("#printDate").textContent+'</div></div>'+clone.innerHTML+'</body></html>');
+  w.document.close();
+  w.focus();
+  setTimeout(()=>{w.print()},400);
+}
+/* شروع: بازیابی handle فقط نمایش نمی‌دهد تا کاربر مجوز بدهد */
+(async()=>{try{const h=await idbGet("dirHandle");if(h)$("#stMode").textContent="پوشه قبلی آماده اتصال"}catch(e){}renderTab()})();
+</script>
+</body>
+</html>

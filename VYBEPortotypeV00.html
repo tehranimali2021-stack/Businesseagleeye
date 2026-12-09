@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VYBE V00 — پروتوتایپ</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--card2:#1e2740;--tx:#f4f1ea;--mut:#9aa4b8;--ac:#c6f432;--acx:#0f1420;--ok:#3ecf8e;--warn:#f5b942;--bad:#ff6b6b;--bd:#2a3550;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f1ea;--card:#fff;--card2:#ebe7dc;--tx:#12182a;--mut:#5b6478;--acx:#12182a;--bd:#d8d3c5;--ac:#9bc400}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7}
+button,input,select{font-family:inherit;font-size:1rem}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:space-around;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:.6rem .2rem;font-size:.75rem;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:800}
+.logo{display:none}
+main{max-width:1000px;margin:auto;padding:1rem 1rem 6rem}
+@media(min-width:760px){nav{top:0;bottom:auto;border:0;border-bottom:1px solid var(--bd);padding:.3rem 2rem;justify-content:flex-start;gap:.5rem}nav button{flex:none;font-size:.95rem;padding:.6rem 1rem}.logo{display:block;font-weight:800;color:var(--ac);padding:.6rem 1rem;letter-spacing:.1em;direction:ltr}main{padding-top:5rem}}
+h1{font-size:1.9rem;line-height:1.4;margin:.2rem 0}h2{font-size:1.25rem;margin:1.6rem 0 .6rem}
+.hero{background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:20px;padding:1.5rem}
+.hero p{color:var(--mut)}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:12px;padding:.6rem 1.1rem;font-weight:800;cursor:pointer;margin:.2rem}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--bd)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1rem}
+.ph{height:90px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:2.4rem;margin-bottom:.6rem}
+.tag{display:inline-block;font-size:.72rem;border-radius:99px;padding:0 .6rem;background:var(--card2);color:var(--mut);margin-inline-end:.3rem}
+.tag.ac{background:var(--ac);color:var(--acx);font-weight:800}.tag.d{border:1px dashed var(--warn);color:var(--warn);background:none}
+.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+input,select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:.5rem .7rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:.5rem;border-bottom:1px solid var(--bd);text-align:start}
+.wrap{overflow-x:auto}.kpi{font-size:1.5rem;font-weight:800;color:var(--ac)}.note{font-size:.8rem;color:var(--mut)}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:9;padding:1rem}.modal .card{max-width:480px;width:100%;max-height:85vh;overflow:auto}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.toast{position:fixed;top:1rem;inset-inline:1rem;margin:auto;max-width:420px;background:var(--ac);color:var(--acx);padding:.7rem 1rem;border-radius:12px;font-weight:800;z-index:12;text-align:center}
+label{display:block;font-size:.85rem;margin-top:.6rem}input[type=range]{width:100%;padding:0}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+/* ===== Mock data (همه‌ی اعداد نمونه‌اند) ===== */
+const R=[
+{id:1,n:"Smoke & Patty",cu:"برگر",p:2,r:4.6,d:.4,mood:"دوستانه",b:"The Shoreditch Stack",a:"Shoreditch",e:"🍔",v:132,vt:96,hid:0,off:"نوشیدنی همراه"},
+{id:2,n:"Brick Lane Grill",cu:"برگر",p:2,r:4.5,d:.7,mood:"شبانه",b:"Brick Lane Double",a:"Brick Lane",e:"🔥",v:118,vt:81,hid:0,off:""},
+{id:3,n:"Spitalfields Social",cu:"برگر",p:3,r:4.7,d:.5,mood:"قرار عاشقانه",b:"Truffle Wagyu",a:"Spitalfields",e:"🥩",v:94,vt:104,hid:0,off:"سس رایگان"},
+{id:4,n:"The Hidden Bun",cu:"برگر",p:1,r:4.4,d:1.1,mood:"گنج پنهان",b:"Secret Smash",a:"Hackney Rd",e:"🤫",v:71,vt:58,hid:1,off:"سیب‌زمینی رایگان"},
+{id:5,n:"Roast & Rise",cu:"کافه",p:2,r:4.8,d:.3,mood:"کار و قهوه",b:"—",a:"Spitalfields",e:"☕",v:0,vt:0,hid:0,off:"",nb:1},
+{id:6,n:"Noodle Lane",cu:"آسیایی",p:2,r:4.5,d:.9,mood:"ناهار سریع",b:"—",a:"Shoreditch",e:"🍜",v:0,vt:0,hid:1,off:"۱۰٪ تخفیف",nb:1},
+{id:7,n:"Casa Fuego",cu:"پیتزا",p:2,r:4.3,d:1.2,mood:"دوستانه",b:"—",a:"Shoreditch",e:"🍕",v:0,vt:0,hid:0,off:"",nb:1},
+{id:8,n:"Velvet Room",cu:"لوکس",p:3,r:4.6,d:.8,mood:"قرار عاشقانه",b:"—",a:"Spitalfields",e:"🍷",v:0,vt:0,hid:0,off:"",nb:1}];
+const EV=[["🎷","شب موسیقی زنده","جمعه · Shoreditch"],["🥞","برانچ پاپ‌آپ","شنبه · Spitalfields"],["🍔","جشنواره برگر","یکشنبه · Brick Lane"]];
+const CH=[["سه رستوران جدید ببین",3,"visits"],["دو غذای تازه امتحان کن",2,"cuisines"],["در Burger Battle رأی بده",1,"votes"],["یک گنج پنهان پیدا کن",1,"hidden"]];
+const KPI=[["رستوران‌های فعال",20,16],["کاربر ثبت‌نام‌شده",1000,640],["بازدید تأییدشده",500,310],["رستوران پرداخت‌کننده",5,2]];
+/* ===== State ===== */
+const S={view:"home",pts:0,chk:{},vote:{},joined:false,sort:"rank",q:"",cu:"",mood:"",bud:"",biz:false,
+ c:{venues:100,price:79,camp:2000,spon:1000,fix:6000,vr:15}};
+const fa=n=>Number(n).toLocaleString("fa-IR");
+const gbp=n=>"£"+fa(Math.round(n));
+const $=s=>document.querySelector(s);
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+const stats=()=>({visits:Object.keys(S.chk).length,cu:new Set(Object.keys(S.chk).map(i=>R.find(r=>r.id==i).cu)).size,votes:Object.keys(S.vote).length,hidden:Object.keys(S.chk).filter(i=>R.find(r=>r.id==i).hid).length});
+/* ===== Components ===== */
+function card(r){return `<div class="card"><div class="ph">${r.e}</div><b>${r.n}</b>
+<div class="note">${r.cu} · ${"£".repeat(r.p)} · ⭐ ${fa(r.r)} · ${fa(r.d)} مایل</div>
+<div style="margin:.4rem 0">${r.b!="—"?'<span class="tag ac">Battle</span>':""}${r.hid?'<span class="tag">گنج پنهان</span>':""}${r.off?`<span class="tag d">${r.off}</span>`:""}</div>
+<button class="btn g" onclick="prof(${r.id})">مشاهده پروفایل</button></div>`}
+function prof(id){const r=R.find(x=>x.id==id);const m=document.createElement("div");m.className="modal";m.onclick=e=>{if(e.target==m)m.remove()};
+m.innerHTML=`<div class="card"><div class="ph" style="height:130px;font-size:4rem">${r.e}</div><h2 style="margin:0">${r.n}</h2>
+<p class="note">${r.a}، لندن · ${r.cu} · ساعت کاری: ۱۲ تا ۲۳ (نمونه)</p>
+<p>غذای شاخص: <b>${r.b=="—"?"منوی نمونه":r.b}</b></p>${r.off?`<p>پیشنهاد: ${r.off} <span class="tag d">نمونه</span></p>`:""}
+<div class="row"><button class="btn" onclick="this.closest('.modal').remove();go('qr',${r.id})">تأیید بازدید (QR)</button>
+<button class="btn g" onclick="navigator.clipboard&&navigator.clipboard.writeText('VYBE '+'${r.n}');toast('لینک کپی شد')">اشتراک‌گذاری</button></div></div>`;document.body.append(m)}
+/* ===== Views ===== */
+const V={
+home:()=>`<div class="hero"><span class="tag ac">نسخه آزمایشی · V00</span><h1>شهر را کشف کن. وارد رقابت شو. تجربه‌های متفاوت بساز.</h1>
+<p>VYBE جایی است که بهترین تجربه‌های غذایی شهر را کشف می‌کنی، در رقابت‌های محلی شرکت می‌کنی و برای هر تجربه جدید پاداش می‌گیری.</p>
+<button class="btn" onclick="go('discover')">کشف تجربه‌ها</button><button class="btn g" onclick="go('battle')">ورود به Battle</button><button class="btn g" onclick="go('inv')">همکاری با VYBE</button></div>
+<h2>رقابت ویژه: London Burger Battle</h2><div class="card"><b>۶ هفته · Shoreditch / Spitalfields</b><p class="note">رستوران‌ها با بازدیدهای واقعی و رأی تأییدشده رقابت می‌کنند؛ نه با تبلیغ پولی. جایگاه حمایت‌شده همیشه جدا و برچسب‌دار است.</p><button class="btn" onclick="go('battle')">مشاهده</button></div>
+<h2>چطور کار می‌کند</h2><div class="grid">${[["🔎","کشف","رستوران‌ها را با حال‌وهوا پیدا کن"],["📲","تأیید بازدید","QR را اسکن کن (در پروتوتایپ شبیه‌سازی)"],["🗳️","رأی","فقط بعد از بازدید تأییدشده"],["🏆","پاداش","امتیاز، نشان و گذرنامه غذایی"]].map(x=>`<div class="card"><div class="ph">${x[0]}</div><b>${x[1]}</b><div class="note">${x[2]}</div></div>`).join("")}</div>
+<h2>رویدادها <span class="tag d">داده نمونه</span></h2><div class="grid">${EV.map(e=>`<div class="card"><div class="ph">${e[0]}</div><b>${e[1]}</b><div class="note">${e[2]}</div></div>`).join("")}</div>
+<p class="note">همه‌ی رستوران‌ها، رویدادها و اعداد این پروتوتایپ نمونه (Demo) هستند، نه نتایج واقعی.</p>`,
+discover:()=>{const l=R.filter(r=>(r.n+r.cu+r.a).toLowerCase().includes(S.q.toLowerCase())&&(!S.cu||r.cu==S.cu)&&(!S.mood||r.mood==S.mood)&&(!S.bud||r.p==S.bud));
+const opt=(a,v)=>a.map(x=>`<option ${v==x?"selected":""}>${x}</option>`).join("");
+return `<h1>کشف</h1><div class="row"><input placeholder="جستجو…" value="${S.q}" oninput="S.q=this.value;list()" style="flex:1;min-width:140px">
+<select onchange="S.cu=this.value;list()"><option value="">همه غذاها</option>${opt([...new Set(R.map(r=>r.cu))],S.cu)}</select>
+<select onchange="S.mood=this.value;list()"><option value="">همه حال‌وهواها</option>${opt([...new Set(R.map(r=>r.mood))],S.mood)}</select>
+<select onchange="S.bud=this.value;list()"><option value="">بودجه</option><option value="1">£</option><option value="2">££</option><option value="3">£££</option></select></div>
+<div class="grid" id="list" style="margin-top:1rem">${l.map(card).join("")||"<p class='note'>نتیجه‌ای پیدا نشد. فیلترها را تغییر بده.</p>"}</div>`},
+battle:()=>{const L=R.filter(r=>r.b!="—").map(r=>({...r,v:r.v+(S.chk[r.id]?1:0),vt:r.vt+(S.vote[r.id]?1:0)}));
+const rk=[...L].sort((a,b)=>b.vt-a.vt).map((r,i)=>r.id);
+const s=[...L].sort((a,b)=>S.sort=="visit"?b.v-a.v:b.vt-a.vt);const tv=L.reduce((a,r)=>a+r.vt,0),mx=Math.max(...L.map(r=>r.vt));
+return `<div class="hero"><span class="tag d">DEMO DATA</span><h1>London Burger Battle</h1><p>پایان رقابت: ${fa(42)} روز دیگر (نمونه) · ${fa(L.length)} رستوران · ${fa(tv)} رأی تأییدشده (نمونه)</p>
+<p class="note">قوانین: فقط بازدید تأییدشده با QR اجازه رأی دارد · یک رأی برای هر رستوران · رأی مشکوک بررسی می‌شود · جایزه: نشان برنده + کمپین رایگان (نمونه)</p>
+<button class="btn" ${S.joined?"disabled":""} onclick="S.joined=true;S.pts+=20;toast('به Battle پیوستی! +۲۰ امتیاز');render()">${S.joined?"عضو Battle شدی ✓":"پیوستن به Battle"}</button></div>
+<div class="row" style="margin-top:1rem"><b>مرتب‌سازی:</b>${[["rank","رتبه"],["visit","بیشترین بازدید"],["vote","بیشترین رأی"]].map(x=>`<button class="btn ${S.sort==x[0]?"":"g"}" onclick="S.sort='${x[0]}';render()">${x[1]}</button>`).join("")}</div>
+<h2>لیدربورد زنده <span class="tag d">DEMO DATA</span></h2><div class="grid">${s.map(r=>`<div class="card"><div class="ph">${r.e}</div><span class="tag ac">رتبه ${fa(rk.indexOf(r.id)+1)}</span><b> ${r.n}</b>
+<div class="note">${r.b} · ${r.a}<br>بازدید تأییدشده: ${fa(r.v)} · رأی: ${fa(r.vt)}</div><div class="bar" style="margin:.5rem 0"><i style="width:${r.vt/mx*100}%"></i></div>
+<button class="btn" onclick="go('qr',${r.id})">بازدید و رأی</button></div>`).join("")}</div>`},
+qr:()=>{const id=S.sel||1,ok=S.chk[id],vd=S.vote[id];
+return `<h1>تأیید بازدید و رأی</h1><div class="card"><label>رستوران</label><select onchange="S.sel=+this.value;render()">${R.filter(r=>r.b!="—").map(r=>`<option value="${r.id}" ${r.id==id?"selected":""}>${r.n}</option>`).join("")}</select>
+<p class="note">⚠️ این یک شبیه‌سازی است. تأیید واقعی QR نیازمند بک‌اند است و در اینجا هیچ بازدید فیزیکی بررسی نمی‌شود.</p>
+<div class="row"><button class="btn" ${ok?"disabled":""} onclick="S.chk[${id}]=1;S.pts+=50;toast('شبیه‌سازی تأیید موفق · +۵۰ امتیاز');render()">${ok?"بازدید تأیید شد ✓":"تأیید بازدید (شبیه‌سازی)"}</button>
+<button class="btn" ${!ok||vd?"disabled":""} onclick="S.vote[${id}]=1;S.pts+=30;toast('رأی ثبت شد · +۳۰ امتیاز');render()">${vd?"رأی ثبت شده ✓":"ثبت رأی"}</button></div>
+<p class="note">${ok?"رأی‌گیری باز شد.":"رأی‌دادن پس از تأیید بازدید فعال می‌شود."} هر رستوران فقط یک رأی در این نشست دمو.</p></div>`},
+rewards:()=>{const t=stats(),lv=Math.floor(S.pts/100)+1;
+const badge=[["🥇","اولین بازدید",t.visits>=1],["🗳️","اولین رأی",t.votes>=1],["🌍","کاوشگر",t.cu>=2],["💎","شکارچی گنج",t.hidden>=1]];
+return `<h1>گذرنامه غذایی</h1><div class="grid"><div class="card"><div class="kpi">${fa(S.pts)}</div>امتیاز · سطح ${fa(lv)}<div class="bar" style="margin-top:.5rem"><i style="width:${S.pts%100}%"></i></div></div>
+<div class="card"><div class="kpi">${fa(t.visits)}</div>مهر بازدید</div></div>
+<h2>چالش‌ها</h2>${CH.map(c=>{const v=Math.min(t[c[2]],c[1]);return `<div class="card" style="margin-bottom:.6rem"><div class="row" style="justify-content:space-between"><b>${c[0]}</b><span>${fa(v)}/${fa(c[1])} ${v>=c[1]?"✅":""}</span></div><div class="bar"><i style="width:${v/c[1]*100}%"></i></div></div>`}).join("")}
+<h2>نشان‌ها</h2><div class="grid">${badge.map(b=>`<div class="card" style="opacity:${b[2]?1:.4}"><div class="ph">${b[0]}</div>${b[1]} ${b[2]?"":"🔒"}</div>`).join("")}</div>
+<p class="note">پاداش‌ها بر کشف و بازگشت تمرکز دارند، نه فقط تخفیف. امتیازها فقط در همین نشست دمو نگه‌داری می‌شوند.</p>`},
+biz:()=>{const M=[["بازدید کمپین",4820],["بازدید تأییدشده",310],["رأی",212],["نرخ تعامل",6.4,"٪"],["مشتری جدید (تخمین)",190],["مشتری بازگشتی (تخمین)",120],["ROI (تخمین)",3.2,"×"]];
+return `<h1>داشبورد رستوران <span class="tag d">DEMO DATA</span></h1><div class="grid">${M.map(m=>`<div class="card"><div class="kpi">${fa(m[1])}${m[2]||""}</div>${m[0]}</div>`).join("")}</div>
+<h2>ابزارها (شبیه‌سازی‌شده)</h2><div class="row">${["ساخت کمپین","ویرایش پروفایل","QR میز","ساخت پیشنهاد"].map(x=>`<button class="btn g" onclick="toast('${x} — در نسخه واقعی فعال می‌شود')">${x}</button>`).join("")}</div>
+<h2>پلن‌ها <span class="tag d">فرضیه قیمت</span></h2><div class="grid">${[["Starter",49,"پروفایل + QR"],["Growth",99,"کمپین + گزارش"],["Pro",199,"Battle + تحلیل کامل"]].map(p=>`<div class="card"><b>${p[0]}</b><div class="kpi">${gbp(p[1])}<small>/ماه</small></div>${p[2]}<br><button class="btn" onclick="toast('ارتقا فقط در دمو نمایش داده می‌شود')">ارتقا</button></div>`).join("")}</div>`},
+inv:()=>{const c=S.c,mrr=c.venues*c.price,rev=mrr+ +c.camp+ +c.spon,con=rev*(1-c.vr/100),pr=con-c.fix,cpv=c.price*(1-c.vr/100),be=Math.ceil(Math.max(0,c.fix-(+c.camp+ +c.spon)*(1-c.vr/100))/cpv);
+const sl=(k,l,mn,mx,st)=>`<label>${l}: <b>${fa(c[k])}</b></label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${c[k]}" oninput="S.c.${k}=+this.value;inv()">`;
+const st=(a,t)=>a>=t?["ok","✅ رسیده"]:a>=t*.6?["warn","⚠️ نزدیک"]:["bad","❌ فاصله"];
+const hit=KPI.filter(k=>k[2]>=k[1]*.8).length;const dec=hit==KPI.length?"GO":hit>=2?"PIVOT":"STOP";
+return `<h1>داشبورد سرمایه‌گذار</h1><p class="note">همه‌ی اعداد فرضیات تصویری‌اند و تضمین نیستند. هیچ اندازه بازاری ادعا نشده است؛ فرضیات را خودتان ویرایش کنید.</p>
+<h2>مدل مالی</h2><div class="row">${[100,300,500,1000].map(n=>`<button class="btn g" onclick="S.c.venues=${n};S.c.price=79;render()">${fa(n)} رستوران</button>`).join("")}</div>
+<div class="grid"><div class="card">${sl("venues","رستوران پرداخت‌کننده",5,1000,5)}${sl("price","میانگین اشتراک ماهانه (£)",20,250,1)}${sl("camp","درآمد کمپین (£/ماه)",0,20000,100)}${sl("spon","درآمد اسپانسر (£/ماه)",0,20000,100)}${sl("fix","هزینه ثابت ماهانه (£)",0,60000,500)}${sl("vr","هزینه متغیر (٪ درآمد)",0,60,1)}</div>
+<div class="card" id="out"></div></div>
+<h2>اهداف KPI پایلوت <span class="tag d">هدف ≠ عملکرد واقعی</span></h2><div class="card wrap"><table><tr><th>شاخص</th><th>هدف</th><th>نمونه</th><th>فاصله</th><th>وضعیت</th></tr>${KPI.map(k=>{const s=st(k[2],k[1]);return `<tr><td>${k[0]}</td><td>${fa(k[1])}</td><td>${fa(k[2])}</td><td>${fa(k[2]-k[1])}</td><td class="${s[0]}">${s[1]}</td></tr>`}).join("")}</table></div>
+<h2>Go / Pivot / Stop</h2><div class="card"><div class="kpi">${dec}</div>${dec=="GO"?"آستانه‌ها رعایت شده‌اند؛ ادامه به مرحله تکرارپذیری.":dec=="PIVOT"?"مشارکت هست اما به هدف نرسیده؛ مدل پرداخت (مثلاً هر کمپین) را بسنج.":"دو کمپین مستقل بدون مشارکت و تمایل به پرداخت یعنی توقف."}<p class="note">بر پایه داده نمونه؛ تصمیم واقعی فقط بر پایه نتایج Actual.</p></div>
+<h2>نقشه راه</h2><div class="grid">${[["۱ · اعتبارسنجی","۶ هفته · £۴٬۰۵۰–۷٬۶۰۰"],["۲ · تکرارپذیری","۳ منطقه · ۱۰۰ رستوران"],["۳ · مقیاس","اپ موبایل و تیم فروش"],["۴ · شبکه","چند شهر، اسپانسر، API"]].map(x=>`<div class="card"><b>${x[0]}</b><div class="note">${x[1]}</div></div>`).join("")}</div>
+<p class="note">پیشروی میان مراحل منوط به اعتبارسنجی KPI است. این بخش مقایسه رقبا (DesignMyNight، TheFork، OpenTable و…) را شامل نمی‌شود؛ یک موقعیت‌یابی راهبردی است نه ممیزی فنی.</p>`}};
+function inv(){const c=S.c,mrr=c.venues*c.price,rev=mrr+ +c.camp+ +c.spon,con=rev*(1-c.vr/100),pr=con-c.fix,cpv=c.price*(1-c.vr/100),be=Math.ceil(Math.max(0,c.fix-(+c.camp+ +c.spon)*(1-c.vr/100))/cpv);
+$("#out").innerHTML=`<div class="kpi">${gbp(mrr)}</div>MRR<div class="kpi">${gbp(mrr*12)}</div>ARR<div class="kpi">${gbp(con)}</div>حاشیه مشارکت (Contribution)
+<div class="kpi ${pr>=0?"ok":"bad"}">${gbp(pr)}</div>سود ماهانه (تخمین، جدا از درآمد)<div class="kpi">${fa(be)}</div>رستوران لازم برای سربه‌سر`}
+/* ===== Navigation / render ===== */
+const T=[["home","🏠","خانه"],["discover","🔎","کشف"],["battle","🍔","Battle"],["rewards","🏆","پاداش"],["profile","👤","پروفایل"]];
+const TB=[["biz","📊","داشبورد"],["inv","💼","سرمایه‌گذار"],["profile","🔄","نمای کاربر"]];
+function go(v,id){S.view=v;if(id)S.sel=id;render();scrollTo(0,0)}
+function list(){const f=document.createElement("div");f.innerHTML=V.discover();$("#list").innerHTML=f.querySelector("#list").innerHTML}
+function render(){const ts=S.biz?TB:T;if(S.view=="profile"){S.biz=!S.biz;S.view=S.biz?"biz":"home"}
+const t=S.biz?TB:T;$("#nav").innerHTML=`<span class="logo">VYBE</span>`+t.map(x=>`<button class="${S.view==x[0]?"on":""}" onclick="go('${x[0]}')">${x[1]}<br>${x[2]}</button>`).join("");
+$("#app").innerHTML=V[S.view]();if(S.view=="inv")inv()}
+render();
+</script>
+</body>
+</html>

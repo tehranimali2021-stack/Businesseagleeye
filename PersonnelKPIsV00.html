@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سیستم ۲۰ شاخص زندگی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a7280;--bd:#dde1e7;--ac:#2563eb;--ok:#16a34a;--wa:#d97706;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#e8eaee;--mu:#9aa3b0;--bd:#2f3541;--ac:#6b9bff;--ok:#4ade80;--wa:#fbbf24;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#e8eaee;--mu:#9aa3b0;--bd:#2f3541;--ac:#6b9bff;--ok:#4ade80;--wa:#fbbf24;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 Vazirmatn,Tahoma,sans-serif}
+.w{max-width:900px;margin:auto;padding:12px}
+h1{font-size:18px;margin:4px 0}h2{font-size:15px;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input,textarea{font:inherit;color:var(--tx)}
+button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.d{color:var(--bad)}
+input[type=date],textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px;width:100%}
+input[type=date]{width:auto}textarea{min-height:46px;resize:vertical}
+nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sec{display:none}.sec.on{display:block}
+.sum{display:flex;gap:8px;flex-wrap:wrap}.sum div{flex:1;min-width:130px}
+.big{font-size:28px;font-weight:700}.mu{color:var(--mu);font-size:12px}
+.bar{height:6px;background:var(--bd);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.ind{border-top:1px solid var(--bd);padding:8px 0}.ind:first-of-type{border-top:0}
+.ind .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ind input[type=range]{width:100%}
+.v{min-width:36px;text-align:left;font-weight:700}
+details{font-size:12px;color:var(--mu)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--bd);padding:5px 8px;text-align:right}th{background:var(--bg)}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+label.c{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+#report{display:none}
+@media print{body>.w{display:none}#report{display:block;padding:10px;color:#000;background:#fff}#report table{font-size:11px}#report th{background:#eee}}
+</style></head><body>
+<div class="w">
+<h1>سیستم ۲۰ شاخص زندگی برای رشد واقعی و پایدار</h1>
+<div class="row">
+<button id="pv">◀ روز قبل</button><input type="date" id="dt"><button id="nx">روز بعد ▶</button>
+<span class="mu" id="jd"></span>
+</div>
+<nav><button data-t="day" class="on">ثبت امروز</button><button data-t="plan">فیلترها و برنامه ۱۵ دقیقه‌ای</button><button data-t="cmp">مقایسه و رشد</button><button data-t="data">خروجی / ورودی</button></nav>
+
+<section class="sec on" id="t-day">
+<div class="card sum" id="sm"></div>
+<div class="card mu">نمره هر شاخص ۰ تا ۱۰۰. شاخصی که امروز نسنجیده‌ای را «نامشخص» بگذار تا در میانگین نیاید. پیشنهاد: روزانه ۳ شاخص، هفتگی مرور هر ۲۰ شاخص.</div>
+<div id="inds"></div>
+</section>
+
+<section class="sec" id="t-plan">
+<div class="card"><h2>پنج فیلتر ضدخودفریبی</h2><div id="flt"></div><div id="fres" class="mu"></div></div>
+<div class="card"><h2>چهار تله پرخطر</h2>
+<div class="mu">مقایسه اجتماعی ← با خط مبنای خودت بسنج · همه یا هیچ ← یک انحراف را از روند جدا کن · کمال‌گرایی ← اقدام کوچک و قابل‌اصلاح · سوگیری تأیید ← یک توضیح جایگزین و یک شاهد مخالف ثبت کن.</div></div>
+<div class="card"><h2>برنامه روزانه ۱۵ دقیقه‌ای</h2>
+<table><tr><th>زمان</th><th>مدت</th><th>ثبت</th></tr>
+<tr><td>صبح</td><td>۳ دقیقه</td><td><textarea id="pa" placeholder="یک اقدام کوچک و معنادار"></textarea></td></tr>
+<tr><td>طی روز</td><td>۹ دقیقه</td><td><textarea id="pb" placeholder="کار انجام‌شده و شاهد آن (نتیجه، مدت، کیفیت)"></textarea></td></tr>
+<tr><td>شب</td><td>۳ دقیقه</td><td><textarea id="pc" placeholder="چه چیز خوب پیش رفت؟ چه چیز را اصلاح کنم؟ آیا نتیجه‌ام قابل‌اثبات است؟"></textarea></td></tr></table></div>
+<div class="card"><h2>مرور هفتگی (ارزش‌ها و جهت زندگی)</h2>
+<div class="mu">چه چیزی را صرفاً برای تأیید دیگران انجام دادم؟</div><textarea id="w0"></textarea>
+<div class="mu">کدام فعالیت، بدون پاداش فوری، با ارزش‌هایم هماهنگ بود؟</div><textarea id="w1"></textarea></div>
+</section>
+
+<section class="sec" id="t-cmp"><div id="cmp"></div></section>
+
+<section class="sec" id="t-data">
+<div class="card"><h2>ذخیره و بازیابی</h2>
+<div class="row"><button class="p" id="xl">ذخیره Excel (.xlsx)</button>
+<button id="pdf">گزارش PDF روز انتخابی</button>
+<button id="imp">بازیابی از Excel</button><input type="file" id="fi" accept=".xlsx,.xls" hidden></div>
+<div class="mu" style="margin-top:6px">PDF: در پنجره چاپ «ذخیره به‌عنوان PDF» را بزن. فایل Excel را می‌توانی ویرایش کنی (نمره‌ها و یادداشت‌ها در برگه «ثبت روزانه») و دوباره وارد کنی؛ ورود، روزهای هم‌تاریخ را جایگزین می‌کند. داده‌ها در همین مرورگر ذخیره می‌شوند؛ برای اطمینان گاهی Excel بگیر.</div></div>
+<div class="card"><h2>تاریخچه</h2><div class="tbl" id="hist"></div></div>
+<div class="card"><button class="d" id="clr">پاک‌کردن همه داده‌ها</button></div>
+</section>
+</div>
+<div id="report"></div>
+
+<script>
+const IND=[
+["کیفیت خواب","مدت، نظم ساعت خواب و احساس پس از بیداری","روند چند هفته را ببین، نه یک شب"],
+["انرژی روزانه","انرژی صبح و عصر (۱ تا ۱۰)","با خواب، حجم کار و فعالیت مقایسه کن"],
+["فعالیت بدنی","تعداد جلسات، زمان حرکت، استمرار هفتگی","انجام‌شده را ملاک بگیر، نه قصد"],
+["کیفیت تغذیه","وعده‌های متعادل و غذاهای کم‌ارزش","الگوی کلی را ببین، نه یک وعده یا احساس گناه"],
+["مراقبت پیشگیرانه","پیگیری‌های سلامت، استراحت، کارهای عقب‌افتاده","نبود علامت یعنی سلامت قطعی نیست"],
+["شناخت احساسات","احساس غالب و عامل احتمالی آن","«احساس شکست» با «شکست خورده‌ام» فرق دارد"],
+["مدیریت واکنش","تعداد مکث پیش از واکنش","رفتارت با ارزش‌ها و هدف بلندمدت سازگار بود؟"],
+["تحمل ابهام","تصمیم‌های بدون اطلاعات کامل","میزان اطمینان و ناشناخته‌ها را بنویس"],
+["تمرکز","زمان کار متمرکز و وقفه‌های غیرضروری","حضور پشت میز ≠ تمرکز؛ خروجی را ثبت کن"],
+["خودآگاهی و اصلاح","یک اشتباه تکرارشونده و یک اصلاح مشخص","خودانتقادی شدید خودآگاهی نیست"],
+["کیفیت ارتباط","گفت‌وگوهای معنادار با توجه کامل","تعداد تماس معیار کیفیت نیست"],
+["شنیدن فعال","بازگویی برداشت از حرف طرف مقابل و تأیید","نیت دیگران را فرض نکن، سؤال بپرس"],
+["اعتماد متقابل","قول‌های داده‌شده و پایبندی به آن‌ها","یک خطا ≠ بی‌اعتمادی؛ الگو را بسنج"],
+["مرزبندی سالم","بیان محترمانه درخواست یا محدودیت","موافقت همیشگی مهربانی نیست"],
+["حل اختلاف","زمان حل و کیفیت توافق نهایی","هدف برنده‌شدن نیست؛ فهم مشترک"],
+["پایبندی به تعهدات","کارهای مهم انجام‌شده ÷ تعهدات واقع‌بینانه","برنامه را برای امتیاز بالا تغییر نده"],
+["استقلال مالی","جریان نقدی، پس‌انداز، بدهی، هزینه ضروری (ماهانه)","افزایش درآمد ≠ افزایش ثروت؛ تورم و بدهی را لحاظ کن"],
+["استفاده آگاهانه از زمان","کار، استراحت، روابط و رسانه (نمونه‌برداری)","به حافظه‌ات اعتماد کامل نکن؛ زمان را ثبت کن"],
+["استقلال در تصمیم‌گیری","تصمیم‌های مهم و دلیل انتخاب","نظر دیگران را نه خودکار بپذیر نه رد کن"],
+["رضایت و معنا","سازگاری زمانت با ارزش‌ها (هفتگی)","معیار شخصی خودت را تعریف کن"]];
+const DOM=[["سلامت جسم و انرژی",20],["سلامت ذهن و هیجان",20],["روابط",20],["انضباط و کیفیت زندگی",25]];
+const FLT=["رفتار/نتیجه را ثبت کرده‌ام، نه فقط حافظه و احساس","معیار را پیش از دیدن نتیجه تعیین کرده‌ام","شواهد مخالف برداشتم را بررسی کرده‌ام","عوامل بیرونی و شرایط غیرعادی را در نظر گرفته‌ام","فردی بی‌طرف می‌تواند شواهدم را بررسی کند"];
+const MN=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fa=(n,d=1)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dd=s=>new Date(s+'T12:00:00');
+const addD=(s,n)=>{const d=dd(s);d.setDate(d.getDate()+n);return iso(d)};
+function jal(s){const o={};new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(dd(s)).forEach(p=>{if(p.type!='literal'&&p.type!='era'&&p.type!='relatedYear')o[p.type]=parseInt(p.value)});return o}
+const jlabel=s=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'full'}).format(dd(s));
+let mem={};const K='life20_v1';
+function load(){try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return mem}}
+let db=load();
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){mem=db}}
+const blank=()=>({s:{},n:{},f:[0,0,0,0,0],p:{a:'',b:'',c:''},w:['','']});
+let cur=iso(new Date());
+const ent=()=>db[cur]||(db[cur]=blank());
+function calc(e){
+ const dm=DOM.map((d,i)=>{const v=[];for(let j=i*5;j<i*5+5;j++){const x=e.s[j+1];if(x!=null&&x!=='')v.push(+x)}return v.length?v.reduce((a,b)=>a+b)/v.length:null});
+ let sw=0,t=0;dm.forEach((v,i)=>{if(v!=null){sw+=DOM[i][1];t+=v*DOM[i][1]}});
+ return{dm,all:sw?t/sw:null,cnt:Object.values(e.s).filter(x=>x!=null&&x!=='').length}}
+const band=v=>v==null?['—','']:v>=85?['پایدار و مطلوب','var(--ok)']:v>=60?['در حال بهبود','var(--wa)']:['نیازمند بررسی','var(--bad)'];
+function renderInds(){
+ const e=ent();let h='';
+ IND.forEach((x,i)=>{const k=i+1;
+  if(i%5==0)h+=`<h2>حوزه ${['اول','دوم','سوم','چهارم'][i/5]}: ${DOM[i/5][0]} <span class="mu">(وزن ${fa(DOM[i/5][1])}٪)</span></h2>`;
+  const v=e.s[k];
+  h+=`<div class="card ind"><div class="h"><span>${fa(k,0)}. ${x[0]}</span><span class="v" id="v${k}">${v==null?'—':fa(v,0)}</span></div>
+  <input type="range" min="0" max="100" step="5" value="${v==null?50:v}" data-k="${k}" ${v==null?'style="opacity:.4"':''}>
+  <div class="row"><button data-u="${k}">نامشخص</button><span class="mu">روش: ${x[1]}</span></div>
+  <details><summary>روش جلوگیری از خطا</summary>${x[2]}</details>
+  <textarea data-n="${k}" placeholder="یادداشت و شاهد (عدد، مدت، نتیجه)">${e.n[k]||''}</textarea></div>`});
+ $('#inds').innerHTML=h}
+function renderSum(){
+ const c=calc(ent()),b=band(c.all);
+ $('#sm').innerHTML=`<div><div class="mu">امتیاز کلی امروز</div><div class="big" style="color:${b[1]}">${fa(c.all)}</div><div class="mu">${b[0]} · ${fa(c.cnt,0)} از ۲۰ شاخص ثبت‌شده</div></div>`+
+ DOM.map((d,i)=>`<div><div class="mu">${d[0]}</div><b>${fa(c.dm[i])}</b><div class="bar"><i style="width:${c.dm[i]||0}%"></i></div></div>`).join('')}
+function renderPlan(){
+ const e=ent();
+ $('#flt').innerHTML=FLT.map((t,i)=>`<label class="c"><input type="checkbox" data-f="${i}" ${e.f[i]?'checked':''}> ${t}</label>`).join('');
+ fres();['a','b','c'].forEach(k=>$('#p'+k).value=e.p[k]||'');$('#w0').value=e.w[0]||'';$('#w1').value=e.w[1]||''}
+function fres(){const n=ent().f.filter(Boolean).length;$('#fres').textContent=`فیلترهای بررسی‌شده: ${fa(n,0)} از ۵`+(n<5?' — موارد باقی‌مانده را پیش از نتیجه‌گیری بررسی کن.':' — نتیجه‌گیری قابل‌اتکاتر است.')}
+function renderAll(){$('#dt').value=cur;$('#jd').textContent=jlabel(cur);renderInds();renderSum();renderPlan();renderCmp();renderHist()}
+// aggregates
+function days(){return Object.keys(db).sort().map(d=>({d,c:calc(db[d]),e:db[d]})).filter(x=>x.c.all!=null)}
+function agg(list){if(!list.length)return null;const dm=DOM.map((_,i)=>{const v=list.map(x=>x.c.dm[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null});
+ return{all:list.reduce((a,x)=>a+x.c.all,0)/list.length,dm,n:list.length}}
+function delta(a,b){if(a==null||b==null)return'<td>—</td><td>—</td>';const d=a-b,p=b?d/b*100:null;const c=d>0?'up':d<0?'dn':'';return`<td class="${c}">${d>0?'+':''}${fa(d)}</td><td class="${c}">${p==null?'—':(d>0?'+':'')+fa(p)+'٪'}</td>`}
+function cmpTable(title,A,B,la,lb){
+ const rows=[['امتیاز کلی',A&&A.all,B&&B.all]].concat(DOM.map((d,i)=>[d[0],A&&A.dm[i],B&&B.dm[i]]));
+ return`<div class="card"><h2>${title}</h2><div class="tbl"><table><tr><th>معیار</th><th>${la}</th><th>${lb}</th><th>تغییر</th><th>٪</th></tr>`+
+ rows.map(r=>`<tr><td>${r[0]}</td><td>${fa(r[1])}</td><td>${fa(r[2])}</td>${delta(r[1],r[2])}</tr>`).join('')+'</table></div></div>'}
+function cmpData(){
+ const L=days(),j=jal(cur);
+ const A=agg(L.filter(x=>x.d==cur)),pd=L.filter(x=>x.d<cur).pop();
+ const key=x=>jal(x.d),pm=j.month==1?{year:j.year-1,month:12}:{year:j.year,month:j.month-1};
+ const M=agg(L.filter(x=>{const k=key(x);return k.year==j.year&&k.month==j.month&&x.d<=cur})),PM=agg(L.filter(x=>{const k=key(x);return k.year==pm.year&&k.month==pm.month}));
+ const Y=agg(L.filter(x=>key(x).year==j.year&&x.d<=cur)),PY=agg(L.filter(x=>key(x).year==j.year-1));
+ return{A,PD:pd&&agg([pd]),pdl:pd&&pd.d,M,PM,Y,PY,j,pm,L}}
+function renderCmp(){
+ const D=cmpData(),j=D.j;
+ const last7=agg(D.L.filter(x=>x.d<=cur&&x.d>=addD(cur,-6))),prev7=agg(D.L.filter(x=>x.d<=addD(cur,-7)&&x.d>=addD(cur,-13)));
+ let g='<div class="card"><h2>بررسی رشد</h2>';
+ if(last7&&prev7){const p=(last7.all-prev7.all)/prev7.all*100;g+=`میانگین ۷ روز اخیر <b>${fa(last7.all)}</b> در برابر ۷ روز قبل از آن <b>${fa(prev7.all)}</b>؛ تغییر <b class="${p>=0?'up':'dn'}">${fa(p)}٪</b>. مرجع نظری ۰٫۱۷٪ روزانه برای یک هفته حدود ۱٫۲٪ است. این فقط مرجع است؛ نوسان طبیعی ۷ روزه معمولاً بزرگ‌تر است، پس روند ماهانه و فصلی را معتبرتر بدان.`}
+ else g+='برای بررسی رشد حداقل دو هفته داده لازم است.';
+ g+='<div class="mu" style="margin-top:6px">پیش از «پیشرفت کردم» گفتن، پنج فیلتر را بررسی کن (فیلترهای امروز: '+fa(ent().f.filter(Boolean).length,0)+' از ۵).</div></div>';
+ g+=cmpTable('امروز در برابر روز ثبت‌شده قبلی',D.A,D.PD,fa(0,0)&&'این روز',D.pdl?jlabel(D.pdl).split('،').slice(-1)[0]:'روز قبل');
+ g+=cmpTable('این ماه (میانگین) در برابر ماه قبل',D.M,D.PM,MN[j.month-1]+' '+fa(j.year,0).replace(/٬/g,''),MN[D.pm.month-1]);
+ g+=cmpTable('امسال (میانگین) در برابر سال قبل',D.Y,D.PY,fa(j.year,0).replace(/٬/g,''),fa(j.year-1,0).replace(/٬/g,''));
+ const pts=D.L.slice(-60);
+ if(pts.length>1){const W=600,H=140,xs=i=>10+i*(W-20)/(pts.length-1),ys=v=>H-10-v*(H-20)/100;
+  g+=`<div class="card"><h2>روند امتیاز کلی (۶۰ روز اخیر)</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${pts.map((p,i)=>xs(i)+','+ys(p.c.all)).join(' ')}"/><line x1="10" x2="${W-10}" y1="${ys(60)}" y2="${ys(60)}" stroke="var(--bd)" stroke-dasharray="4"/><line x1="10" x2="${W-10}" y1="${ys(85)}" y2="${ys(85)}" stroke="var(--bd)" stroke-dasharray="4"/></svg></div>`}
+ $('#cmp').innerHTML=g}
+function renderHist(){
+ const L=days().reverse();
+ $('#hist').innerHTML=L.length?`<table><tr><th>تاریخ</th><th>کلی</th><th>سلامت جسم</th><th>ذهن</th><th>روابط</th><th>انضباط</th><th>فیلتر</th><th></th></tr>`+L.map(x=>`<tr><td><a href="#" data-g="${x.d}">${new Intl.DateTimeFormat('fa-IR-u-ca-persian').format(dd(x.d))}</a></td><td><b>${fa(x.c.all)}</b></td>${x.c.dm.map(v=>`<td>${fa(v)}</td>`).join('')}<td>${fa(x.e.f.filter(Boolean).length,0)}/۵</td><td><button class="d" data-x="${x.d}">حذف</button></td></tr>`).join('')+'</table>':'<span class="mu">هنوز روزی ثبت نشده است.</span>'}
+// events
+document.addEventListener('input',e=>{const t=e.target,E=ent();
+ if(t.dataset.k){const k=t.dataset.k;E.s[k]=+t.value;t.style.opacity=1;$('#v'+k).textContent=fa(t.value,0)}
+ else if(t.dataset.n)E.n[t.dataset.n]=t.value;
+ else if(t.id&&/^p[abc]$/.test(t.id))E.p[t.id[1]]=t.value;
+ else if(t.id=='w0'||t.id=='w1')E.w[+t.id[1]]=t.value;
+ else return;
+ save();renderSum();renderCmp();renderHist()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.f!=null){ent().f[+t.dataset.f]=t.checked?1:0;save();fres();renderCmp();renderHist()}});
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.u){delete ent().s[t.dataset.u];save();renderInds();renderSum();renderCmp();renderHist()}
+ if(t.dataset.g){e.preventDefault();cur=t.dataset.g;renderAll();window.scrollTo(0,0)}
+ if(t.dataset.x&&confirm('این روز حذف شود؟')){delete db[t.dataset.x];save();renderAll()}
+ if(t.dataset.t){$$('nav button').forEach(b=>b.classList.toggle('on',b==t));$$('.sec').forEach(s=>s.classList.toggle('on',s.id=='t-'+t.dataset.t))}});
+$('#dt').onchange=e=>{if(e.target.value){cur=e.target.value;renderAll()}};
+$('#pv').onclick=()=>{cur=addD(cur,-1);renderAll()};$('#nx').onclick=()=>{cur=addD(cur,1);renderAll()};
+$('#clr').onclick=()=>{if(confirm('همه داده‌ها پاک شود؟ (ابتدا Excel بگیر)')){db={};save();renderAll()}};
+// Excel
+function toXlsx(){
+ if(typeof XLSX=='undefined'){alert('کتابخانه Excel بارگذاری نشد (اتصال اینترنت را بررسی کن).');return}
+ const ds=Object.keys(db).sort(),r1=[['تاریخ','شماره','حوزه','شاخص','نمره','یادداشت']],r2=[['تاریخ','امتیاز کلی',...DOM.map(d=>d[0]),'فیلترها','صبح','طی روز','شب','هفتگی۱','هفتگی۲']];
+ ds.forEach(d=>{const e=db[d],c=calc(e);
+  IND.forEach((x,i)=>{const k=i+1;if(e.s[k]!=null||e.n[k])r1.push([d,k,DOM[Math.floor(i/5)][0],x[0],e.s[k]==null?'':e.s[k],e.n[k]||''])});
+  r2.push([d,c.all==null?'':+c.all.toFixed(1),...c.dm.map(v=>v==null?'':+v.toFixed(1)),e.f.join(''),e.p.a,e.p.b,e.p.c,e.w[0],e.w[1]])});
+ const L=days(),mo={},yr={};
+ L.forEach(x=>{const j=jal(x.d),m=j.year+'/'+String(j.month).padStart(2,'0'),y=''+j.year;(mo[m]=mo[m]||[]).push(x);(yr[y]=yr[y]||[]).push(x)});
+ const tab=(o,h)=>{const ks=Object.keys(o).sort(),r=[[h,'تعداد روز','امتیاز کلی',...DOM.map(d=>d[0]),'تغییر نسبت به دوره قبل (٪)']];
+  ks.forEach((k,i)=>{const a=agg(o[k]),p=i?agg(o[ks[i-1]]):null;r.push([k,a.n,+a.all.toFixed(1),...a.dm.map(v=>v==null?'':+v.toFixed(1)),p?+((a.all-p.all)/p.all*100).toFixed(1):''])});return r};
+ const wb=XLSX.utils.book_new();
+ [['ثبت روزانه',r1],['خلاصه روزانه',r2],['ماهانه',tab(mo,'ماه شمسی')],['سالانه',tab(yr,'سال شمسی')]].forEach(([n,r])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),n));
+ XLSX.writeFile(wb,'life-system-'+iso(new Date())+'.xlsx')}
+$('#xl').onclick=toXlsx;
+$('#imp').onclick=()=>$('#fi').click();
+$('#fi').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+ if(typeof XLSX=='undefined'){alert('کتابخانه Excel بارگذاری نشد.');return}
+ try{const wb=XLSX.read(await f.arrayBuffer()),a=XLSX.utils.sheet_to_json(wb.Sheets['ثبت روزانه'],{header:1}).slice(1),b=XLSX.utils.sheet_to_json(wb.Sheets['خلاصه روزانه'],{header:1}).slice(1);
+  const nd={};
+  a.forEach(r=>{const d=String(r[0]||'');if(!/^\d{4}-\d\d-\d\d$/.test(d))return;const e=nd[d]=nd[d]||blank();const k=+r[1];if(r[4]!==''&&r[4]!=null)e.s[k]=Math.max(0,Math.min(100,+r[4]));if(r[5])e.n[k]=String(r[5])});
+  b.forEach(r=>{const d=String(r[0]||'');if(!/^\d{4}-\d\d-\d\d$/.test(d))return;const e=nd[d]=nd[d]||blank(),fs=String(r[6]||'00000').padStart(5,'0');e.f=fs.split('').map(x=>x=='1'?1:0).slice(0,5);e.p={a:r[7]||'',b:r[8]||'',c:r[9]||''};e.w=[r[10]||'',r[11]||'']});
+  const n=Object.keys(nd).length;if(!n){alert('داده‌ای پیدا نشد.');return}
+  if(confirm(n+' روز یافت شد. وارد شود؟ (روزهای هم‌تاریخ جایگزین می‌شوند)')){Object.assign(db,nd);save();renderAll()}
+ }catch(x){alert('خواندن فایل ناموفق بود.')}ev.target.value=''};
+// PDF report
+$('#pdf').onclick=()=>{
+ const e=ent(),c=calc(e),D=cmpData(),b=band(c.all);
+ const tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+ const cm=(t,A,B)=>`<h3>${t}</h3>`+tb(['معیار','فعلی','قبلی','تغییر'],[['امتیاز کلی',A&&A.all,B&&B.all]].concat(DOM.map((d,i)=>[d[0],A&&A.dm[i],B&&B.dm[i]])).map(r=>[r[0],fa(r[1]),fa(r[2]),r[1]==null||r[2]==null?'—':fa(r[1]-r[2])]));
+ $('#report').innerHTML=`<h2>گزارش سیستم ۲۰ شاخص زندگی — ${jlabel(cur)}</h2><p>امتیاز کلی: <b>${fa(c.all)}</b> (${b[0]}) · فیلترهای بررسی‌شده: ${fa(e.f.filter(Boolean).length,0)} از ۵</p>`+
+ tb(['حوزه','وزن','میانگین'],DOM.map((d,i)=>[d[0],fa(d[1],0)+'٪',fa(c.dm[i])]))+
+ '<h3>شاخص‌ها</h3>'+tb(['#','شاخص','نمره','یادداشت'],IND.map((x,i)=>[fa(i+1,0),x[0],e.s[i+1]==null?'—':fa(e.s[i+1],0),(e.n[i+1]||'').replace(/</g,'&lt;')]))+
+ '<h3>فیلترها</h3>'+tb(['فیلتر','وضعیت'],FLT.map((t,i)=>[t,e.f[i]?'✔':'✘']))+
+ '<h3>برنامه ۱۵ دقیقه‌ای</h3>'+tb(['زمان','ثبت'],[['صبح (۳ دقیقه)',e.p.a],['طی روز (۹ دقیقه)',e.p.b],['شب (۳ دقیقه)',e.p.c],['مرور هفتگی ۱',e.w[0]],['مرور هفتگی ۲',e.w[1]]].map(r=>[r[0],String(r[1]||'').replace(/</g,'&lt;')]))+
+ cm('در برابر روز قبلی',D.A,D.PD)+cm('این ماه در برابر ماه قبل',D.M,D.PM)+cm('امسال در برابر سال قبل',D.Y,D.PY);
+ window.print()};
+renderAll();
+</script></body></html>

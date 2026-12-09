@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد ثروت شخصی</title>
+<style>
+:root{--bg:#0f1420;--card:#1a2133;--tx:#e8ecf5;--mu:#8b95ad;--ac:#4f9cff;--ok:#2ecc8f;--bad:#ff5c6c;--wa:#f5b942;--bd:#2a3350}
+[data-theme=light]{--bg:#f2f4f9;--card:#fff;--tx:#1b2233;--mu:#667089;--bd:#dde2ee}
+[data-theme=gold]{--bg:#1c160a;--card:#2a2111;--tx:#f5e9cc;--mu:#b9a679;--ac:#e0b04a;--bd:#4a3a1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px Tahoma,Vazirmatn,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
+button,select,input,textarea{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button.p,nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{padding:0 16px 40px;max-width:1200px;margin:auto}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.c h3{margin:0 0 8px;font-size:15px}.big{font-size:20px;font-weight:700}
+.mu{color:var(--mu);font-size:12px}.ok{color:var(--ok)}.bad{color:var(--bad)}.wa{color:var(--wa)}
+form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}form>*{flex:1 1 130px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:right}
+.tw{overflow-x:auto}.al{padding:8px 10px;border-radius:8px;margin:4px 0;border-right:4px solid}
+.al.r{border-color:var(--bad);background:#ff5c6c22}.al.y{border-color:var(--wa);background:#f5b94222}.al.g{border-color:var(--ok);background:#2ecc8f22}
+.bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.tag{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--bd);color:var(--mu)}
+canvas{max-width:100%}
+</style>
+</head>
+<body>
+<header><b>💰 داشبورد ثروت شخصی</b><span id="today" class="mu"></span>
+<span><button class="p" onclick="saveFile()" title="ذخیره روی همان فایل">💾 ذخیره</button> <button onclick="saveFile(true)" title="انتخاب فایل/پوشه جدید">📁</button> <select id="theme" onchange="S.theme=this.value;save();applyTheme()"><option value="dark">تیره</option><option value="light">روشن</option><option value="gold">طلایی</option></select></span></header>
+<nav id="nav"></nav>
+<main id="v"></main>
+<script>
+/* ---------- تاریخ شمسی ---------- */
+function g2j(gy,gm,gd){var g=[0,31,59,90,120,151,181,212,243,273,304,334],gy2=gm>2?gy+1:gy,
+days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g[gm-1],
+jy=-1595+33*Math.floor(days/12053);days%=12053;jy+=4*Math.floor(days/1461);days%=1461;
+if(days>365){jy+=Math.floor((days-1)/365);days=(days-1)%365}
+var jm=days<186?1+Math.floor(days/31):7+Math.floor((days-186)/30),jd=1+(days<186?days%31:(days-186)%30);return[jy,jm,jd]}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function jal(s){if(!s)return'';var p=s.split('-').map(Number),j=g2j(p[0],p[1],p[2]);return j[0]+'/'+String(j[1]).padStart(2,'0')+'/'+String(j[2]).padStart(2,'0')}
+function jmonth(s){var p=s.split('-').map(Number),j=g2j(p[0],p[1],p[2]);return j[0]+'/'+String(j[1]).padStart(2,'0')}
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+/* ---------- داده ---------- */
+const DEF={theme:'dark',age:38,incMin:50e6,incMax:150e6,essMin:100e6,essMax:200e6,cash:0,
+infl:35,assetG:35,ret:30,usd:0,gold:0,rateNote:'فرض کاربر',
+gInc:{p:2,b:4,o:7},saveFloor:20,tx:[],tasks:[],leads:[],assets:[],debts:[],habits:[],hlog:{}};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('wd')||'{}'));
+S.gInc=Object.assign({},DEF.gInc,S.gInc);
+function save(){localStorage.setItem('wd',JSON.stringify(S))}
+const $=id=>document.getElementById(id);
+const fmt=n=>isFinite(n)?Math.round(n).toLocaleString('en-US'):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>iso(new Date());
+function applyTheme(){document.documentElement.dataset.theme=S.theme;$('theme').value=S.theme}
+/* ---------- محاسبات (توابع جدا) ---------- */
+function monthSum(type,m){return S.tx.filter(t=>t.type==type&&jmonth(t.date)==m).reduce((a,t)=>a+t.amt,0)}
+function curM(){return jmonth(today())}
+function lastMonths(n){var o=[],d=new Date();d.setDate(15);for(let i=0;i<n;i++){o.unshift(jmonth(iso(d)));d.setMonth(d.getMonth()-1)}return o}
+function avgIncome(){var ms=lastMonths(3).map(m=>monthSum('inc',m)).filter(x=>x>0);return ms.length?ms.reduce((a,b)=>a+b)/ms.length:0}
+function avgExpense(){var ms=lastMonths(3).map(m=>monthSum('exp',m)).filter(x=>x>0);return ms.length?ms.reduce((a,b)=>a+b)/ms.length:0}
+function netWorth(){var a=S.assets.reduce((s,x)=>s+x.val,0),d=S.debts.reduce((s,x)=>s+x.left,0);return{a,d,nw:a+S.cash-d}}
+function realValue(nom,years){return nom/Math.pow(1+S.infl/100,years)}
+/* شبیه‌سازی هدف: درآمد با رشد ماهانه g٪، هزینه با تورم، پس‌انداز با بازده سالانه */
+function simulate(inc0,exp0,g,capTarget,incTarget,maxM){
+ var inc=inc0,exp=exp0,cap=Math.max(S.cash,0),mi=S.infl/100/12,mr=S.ret/100/12,ma=S.assetG/100/12,tgt=capTarget,
+ res={incM:null,capM:null,path:{}};
+ for(let m=1;m<=maxM;m++){inc*=1+g/100;exp*=1+mi;tgt*=1+ma;cap=cap*(1+mr)+Math.max(inc-exp,0);
+  if(res.incM==null&&inc>=incTarget)res.incM=m;
+  if(res.capM==null&&cap>=tgt)res.capM=m;
+  if([12,60,120,240].includes(m))res.path[m]={inc,cap,tgt,exp}}
+ return res}
+function ym(m){if(m==null)return'بیش از ۵۰ سال / نامشخص';return Math.floor(m/12)+' سال و '+(m%12)+' ماه'}
+/* ---------- UI کمکی ---------- */
+const TABS={dash:'خلاصه',tx:'درآمد و هزینه',task:'کارها',crm:'فروش/CRM',fin:'دارایی و بدهی',rate:'نرخ‌ها و فرضیات',goal:'ماشین‌حساب هدف',hab:'عادت‌ها',rep:'گزارش',bk:'پشتیبان'};
+let tab='dash',ch=null;
+function nav(){$('nav').innerHTML=Object.keys(TABS).map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${TABS[k]}</button>`).join('')}
+function render(){nav();$('v').innerHTML=VIEWS[tab]();if(VIEWS[tab+'_after'])VIEWS[tab+'_after']()}
+function del(arr,id){S[arr]=S[arr].filter(x=>x.id!=id);save();render()}
+function num(v){v=String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.\-]/g,'');return v===''?'':+v}
+function fv(f){var o={};new FormData(f).forEach((v,k)=>{var e=f.elements[k];o[k]=e&&e.classList&&e.classList.contains('m')?num(v):v});return o}
+document.addEventListener('input',e=>{var t=e.target;if(t.classList&&t.classList.contains('m')){var n=num(t.value);t.value=n===''?'':(+n).toLocaleString('en-US')}});
+function table(h,rows){return `<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`}
+const MONEY=['incMin','incMax','essMin','essMax','usd','gold'];
+function nin(name,label,val,step){var m=MONEY.includes(name);return m?`<label class="mu">${label}<input class="m" inputmode="numeric" name="${name}" value="${val?fmt(val):''}"></label>`:`<label class="mu">${label}<input type="number" step="${step||'any'}" name="${name}" value="${val??''}"></label>`}
+const VIEWS={};
+/* ---------- خلاصه ---------- */
+function alerts(){var a=[],m=curM(),inc=monthSum('inc',m),ex=monthSum('exp',m),nw=netWorth();
+ if(!S.tx.length)a.push(['y','هنوز تراکنشی ثبت نشده؛ برای تحلیل دقیق، درآمد و هزینه واقعی را وارد کنید.']);
+ if(ex>inc&&inc+ex>0)a.push(['r','هزینه‌های این ماه از درآمد بیشتر است (کسری '+fmt(ex-inc)+' تومان).']);
+ if(inc>0&&(inc-ex)/inc*100<S.saveFloor&&ex<=inc)a.push(['y','نرخ پس‌انداز این ماه کمتر از حداقل تعیین‌شده ('+S.saveFloor+'٪) است.']);
+ if(S.cash<S.essMin*3)a.push(['y','نقدینگی کمتر از ۳ ماه هزینه ضروری (حداقل '+fmt(S.essMin*3)+' تومان) است.']);
+ if(nw.d>0&&avgIncome()>0&&nw.d>avgIncome()*6)a.push(['r','بدهی‌ها بیش از ۶ برابر درآمد ماهانه است.']);
+ var od=S.tasks.filter(t=>!t.done&&t.due&&t.due<today()).length;if(od)a.push(['y',od+' کار از موعد گذشته است.']);
+ var fl=S.leads.filter(l=>l.stage!='won'&&l.stage!='lost'&&l.follow&&l.follow<=today()).length;if(fl)a.push(['y',fl+' سرنخ فروش نیاز به پیگیری دارد.']);
+ if(!a.length)a.push(['g','هشدار مهمی وجود ندارد.']);return a}
+VIEWS.dash=()=>{var m=curM(),inc=monthSum('inc',m),ex=monthSum('exp',m),nw=netWorth(),open=S.tasks.filter(t=>!t.done).length;
+ return `<div class="g">
+ <div class="c"><h3>درآمد ماه جاری</h3><div class="big ok">${fmt(inc)}</div><span class="mu">تومان — ${m}</span></div>
+ <div class="c"><h3>هزینه ماه جاری</h3><div class="big bad">${fmt(ex)}</div></div>
+ <div class="c"><h3>پس‌انداز ماه</h3><div class="big ${inc-ex>=0?'ok':'bad'}">${fmt(inc-ex)}</div></div>
+ <div class="c"><h3>ارزش خالص</h3><div class="big">${fmt(nw.nw)}</div><span class="mu">دارایی ${fmt(nw.a)} + نقد ${fmt(S.cash)} − بدهی ${fmt(nw.d)}</span></div>
+ <div class="c"><h3>کارهای باز</h3><div class="big">${open}</div></div></div>
+ <div class="c"><h3>هشدارهای ریسک</h3>${alerts().map(x=>`<div class="al ${x[0]}">${x[1]}</div>`).join('')}</div>
+ <div class="c"><h3>روند ۶ ماه اخیر</h3><canvas id="cv" height="90"></canvas><div id="nochart" class="mu"></div></div>`};
+VIEWS.dash_after=()=>{var ms=lastMonths(6),cv=$('cv');if(!cv)return;
+ var I=ms.map(m=>monthSum('inc',m)),E=ms.map(m=>monthSum('exp',m));
+ if(window.Chart){ch&&ch.destroy();ch=new Chart(cv,{type:'bar',data:{labels:ms,datasets:[{label:'درآمد',data:I,backgroundColor:'#2ecc8f'},{label:'هزینه',data:E,backgroundColor:'#ff5c6c'}]}});return}
+ cv.remove();var mx=Math.max(1,...I,...E);
+ $('nochart').innerHTML=ms.map((m,i)=>`<div>${m}<div class="bar"><i style="width:${I[i]/mx*100}%;background:#2ecc8f"></i></div><div class="bar"><i style="width:${E[i]/mx*100}%;background:#ff5c6c"></i></div></div>`).join('')};
+/* ---------- تراکنش ---------- */
+const CATS={inc:['خدمات/پروژه','فروش','حقوق','سایر'],exp:['ضروری-مسکن','ضروری-خوراک','ضروری-حمل‌ونقل','کسب‌وکار','سرگرمی','بدهی','سایر']};
+VIEWS.tx=()=>{var l=[...S.tx].sort((a,b)=>b.date<a.date?-1:1).slice(0,100);
+ return `<div class="c"><h3>ثبت تراکنش</h3><form onsubmit="addTx(event)">
+ <select name="type"><option value="inc">درآمد</option><option value="exp">هزینه</option></select>
+ <input type="date" name="date" value="${today()}" required>
+ <input class="m" inputmode="numeric" name="amt" placeholder="مبلغ (تومان)" required>
+ <input name="cat" list="cats" placeholder="دسته"><datalist id="cats">${[...CATS.inc,...CATS.exp].map(c=>`<option>${c}`).join('')}</datalist>
+ <select name="scope"><option value="biz">کسب‌وکار</option><option value="per">شخصی</option></select>
+ <input name="note" placeholder="توضیح"><button class="p">افزودن</button></form>
+ <div class="mu">انتقال به دارایی (خرید خانه/خودرو) هزینه نیست؛ در تب «دارایی و بدهی» ثبت کنید.</div></div>
+ <div class="c">${table(['تاریخ','نوع','مبلغ','دسته','حوزه','توضیح',''],l.map(t=>[jal(t.date),t.type=='inc'?'<span class=ok>درآمد</span>':'<span class=bad>هزینه</span>',fmt(t.amt),t.cat||'',t.scope=='biz'?'کسب‌وکار':'شخصی',t.note||'',`<button onclick="del('tx','${t.id}')">✕</button>`]))}</div>`};
+function addTx(e){e.preventDefault();var o=fv(e.target);o.amt=+o.amt||0;o.id=uid();S.tx.push(o);save();render()}
+/* ---------- کارها ---------- */
+VIEWS.task=()=>`<div class="c"><h3>کار جدید</h3><form onsubmit="addGen(event,'tasks',{done:false})">
+ <input name="title" placeholder="عنوان" required><input type="date" name="due">
+ <select name="pri"><option value="1">فوری</option><option value="2" selected>مهم</option><option value="3">عادی</option></select><button class="p">افزودن</button></form>
+ ${table(['','عنوان','موعد','اولویت',''],[...S.tasks].sort((a,b)=>a.done-b.done||a.pri-b.pri).map(t=>[`<input type=checkbox ${t.done?'checked':''} onchange="tgl('tasks','${t.id}','done')">`,t.done?`<s>${t.title}</s>`:t.title,jal(t.due),['','فوری','مهم','عادی'][t.pri],`<button onclick="del('tasks','${t.id}')">✕</button>`]))}</div>`;
+function addGen(e,k,ex){e.preventDefault();var o=Object.assign(fv(e.target),ex,{id:uid()});S[k].push(o);save();render()}
+function tgl(k,id,f){var x=S[k].find(i=>i.id==id);x[f]=!x[f];save();render()}
+/* ---------- CRM ---------- */
+const ST={lead:'سرنخ',talk:'مذاکره',won:'برنده',lost:'از دست رفته'};
+VIEWS.crm=()=>{var won=S.leads.filter(l=>l.stage=='won'),cl=won.length+S.leads.filter(l=>l.stage=='lost').length;
+ return `<div class="c"><h3>سرنخ/مشتری جدید</h3><form onsubmit="addGen(event,'leads',{})">
+ <input name="name" placeholder="نام" required><input class="m" inputmode="numeric" name="val" placeholder="ارزش (تومان)">
+ <select name="stage">${Object.keys(ST).map(k=>`<option value="${k}">${ST[k]}</option>`).join('')}</select>
+ <input type="date" name="follow"><button class="p">افزودن</button></form>
+ <div class="mu">فروش برنده: ${fmt(won.reduce((a,l)=>a+ +l.val,0))} تومان | نرخ تبدیل: ${cl?Math.round(won.length/cl*100)+'٪':'—'}</div></div>
+ <div class="c">${table(['نام','ارزش','مرحله','پیگیری',''],S.leads.map(l=>[l.name,fmt(+l.val||0),`<select onchange="setL('${l.id}',this.value)">${Object.keys(ST).map(k=>`<option value=${k} ${k==l.stage?'selected':''}>${ST[k]}</option>`).join('')}</select>`,jal(l.follow),`<button onclick="del('leads','${l.id}')">✕</button>`]))}</div>`};
+function setL(id,v){S.leads.find(l=>l.id==id).stage=v;save();render()}
+/* ---------- دارایی/بدهی ---------- */
+VIEWS.fin=()=>{var n=netWorth();return `<div class="g"><div class="c"><h3>نقدینگی فعلی (تومان)</h3><input class="m" inputmode="numeric" value="${S.cash?fmt(S.cash):''}" onchange="S.cash=+num(this.value)||0;save();render()"></div>
+ <div class="c"><h3>ارزش خالص</h3><div class="big">${fmt(n.nw)}</div></div></div>
+ <div class="c"><h3>دارایی (ترازنامه)</h3><form onsubmit="addGen(event,'assets',{})"><input name="name" placeholder="نام" required><input class="m" inputmode="numeric" name="val" placeholder="ارزش" required><button class="p">افزودن</button></form>
+ ${table(['نام','ارزش',''],S.assets.map(a=>[a.name,fmt(+a.val),`<button onclick="del('assets','${a.id}')">✕</button>`]))}</div>
+ <div class="c"><h3>بدهی</h3><form onsubmit="addGen(event,'debts',{})"><input name="name" placeholder="نام" required><input class="m" inputmode="numeric" name="left" placeholder="مانده" required><input class="m" inputmode="numeric" name="pay" placeholder="قسط ماهانه"><button class="p">افزودن</button></form>
+ ${table(['نام','مانده','قسط',''],S.debts.map(a=>[a.name,fmt(+a.left),fmt(+a.pay||0),`<button onclick="del('debts','${a.id}')">✕</button>`]))}</div>`};
+/* مقدار دارایی/بدهی به عدد تبدیل شود */
+['assets','debts'].forEach(k=>S[k].forEach(x=>{if(x.val!=null)x.val=+x.val;if(x.left!=null)x.left=+x.left}));
+const _a=addGen;addGen=function(e,k,ex){e.preventDefault();var o=Object.assign(fv(e.target),ex,{id:uid()});if(o.val!=null)o.val=+o.val;if(o.left!=null)o.left=+o.left;S[k].push(o);save();render()};
+/* ---------- نرخ‌ها و فرضیات ---------- */
+VIEWS.rate=()=>`<div class="c"><h3>فرضیات و نرخ‌ها <span class="tag">فرض کاربر</span></h3>
+ <div class="mu">هیچ نرخی از اینترنت گرفته نمی‌شود. مقادیر را خودتان از منبع معتبر وارد کنید و منبع را یادداشت کنید.</div>
+ <form onsubmit="saveSet(event)">
+ ${nin('age','سن',S.age)}${nin('incMin','حداقل درآمد ماهانه عادی',S.incMin)}${nin('incMax','حداکثر درآمد ماهانه عادی',S.incMax)}
+ ${nin('essMin','حداقل هزینه ضروری ماهانه',S.essMin)}${nin('essMax','حداکثر هزینه ضروری ماهانه',S.essMax)}
+ ${nin('infl','تورم سالانه (٪)',S.infl)}${nin('assetG','رشد سالانه قیمت دارایی‌های هدف (٪)',S.assetG)}${nin('ret','بازده سالانه پس‌انداز (٪)',S.ret)}
+ ${nin('usd','نرخ دلار (تومان)',S.usd)}${nin('gold','قیمت هر گرم طلا (تومان)',S.gold)}
+ ${nin('saveFloor','حداقل نرخ پس‌انداز (٪)',S.saveFloor)}
+ <label class="mu">منبع/برچسب نرخ‌ها<input name="rateNote" value="${S.rateNote}"></label>
+ <button class="p">ذخیره</button></form>
+ <div class="mu">برآوردهای فعلی: دلار ${S.usd?fmt(S.usd):'ثبت نشده'} | طلا ${S.gold?fmt(S.gold):'ثبت نشده'} | برچسب: ${S.rateNote}</div></div>`;
+function saveSet(e){e.preventDefault();var o=fv(e.target);for(let k in o)S[k]=k=='rateNote'?o[k]:+o[k];save();render()}
+/* ---------- ماشین‌حساب هدف ---------- */
+const GOALS=[{n:'مرحله اول: ۵۰۰ میلیون درآمد ماهانه / دارایی ۱۳ میلیارد',inc:500e6,cap:13e9},{n:'بلندمدت: ۱۰ میلیارد درآمد ماهانه / دارایی ۴۶۵ میلیارد',inc:10e9,cap:465e9}];
+VIEWS.goal=()=>{var i0=avgIncome()||(S.incMin+S.incMax)/2,e0=avgExpense()||(S.essMin+S.essMax)/2,src=avgIncome()?'میانگین ۳ ماه ثبت‌شده':'میانگین بازه فرضی (داده واقعی ثبت نشده)';
+ var h=`<div class="c"><h3>نقطه شروع</h3>درآمد ماهانه: <b>${fmt(i0)}</b> | هزینه ماهانه: <b>${fmt(e0)}</b> <span class="tag">${src}</span>
+ <form onsubmit="saveG(event)" style="margin-top:8px">${nin('p','رشد ماهانه درآمد — بدبینانه ٪',S.gInc.p)}${nin('b','پایه ٪',S.gInc.b)}${nin('o','خوش‌بینانه ٪',S.gInc.o)}<button class="p">بروزرسانی</button></form>
+ <div class="mu">همه اعداد نتیجه شبیه‌سازی بر اساس فرضیات شما هستند، نه پیش‌بینی قطعی. مقادیر اسمی‌اند مگر «واقعی» ذکر شود.</div></div>`;
+ GOALS.forEach(g=>{h+=`<div class="c"><h3>${g.n}</h3>`;
+  var rows=[];[['بدبینانه','p'],['پایه','b'],['خوش‌بینانه','o']].forEach(([nm,k])=>{var r=simulate(i0,e0,S.gInc[k],g.cap,g.inc,600);
+   rows.push([nm+' ('+S.gInc[k]+'٪/ماه)',ym(r.incM),ym(r.capM)])});
+  h+=table(['سناریو','زمان رسیدن به درآمد هدف','زمان رسیدن به دارایی هدف'],rows);
+  var pr=[];[12,60,120,240].forEach(m=>{var r=simulate(i0,e0,S.gInc.b,g.cap,g.inc,m).path[m];if(r)pr.push([m/12+' سال',fmt(r.inc),fmt(realValue(r.inc,m/12)),fmt(r.cap),fmt(r.tgt),fmt(r.tgt-r.cap)])});
+  h+='<h3 style="margin-top:12px">سناریوی پایه در افق‌ها</h3>'+table(['افق','درآمد اسمی','درآمد واقعی (امروز)','سرمایه اسمی','هزینه هدف (اسمی)','شکاف'],pr);
+  h+=`<div class="mu">قدرت خرید ${fmt(g.inc)} تومان درآمد هدف پس از ۱۰ سال با تورم ${S.infl}٪ ≈ ${fmt(realValue(g.inc,10))} تومان امروز.</div></div>`});
+ return h};
+function saveG(e){e.preventDefault();var o=fv(e.target);S.gInc={p:+o.p,b:+o.b,o:+o.o};save();render()}
+/* ---------- عادت‌ها ---------- */
+VIEWS.hab=()=>{var d=today(),days=[];for(let i=6;i>=0;i--){var x=new Date();x.setDate(x.getDate()-i);days.push(iso(x))}
+ return `<div class="c"><h3>عادت جدید</h3><form onsubmit="addGen(event,'habits',{})"><input name="name" placeholder="مثلاً ۳ تماس فروش" required><button class="p">افزودن</button></form>
+ ${table(['عادت',...days.map(jal),'زنجیره',''],S.habits.map(h=>[h.name,...days.map(x=>`<input type=checkbox ${S.hlog[h.id+x]?'checked':''} onchange="S.hlog['${h.id}${x}']=this.checked;save();render()">`),streak(h.id),`<button onclick="del('habits','${h.id}')">✕</button>`]))}</div>`};
+function streak(id){var n=0,x=new Date();while(S.hlog[id+iso(x)]){n++;x.setDate(x.getDate()-1)}return n+' روز'}
+/* ---------- گزارش ---------- */
+VIEWS.rep=()=>{var ms=lastMonths(6).reverse(),w=new Date();w.setDate(w.getDate()-7);var ws=iso(w),wi=0,we=0;
+ S.tx.forEach(t=>{if(t.date>=ws){t.type=='inc'?wi+=t.amt:we+=t.amt}});
+ return `<div class="c"><h3>گزارش ۷ روز اخیر</h3>درآمد ${fmt(wi)} | هزینه ${fmt(we)} | خالص ${fmt(wi-we)} | کارهای انجام‌شده: ${S.tasks.filter(t=>t.done).length}</div>
+ <div class="c"><h3>گزارش ماهانه</h3>${table(['ماه','درآمد','هزینه','خالص','نرخ پس‌انداز','سود کسب‌وکار'],ms.map(m=>{var i=monthSum('inc',m),e=monthSum('exp',m),bz=S.tx.filter(t=>t.scope=='biz'&&jmonth(t.date)==m).reduce((a,t)=>a+(t.type=='inc'?t.amt:-t.amt),0);return[m,fmt(i),fmt(e),fmt(i-e),i?Math.round((i-e)/i*100)+'٪':'—',fmt(bz)]}))}
+ <div class="mu">سود کسب‌وکار (حوزه «کسب‌وکار») از پس‌انداز شخصی جدا محاسبه می‌شود.</div></div>`};
+/* ---------- پشتیبان ---------- */
+VIEWS.bk=()=>`<div class="c"><h3>پشتیبان‌گیری</h3>
+ <button class="p" onclick="dl('wealth_backup.json',JSON.stringify(S,null,1),'application/json')">دانلود JSON</button>
+ <button onclick="csv()">دانلود CSV تراکنش‌ها</button>
+ <p>بازیابی از JSON: <input type="file" accept=".json" onchange="restore(this.files[0])"></p>
+ <button onclick="if(confirm('همه داده‌ها پاک شود؟')){localStorage.removeItem('wd');location.reload()}" style="color:var(--bad)">پاک‌سازی همه داده</button>
+ <div class="mu">داده‌ها فقط در مرورگر شما (LocalStorage) ذخیره می‌شوند و جایی ارسال نمی‌شوند.</div></div>`;
+function dl(n,t,m){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:m+';charset=utf-8'}));a.download=n;a.click()}
+function csv(){var r=['date,jalali,type,amount,category,scope,note'].concat(S.tx.map(t=>[t.date,jal(t.date),t.type,t.amt,t.cat||'',t.scope,'"'+(t.note||'').replace(/"/g,'""')+'"'].join(',')));dl('transactions.csv',r.join('\n'),'text/csv')}
+/* ذخیره روی یک فایل ثابت (File System Access API) */
+function idb(mode,fn){return new Promise((res,rej)=>{var r=indexedDB.open('wd_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>{var s=r.result.transaction('h',mode).objectStore('h'),q=fn(s);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)};r.onerror=()=>rej(r.error)})}
+async function saveFile(pick){
+ var txt=JSON.stringify(S,null,1);
+ if(!window.showSaveFilePicker){dl('wealth_backup.json',txt,'application/json');alert('مرورگر شما ذخیره روی فایل ثابت را پشتیبانی نمی‌کند (Chrome/Edge را امتحان کنید)؛ فایل دانلود شد.');return}
+ try{
+  var h=pick?null:await idb('readonly',s=>s.get('file')).catch(()=>null);
+  if(h){var p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')h=null}
+  if(!h){h=await showSaveFilePicker({suggestedName:'wealth_backup.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});await idb('readwrite',s=>s.put(h,'file'))}
+  var w=await h.createWritable();await w.write(txt);await w.close();
+  alert('ذخیره شد: '+h.name);
+ }catch(e){if(e.name!=='AbortError')alert('خطا در ذخیره: '+e.message)}
+}
+function restore(f){if(!f)return;var r=new FileReader();r.onload=()=>{try{S=Object.assign({},DEF,JSON.parse(r.result));save();applyTheme();render()}catch(e){alert('فایل نامعتبر')}};r.readAsText(f)}
+/* ---------- شروع ---------- */
+var j=g2j(...today().split('-').map(Number));$('today').textContent=j[2]+' '+MN[j[1]-1]+' '+j[0];
+applyTheme();render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onload="render()" onerror="void 0"></script>
+</body>
+</html>

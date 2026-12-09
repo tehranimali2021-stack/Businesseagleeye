@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نقشه راه VYBE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<script id="init" type="application/json"></script>
+<style>
+:root{--n:#0a1430;--n2:#101f45;--n3:#1a2e63;--gd:#c9a15c;--gl:#f0dfb8;--tx:#eae6da;--mu:#9aa5c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1a2e63,#070d20 70%);color:var(--tx);font:14px/1.9 Vazirmatn,Tahoma,sans-serif}
+header{background:linear-gradient(135deg,#070d20,#1a2e63);padding:30px 18px;text-align:center;border-bottom:3px solid var(--gd)}
+header h1{margin:0;color:var(--gl);font-size:34px;letter-spacing:1px}header p{margin:4px 0 0;color:var(--gd)}
+.bar{position:sticky;top:0;z-index:9;background:#070d20ee;border-bottom:1px solid #c9a15c55;padding:8px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{background:linear-gradient(135deg,#e7c982,#b98a3e);color:var(--n);border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}button.s{background:none;color:var(--gd);border:1px solid var(--gd)}button.x{background:none;color:#e57373;padding:0 6px}
+main{max-width:1060px;margin:auto;padding:14px}section{background:linear-gradient(180deg,var(--n2),#0c1838);border:1px solid #c9a15c44;border-top:4px solid var(--gd);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 8px 30px #0006}
+h2{color:var(--gd);margin:0 0 10px;font-size:20px}[contenteditable]{outline:none;border-radius:4px}[contenteditable]:hover,[contenteditable]:focus{background:#c9a15c22}
+.road{position:relative;margin:26px 0;padding:10px 0}
+.road:before{content:"";position:absolute;top:0;bottom:0;right:50%;width:16px;margin-right:-8px;background:#050a1c;border-radius:8px;box-shadow:0 0 0 3px #c9a15c66,0 0 18px #c9a15c44}
+.road:after{content:"";position:absolute;top:0;bottom:0;right:50%;width:3px;margin-right:-1.5px;background:repeating-linear-gradient(var(--gd) 0 12px,transparent 12px 24px)}
+.st{position:relative;width:46%;margin:0 0 28px;background:linear-gradient(160deg,var(--n3),var(--n2));border:1px solid #c9a15c88;border-top:5px solid var(--gd);border-radius:14px;padding:14px;box-shadow:0 6px 18px #0007}
+.st:nth-child(even){margin-right:54%}
+.pin{position:absolute;top:14px;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f0dfb8,#b98a3e);font-size:21px;line-height:38px;text-align:center;border:3px solid var(--n);box-shadow:0 0 0 2px var(--gd)}
+.st:nth-child(odd) .pin{left:calc(-8.7% - 21px)}.st:nth-child(even) .pin{right:calc(-8.7% - 21px)}
+.st h3{margin:0;color:var(--gl);font-size:16px}.tm{display:inline-block;background:var(--gd);color:var(--n);border-radius:20px;padding:0 10px;font-size:12px;font-weight:700}
+.st ul{margin:6px 0 0;padding-right:18px;color:var(--tx)}.st ul li::marker{color:var(--gd)}.goal{text-align:center;font-size:22px;font-weight:800;color:var(--gl)}
+@media(max-width:700px){.road:before,.road:after{right:22px}.st,.st:nth-child(even){width:calc(100% - 56px);margin-right:56px}.pin{right:-56px!important;left:auto!important}}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #c9a15c33;padding:5px 7px;text-align:center;font-size:13px}th{background:#c9a15c22;color:var(--gl)}
+td input,.in{width:100%;min-width:60px;border:1px solid #c9a15c44;background:#0a143088;color:var(--tx);text-align:center;font:inherit;padding:3px;border-radius:6px}
+.gantt td.g{padding:0;width:24px;height:20px}.c0{background:#e7c982}.c1{background:#c9a15c}.c2{background:#8fa3d6}.c3{background:#6c82c4}.c4{background:#f0dfb8}
+.kp{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.kp div{flex:1;min-width:150px;background:linear-gradient(160deg,#1a2e63,#0d1a3e);border:1px solid #c9a15c66;border-radius:12px;padding:12px;text-align:center;color:var(--mu)}.kp b{display:block;font-size:22px;color:var(--gl)}
+.bars div{display:flex;align-items:center;gap:8px;margin:5px 0}.bars span.l{width:160px}.bars i{display:block;height:18px;background:linear-gradient(90deg,#b98a3e,#f0dfb8);border-radius:5px}
+.two{display:flex;gap:18px;flex-wrap:wrap;align-items:center}.two>*{flex:1;min-width:240px}
+.ring{width:150px;height:150px;border-radius:50%;margin:auto;display:grid;place-items:center}.ring b{width:106px;height:106px;border-radius:50%;background:var(--n);display:grid;place-items:center;font-size:24px;color:var(--gl)}
+.col{display:flex;align-items:flex-end;gap:4px;height:150px;position:relative;border-bottom:1px solid var(--gd);padding-top:4px}.col div{flex:1;text-align:center;font-size:10px;color:var(--mu);display:flex;flex-direction:column;justify-content:flex-end;height:100%}.col i{display:block;background:linear-gradient(0deg,#b98a3e,#f0dfb8);border-radius:4px 4px 0 0}.col u{position:absolute;right:0;left:0;border-top:2px dashed #e57373}
+.note{font-size:12px;color:var(--mu)}footer{text-align:center;color:var(--mu);padding:12px;font-size:12px}
+#rep{display:none}@media print{body{background:#fff;color:#000}.bar,header,main,footer{display:none!important}#rep{display:block!important}.pg{page-break-after:always}#rep h1,#rep h2{color:#0a1430}#rep th{color:#0a1430}#rep td,#rep th{border-color:#999}}
+#rep{max-width:900px;margin:auto;padding:20px}
+</style></head><body>
+<header><h1 contenteditable data-p="t.title"></h1><p contenteditable data-p="t.sub"></p></header>
+<div class="bar"><button onclick="calc()">🔄 محاسبه مجدد</button><button onclick="save(1)">💾 ذخیره</button><button class="s" onclick="rst()">↩ بازنشانی</button><button onclick="rep()">📑 گزارش سرمایه‌گذار (PDF)</button><button class="s" onclick="exp()">⬇ خروجی HTML</button></div>
+<main>
+<section><h2>خلاصه اجرایی</h2><p contenteditable data-p="t.sum"></p><div class="kp" id="kp"></div></section>
+<section><h2>🛣 جاده مسیر VYBE</h2><div class="road" id="road"></div><p style="text-align:center"><button onclick="addPh()">+ افزودن مرحله</button></p><div class="goal" contenteditable data-p="t.goal"></div></section>
+<section><h2>📅 زمان‌بندی (ماه)</h2><div style="overflow:auto"><table class="gantt" id="gt"></table></div><p class="note">شروع و مدت هر مرحله را در جدول بودجه ویرایش کنید؛ نمودار خودکار به‌روز می‌شود.</p></section>
+<section><h2>💰 تیم، زمان و بودجه</h2><label>هزینه ماهانه هر نفر (میلیون تومان): <input class="in" id="rate" style="width:90px" onchange="S.rate=P(this.value);calc()"></label>
+<div style="overflow:auto"><table id="bt"></table></div><p class="note">هزینه مرحله = ماه × نفر × هزینه ماهانه + هزینه ثابت (میلیون تومان). همه‌ی اعداد فرض نمونه‌اند.</p><div class="bars" id="bars"></div></section>
+<section><h2>📈 تحلیل سربه‌سر</h2><div class="two"><div id="bein"></div><div><div class="ring" id="ring"></div><p class="note" style="text-align:center">پوشش سربه‌سر در ماه ۶</p></div></div><p id="bres"></p><div class="col" id="col"></div><p class="note">ستون‌ها: مشارکت ماهانه · خط قرمز: هزینه ثابت ماهانه</p></section>
+<section><h2>✅ دامنه MVP</h2><div class="two"><div><table id="sc"></table><p><button onclick="S.sc.push(['قابلیت جدید',1]);draw()">+ قابلیت</button></p></div><div><div class="ring" id="r2"></div><p class="note" style="text-align:center" id="pc"></p></div></div></section>
+<section><h2>⚠️ ریسک‌ها و راهکار</h2><table id="rk"></table><p><button onclick="S.rk.push(['ریسک جدید','راهکار']);draw()">+ ریسک</button></p></section>
+<section><h2>🤖 هوش مصنوعی در محصول</h2><table id="ai"></table><p><button onclick="S.ai.push(['قابلیت','کاربرد']);draw()">+ ردیف</button></p></section>
+<section><h2>💵 مدل درآمدی و استفاده از سرمایه</h2><p contenteditable data-p="t.rev"></p><div class="two"><div class="ring" id="dn"></div><div class="bars" id="use"></div></div><p><button onclick="S.use.push(['بخش جدید',0]);draw()">+ بخش</button></p></section>
+</main><div id="rep"></div><footer>VYBE · همه‌ی اعداد فرضیات و داده نمونه‌اند، نه عملکرد واقعی.</footer>
+<script>
+const $=id=>document.getElementById(id),KEY='vybe_rm_v01';
+const FA=n=>(Math.round(n*10)/10).toLocaleString('fa-IR');
+const P=s=>{s=String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬،,\s]/g,'').replace('٫','.');const v=parseFloat(s);return isNaN(v)?0:Math.max(0,v)};
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const DEF={t:{title:'VYBE — نقشه راه اجرایی',sub:'Discover. Compete. Engage. Grow. · از اعتبارسنجی تا سربه‌سر و آمادگی Scale',
+sum:'VYBE پلتفرم کشف رستوران، رقابت (Battle)، بازدید تأییدشده با QR، رأی‌گیری، کمپین و تحلیل عملکرد برای رستوران‌ها و کاربران است. هدف: در شش ماه از اعتبارسنجی و پیش‌فروش به پایلوت و درآمد تکرارشونده برسیم، نقطه سربه‌سر را بسنجیم و سپس با تصمیم GO / PIVOT / STOP وارد فاز Scale شویم.',
+goal:'🏁 سربه‌سر عملیاتی و آمادگی Scale',rev:'اشتراک ماهانه رستوران‌ها (Starter / Growth / Pro)، کارمزد کمپین‌ها و کمپین‌های حمایت‌شده. VYBE یک Directory یا اپ تخفیف نیست.'},
+rate:60,
+ph:[{ic:'🔍',t:'مرحله ۱ — اعتبارسنجی و پیش‌فروش',s:0,m:1,p:3,f:40,b:['مصاحبه با ۳۰ رستوران و ۳۰ کاربر','Landing Page و انتخاب محله اولیه','جذب ۵ رستوران Founding متعهد به پرداخت']},
+{ic:'🛠',t:'مرحله ۲ — توسعه MVP',s:1,m:1,p:4,f:150,b:['Discovery، پروفایل و Dashboard رستوران','Battle Engine، Voting، QR Check-in، Leaderboard','تست امنیت و عملکرد']},
+{ic:'🚀',t:'مرحله ۳ — راه‌اندازی پایلوت',s:2,m:1,p:5,f:200,b:['جذب ۱۵ تا ۲۰ رستوران و ۵۰۰ تا ۱٬۰۰۰ کاربر','London Burger Battle','هدف ۳۰۰–۵۰۰ بازدید تأییدشده']},
+{ic:'💳',t:'مرحله ۴ — کسب‌درآمد و بهینه‌سازی',s:3,m:1,p:5,f:100,b:['تست قیمت Starter / Growth / Pro','Campaign Analytics و کمپین دوم','تحلیل CAC و Retention']},
+{ic:'📈',t:'مرحله ۵ — رشد تکرارپذیر',s:4,m:1,p:5,f:120,b:['Referral، Rewards و AI Discovery اولیه','فروش مستقیم و شریک تجاری','پوشش سربه‌سر ۶۰–۸۰٪']},
+{ic:'🏆',t:'مرحله ۶ — سربه‌سر و آمادگی سرمایه‌گذار',s:5,m:1,p:4,f:60,b:['حدود ۴۰ رستوران پرداخت‌کننده','بررسی دو ماه عملکرد مالی و Pitch Deck','تصمیم GO / PIVOT / STOP']},
+{ic:'🌍',t:'مرحله ۷ — Scale',s:6,m:6,p:8,f:600,b:['PWA و اپ موبایل','Backend و API پیشرفته، موتور توصیه‌گر AI','گسترش به محله‌ها و شهرهای جدید بریتانیا']}],
+be:{rev:21.8,mg:78,fx:560,r6:40,r12:90},
+sc:[['کشف رستوران و جستجو',1],['پروفایل رستوران',1],['داشبورد رستوران',1],['Battle Engine',1],['رأی‌گیری',1],['QR Check-in',1],['Leaderboard',1],['مدیریت کمپین',0],['Referral و Rewards',0],['پیشنهاد هوشمند AI',0]],
+rk:[['عدم تمایل رستوران به پرداخت','پیش‌فروش و تست قیمت در ماه ۱'],['تقلب در QR و رأی جعلی','QR پویا و محدودیت دستگاه'],['وابستگی به یک محله','گسترش مرحله‌ای به محله دوم'],['عدم تمدید اشتراک','گزارش ماهانه عملکرد برای رستوران'],['افزایش هزینه توسعه','محدود کردن دامنه MVP']],
+ai:[['AI Restaurant Discovery و Smart Search','پیشنهاد رستوران بر پایه سلیقه و موقعیت'],['AI Campaign Assistant','ساخت و تحلیل کمپین برای رستوران'],['Personalised Recommendations','شخصی‌سازی پیشنهاد برای کاربر'],['Predictive Campaign Performance','پیش‌بینی اثر کمپین']],
+use:[['محصول و فناوری',30],['فروش',20],['بازاریابی',20],['هوش مصنوعی و تحلیل',10],['مشارکت‌ها',10],['امنیت و ذخیره',10]]};
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!S)try{S=JSON.parse($('init').textContent||'null')}catch(e){}
+S=S||JSON.parse(JSON.stringify(DEF));
+const get=p=>p.split('.').reduce((o,k)=>o[k],S);
+function sp(p,v){const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v}
+document.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;sp(p,t.tagName=='UL'?t.innerText.split('\n').map(s=>s.trim()).filter(Boolean):t.innerText.trim());if(/^(ph\.\d+\.t|ph\.\d+\.ic)/.test(p))calc();save()});
+const ed=(p,tag='span')=>`<${tag} contenteditable data-p="${p}">${esc(get(p))}</${tag}>`;
+const grad=(arr)=>{const H=['#f0dfb8','#c9a15c','#8fa3d6','#6c82c4','#e7c982','#b98a3e'],t=arr.reduce((a,x)=>a+x,0)||1;let c=0;return'conic-gradient('+arr.map((x,i)=>{const s=c;c+=x/t*100;return`${H[i%6]} ${s}% ${c}%`}).join(',')+')'};
+function draw(){
+$('road').innerHTML=S.ph.map((p,i)=>`<div class="st"><span class="pin">${ed(`ph.${i}.ic`)}</span><h3>${ed(`ph.${i}.t`)}</h3><span class="tm" id="tm${i}"></span> <button class="x" onclick="if(confirm('این مرحله حذف شود؟')){S.ph.splice(${i},1);draw()}">✕</button><ul contenteditable data-p="ph.${i}.b">${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+$('sc').innerHTML='<tr><th>قابلیت</th><th>در MVP</th><th></th></tr>'+S.sc.map((r,i)=>`<tr><td contenteditable data-p="sc.${i}.0">${esc(r[0])}</td><td><input type="checkbox" ${r[1]?'checked':''} onchange="S.sc[${i}][1]=this.checked?1:0;calc()"></td><td><button class="x" onclick="S.sc.splice(${i},1);draw()">✕</button></td></tr>`).join('');
+const tb=(k)=>'<tr><th>'+(k=='rk'?'ریسک</th><th>راهکار':'قابلیت AI</th><th>کاربرد')+'</th><th></th></tr>'+S[k].map((r,i)=>`<tr><td contenteditable data-p="${k}.${i}.0">${esc(r[0])}</td><td contenteditable data-p="${k}.${i}.1">${esc(r[1])}</td><td><button class="x" onclick="S.${k}.splice(${i},1);draw()">✕</button></td></tr>`).join('');
+$('rk').innerHTML=tb('rk');$('ai').innerHTML=tb('ai');
+$('use').innerHTML=S.use.map((u,i)=>`<div><span class="l" contenteditable data-p="use.${i}.0">${esc(u[0])}</span><i style="width:${u[1]*1.4}px"></i><input class="in" style="width:60px" value="${FA(u[1])}" onchange="S.use[${i}][1]=Math.min(100,P(this.value));calc()">٪<button class="x" onclick="S.use.splice(${i},1);draw()">✕</button></div>`).join('');
+const b=S.be;$('bein').innerHTML=[['درآمد ماهانه هر رستوران (م.ت)','rev'],['حاشیه مشارکت ٪','mg'],['هزینه ثابت ماهانه (م.ت)','fx'],['رستوران پرداخت‌کننده ماه ۶','r6'],['رستوران پرداخت‌کننده ماه ۱۲','r12']].map(x=>`<p style="margin:3px 0">${x[0]}<input class="in" value="${FA(b[x[1]])}" onchange="S.be.${x[1]}=P(this.value);calc()"></p>`).join('');
+$('rate').value=FA(S.rate);calc()}
+function addPh(){const l=S.ph[S.ph.length-1]||{s:0,m:0};S.ph.push({ic:'⭐',t:'مرحله جدید',s:l.s+l.m,m:1,p:3,f:0,b:['فعالیت جدید']});draw()}
+function calc(){const r=S.rate;let tot=0,t6=0;
+S.ph.forEach((p,i)=>{p.cost=p.m*p.p*r+p.f;tot+=p.cost;if(p.s<6)t6+=p.cost;const e=$('tm'+i);if(e)e.textContent=`${FA(p.m)} ماه • ماه ${FA(p.s+1)} تا ${FA(p.s+p.m)}`});
+const end=Math.max(0,...S.ph.map(p=>p.s+p.m)),n=Math.ceil(end);
+$('bt').innerHTML='<tr><th>مرحله</th><th>شروع (ماه صفر=آغاز)</th><th>مدت</th><th>نفر</th><th>هزینه ثابت</th><th>هزینه (م.ت)</th></tr>'+S.ph.map((p,i)=>`<tr><td>${esc(p.ic+' '+p.t.split('—')[0])}</td>${['s','m','p','f'].map(k=>`<td><input class="in" value="${FA(p[k])}" onchange="S.ph[${i}].${k}=P(this.value);calc()"></td>`).join('')}<td>${FA(p.cost)}</td></tr>`).join('')+`<tr><th colspan="5">جمع کل</th><th>${FA(tot)}</th></tr><tr><th colspan="5">جمع شش ماه نخست</th><th>${FA(t6)}</th></tr>`;
+$('gt').innerHTML='<tr><th>مرحله</th>'+Array.from({length:n},(_,k)=>`<th>${FA(k+1)}</th>`).join('')+'</tr>'+S.ph.map((p,i)=>`<tr><td style="text-align:right;white-space:nowrap">${esc(p.ic+' '+p.t.split('—')[0])}</td>`+Array.from({length:n},(_,k)=>`<td class="g ${k+1>p.s&&k<p.s+p.m?'c'+i%5:''}"></td>`).join('')+'</tr>').join('');
+const mx=Math.max(1,...S.ph.map(p=>p.cost));$('bars').innerHTML=S.ph.map(p=>`<div><span class="l">${esc(p.ic+' '+p.t.split('—')[0])}</span><i style="width:${p.cost/mx*55}%"></i> ${FA(p.cost)}</div>`).join('');
+const d=S.sc.filter(x=>x[1]).length,pc=S.sc.length?Math.round(d/S.sc.length*100):0;$('pc').textContent=`دامنه MVP: ${FA(pc)}٪ قابلیت‌ها`;
+$('r2').style.background=`conic-gradient(#e7c982 ${pc}%,#ffffff22 0)`;$('r2').innerHTML=`<b>${FA(pc)}٪</b>`;
+const u=S.use.reduce((a,x)=>a+x[1],0);$('dn').style.background=grad(S.use.map(x=>x[1]));$('dn').innerHTML=`<b style="font-size:16px">${u==100?'۱۰۰٪':'جمع '+FA(u)+'٪'}</b>`;
+const be=S.be,unit=be.rev*be.mg/100,ber=unit?be.fx/unit:0,cov=be.fx?be.r6*unit/be.fx*100:0,rs=m=>m<3?0:m<=6?be.r6*(m-2)/4:be.r6+(be.r12-be.r6)*(m-6)/6;
+const cons=Array.from({length:12},(_,k)=>rs(k+1)*unit),bm=cons.findIndex(c=>c>=be.fx)+1,top=Math.max(be.fx,...cons,1);
+$('ring').style.background=`conic-gradient(${cov>=100?'#e7c982':'#c9a15c'} ${Math.min(cov,100)}%,#ffffff22 0)`;$('ring').innerHTML=`<b>${FA(cov)}٪</b>`;
+$('bres').innerHTML=`رستوران لازم برای سربه‌سر: <b>${FA(Math.ceil(ber))}</b> · ماه سربه‌سر عملیاتی: <b>${bm?'ماه '+FA(bm):'بعد از ماه ۱۲'}</b>`;
+$('col').innerHTML=cons.map((c,k)=>`<div><i style="height:${c/top*100}%"></i>${FA(k+1)}</div>`).join('')+`<u style="bottom:${be.fx/top*100}%"></u>`;
+$('kp').innerHTML=`<div><b>${FA(6)} ماه</b>تا سربه‌سر هدف</div><div><b>${FA(end)} ماه</b>تا پایان نقشه‌راه</div><div><b>${FA(t6)} م.ت</b>بودجه شش ماه نخست</div><div><b>${FA(tot)} م.ت</b>بودجه کل</div><div><b>${FA(pc)}٪</b>دامنه MVP</div><div><b>${FA(cov)}٪</b>پوشش سربه‌سر ماه ۶</div>`;
+Object.assign(S,{tot,t6,end,pc,cov,ber,bm});save()}
+function save(a){S.sum=S.t.sum;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(a===1)alert('ذخیره شد')}
+function rst(){if(confirm('بازنشانی به نسخه اولیه؟')){try{localStorage.removeItem(KEY)}catch(e){}$('init').textContent='';S=JSON.parse(JSON.stringify(DEF));init()}}
+function exp(){save();$('init').textContent=JSON.stringify(S).replace(/</g,'\\u003c');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+document.documentElement.outerHTML],{type:'text/html'}));a.download='VYBE_Roadmap_edited.html';a.click()}
+function rep(){calc();const d=new Date().toLocaleDateString('fa-IR');
+$('rep').innerHTML=`<div class="pg"><h1>گزارش سرمایه‌گذاری — VYBE</h1><p>${d}</p><h2>۱. خلاصه اجرایی</h2><p>${esc(S.t.sum)}</p><h2>۲. شاخص‌ها</h2><ul><li>بودجه شش ماه نخست: ${FA(S.t6)} میلیون تومان</li><li>بودجه کل: ${FA(S.tot)} میلیون تومان</li><li>رستوران لازم برای سربه‌سر: ${FA(Math.ceil(S.ber))} · ماه سربه‌سر: ${S.bm?FA(S.bm):'بعد از ماه ۱۲'}</li><li>پوشش سربه‌سر ماه ۶: ${FA(S.cov)}٪</li><li>دامنه MVP: ${FA(S.pc)}٪</li></ul></div>
+<div class="pg"><h2>۳. نقشه راه</h2>${S.ph.map(p=>`<h3>${esc(p.ic+' '+p.t)} (ماه ${FA(p.s+1)} تا ${FA(p.s+p.m)}، ${FA(p.cost)} م.ت)</h3><ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
+<div class="pg"><h2>۴. بودجه</h2><table><tr><th>مرحله</th><th>مدت</th><th>نفر</th><th>هزینه (م.ت)</th></tr>${S.ph.map(p=>`<tr><td>${esc(p.t)}</td><td>${FA(p.m)}</td><td>${FA(p.p)}</td><td>${FA(p.cost)}</td></tr>`).join('')}<tr><th colspan="3">جمع</th><th>${FA(S.tot)}</th></tr></table><h2>۵. استفاده از سرمایه</h2><ul>${S.use.map(u=>`<li>${esc(u[0])}: ${FA(u[1])}٪</li>`).join('')}</ul><h2>۶. مدل درآمدی</h2><p>${esc(S.t.rev)}</p><h2>۷. ریسک‌ها</h2><table><tr><th>ریسک</th><th>راهکار</th></tr>${S.rk.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table><p><small>همه‌ی اعداد فرضیات نمونه‌اند و تضمین عملکرد یا جذب سرمایه نیستند.</small></p></div>`;setTimeout(()=>print(),200)}
+function init(){document.querySelectorAll('[data-p]').forEach(e=>{if(!e.closest('table,.road,.bars'))e.innerText=get(e.dataset.p)});draw()}
+init();
+</script></body></html>

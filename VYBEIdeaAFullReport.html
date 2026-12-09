@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VYBE — گزارش جامع ایده، نقشه راه و جذب سرمایه</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--tx:#1b1b1f;--mu:#6a6a72;--ac:#e8453c;--ac2:#14b8a6;--bd:#e5e2da;--hd:#17171c;--hdt:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121215;--card:#1c1c21;--tx:#ececf0;--mu:#9a9aa5;--bd:#2c2c33;--hd:#0b0b0d}}
+:root[data-theme="dark"]{--bg:#121215;--card:#1c1c21;--tx:#ececf0;--mu:#9a9aa5;--bd:#2c2c33;--hd:#0b0b0d}
+html{scroll-padding-top:70px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;font-size:15px}
+header.top{background:var(--hd);color:var(--hdt);padding:36px 20px 28px;text-align:center}
+header.top h1{margin:0;font-size:34px;font-weight:800;letter-spacing:1px}
+header.top h1 span{color:var(--ac)}
+header.top p{margin:6px 0 0;opacity:.8}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+nav a,nav button{white-space:nowrap;font:inherit;font-size:13px;padding:6px 12px;border-radius:99px;border:1px solid var(--bd);background:transparent;color:var(--tx);text-decoration:none;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tools{display:none;gap:6px;margin-inline-start:auto}
+body.edit .tools{display:flex}
+main{max-width:920px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin:16px 0}
+h2{margin:0 0 12px;font-size:22px;border-inline-start:5px solid var(--ac);padding-inline-start:10px}
+h3{margin:18px 0 6px;font-size:17px;color:var(--ac2)}
+.part{margin:28px 0 0;font-size:13px;color:var(--ac);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.k{border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.k b{display:block;font-size:22px;color:var(--ac)}
+.k small{color:var(--mu)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+th,td{border:1px solid var(--bd);padding:7px 9px;text-align:right}
+th{background:var(--bg)}
+ul{padding-inline-start:22px;margin:6px 0}
+.note{font-size:12.5px;color:var(--mu);border-inline-start:3px solid var(--ac2);padding-inline-start:10px;margin:10px 0}
+.q{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0;font-weight:600}
+body.edit [contenteditable]{outline:1px dashed var(--ac2);outline-offset:2px;border-radius:4px;cursor:text}
+body.edit [contenteditable]:focus{outline:2px solid var(--ac)}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:20px}
+@media print{nav,.tools{display:none!important}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>VY<span>BE</span></h1>
+<p>شبکه رشد و کشف برای صنعت Hospitality — Discover · Compete · Grow</p>
+<p style="font-size:13px">گزارش جامع: خلاصه ایده · نقشه راه · جذب سرمایه</p>
+</header>
+<nav>
+<a href="#s1">۱. خلاصه ایده</a><a href="#s2">۲. نقشه راه</a><a href="#s3">۳. جذب سرمایه</a>
+<button id="eb">✏️ حالت ویرایش</button>
+<span class="tools">
+<button id="ar">+ ردیف جدول</button><button id="dr">− ردیف جدول</button><button id="pr">🖨 چاپ / PDF</button><button id="rs">↺ بازنشانی</button>
+</span>
+</nav>
+<main id="doc">
+
+<div class="part">بخش اول</div>
+<section id="s1">
+<h2>۱. خلاصه جامع ایده</h2>
+<h3>ایده اولیه</h3>
+<p>سایتی برای معرفی رستوران‌ها و کافه‌ها که منو، تخفیف و رویداد را نمایش دهد. ارزیابی کسب‌وکاری نشان داد این قابلیت‌ها به‌تنهایی قابل کپی‌شدن‌اند و در برابر Google، Instagram، Tripadvisor و OpenTable تمایز کافی ایجاد نمی‌کنند.</p>
+<div class="q">هدف: رستوران‌دار بگوید «اگر در این پلتفرم نباشم، مشتری و فرصت دیده‌شدن را از دست می‌دهم» و مشتری بگوید «قبل از انتخاب مکان، باید این اپ را چک کنم».</div>
+
+<h3>شش ایده تقویت‌کننده محصول</h3>
+<ul>
+<li><b>Restaurant Battle:</b> رقابت رستوران‌ها (بهترین برگر، برانچ، دسر…) با امتیاز ترکیبی ضدتقلب: رضایت تأییدشده ۳۵٪، تعامل واقعی ۲۰٪، بازگشت مشتری ۲۰٪، کیفیت پیشنهاد و رویداد ۱۵٪، رأی کاربران ۱۰٪.</li>
+<li><b>Challenges:</b> چالش‌های ماهانه رستوران‌ها؛ محتوا توسط خود کسب‌وکارها و کاربران تولید می‌شود.</li>
+<li><b>Secret Menu:</b> پیشنهاد مخفی محدود به زمان، تعداد یا کد؛ دلیلی برای بازدید مکرر.</li>
+<li><b>Food Passport:</b> اسکن QR، Stamp، Badge و پاداش.</li>
+<li><b>Mood-Based Discovery:</b> کشف براساس حس‌وحال (دیت، کار و قهوه، برانچ آخر هفته…).</li>
+<li><b>Events Marketplace:</b> فروش «تجربه»: Date Night، Chef Experience، Comedy Night و…؛ امکان درآمد از بلیت.</li>
+</ul>
+
+<h3>تحلیل رقبا</h3>
+<div class="tw"><table>
+<tr><th>رقیب</th><th>تمرکز</th><th>شباهت تخمینی</th><th>نکته</th></tr>
+<tr><td>DesignMyNight</td><td>کشف، رزرو، ایونت، بازاریابی</td><td>۷۵٪</td><td>۳٫۹ میلیون کاربر ماهانه (ادعای شرکت)؛ SEO بسیار قوی</td></tr>
+<tr><td>Hunger Codes</td><td>منو، آفر، Trending، Loyalty</td><td>۸۰٪ (قابلیت)</td><td>دانلود عمومی فقط +۵۰۰؛ شباهت ≠ موفقیت بازار</td></tr>
+<tr><td>Appetite</td><td>جامعه Foodie، امتیاز، رویداد</td><td>۷۵٪</td><td>لیگ و رقابت رستورانی اثبات نشده</td></tr>
+<tr><td>EatClub</td><td>تخفیف برای ساعات خلوت</td><td>۵۵–۶۰٪</td><td>+۱۰۰۰ رستوران در لندن، +۳۰۰ هزار دانلود (گزارش The Times)</td></tr>
+<tr><td>TheFork / OpenTable / First Table / Tripadvisor / tastecard / Dish Cult</td><td>رزرو، تخفیف، Review</td><td>۳۵–۶۰٪</td><td>رقابت مستقیم در SEO عمومی پرهزینه و نامطلوب است</td></tr>
+</table></div>
+<p class="note">درصدهای شباهت، برآورد تحلیلی همپوشانی قابلیت‌هاست، نه آمار رسمی. داده‌های دانلود و کاربر از منابع و زمان‌های متفاوت‌اند و مستقیم قابل مقایسه نیستند.</p>
+
+<h3>شکاف بازار</h3>
+<p>Discovery، Offers، Events و Loyalty قبلاً اجرا شده‌اند. فرصت VYBE ترکیب این‌ها با <b>رقابت محلی، بازی‌سازی، بازدید تأییدشده با QR و اندازه‌گیری نتیجه برای رستوران</b> است. داده YouGov نشان می‌دهد مردم بیشتر از شبکه‌های اجتماعی و توصیه دیگران استفاده می‌کنند؛ پس اپ باید تجربه‌ای بسازد که در Instagram یا TikTok به‌تنهایی وجود ندارد.</p>
+
+<h3>بازطراحی: VYBE</h3>
+<p>از «اپ معرفی رستوران» به «شبکه رشد و بازاریابی هوشمند برای Hospitality». چرخه رشد: رستوران‌ها کمپین راه می‌اندازند ← کاربران کشف و شرکت می‌کنند ← بازدید و فروش تأییدشده ثبت می‌شود ← گزارش به رستوران می‌رسد ← کمپین بعدی ← شبکه بزرگ‌تر می‌شود.</p>
+<div class="grid">
+<div class="k"><b>Discover</b><small>کشف تجربه‌ها</small></div>
+<div class="k"><b>Compete</b><small>لیگ، رأی، چالش</small></div>
+<div class="k"><b>Engage</b><small>QR، امتیاز، پاداش</small></div>
+<div class="k"><b>Grow</b><small>کمپین و تحلیل ROI</small></div>
+</div>
+
+<h3>MVP و کمپین افتتاحیه</h3>
+<ul>
+<li>نسخه اول: Mobile Web / PWA بدون اپ Native.</li>
+<li>قابلیت‌ها: Discover، Battle، Vote، QR Check-in، Rewards، Leaderboard، Events، Campaign Analytics.</li>
+<li>عمداً حذف: اپ iOS/Android، AI پیشرفته، رزرو داخلی، Delivery، Review پیچیده، اشتراک چندسطحی.</li>
+<li><b>London Burger Battle:</b> ۲۰ رستوران، ۴ هفته، هدف ۱٬۰۰۰ کاربر و ۵۰۰ بازدید تأییدشده، جایزه Voucher و Winner Badge.</li>
+</ul>
+
+<h3>مدل درآمد (چهار لایه)</h3>
+<div class="tw"><table>
+<tr><th>لایه</th><th>قیمت فرضی</th><th>توضیح</th></tr>
+<tr><td>اشتراک رستوران</td><td>£49–£99 / ماه</td><td>پروفایل، کمپین، آمار</td></tr>
+<tr><td>هزینه کمپین</td><td>£99–£299 / کمپین</td><td>Battle، Featured، مسابقه</td></tr>
+<tr><td>اسپانسرشیپ</td><td>£1,000–£10,000+</td><td>برندهای نوشیدنی، غذا، محلی</td></tr>
+<tr><td>Insights و شبکه</td><td>فاز رشد</td><td>گزارش تجمیعی، چندشعبه‌ای</td></tr>
+</table></div>
+<p class="note">قیمت‌ها فرضیه‌اند؛ در Pilot باید «تمایل واقعی به پرداخت» سنجیده شود، نه صرفاً علاقه.</p>
+
+<h3>ریسک‌های اصلی</h3>
+<ul>
+<li>بازنگشتن کاربر پس از یک Battle (تخمین ۵۰٪).</li>
+<li>پرداخت‌نکردن رستوران‌ها (۴۰٪) و ثبت‌نام بدون استفاده.</li>
+<li>مشکل مرغ و تخم‌مرغ؛ راه‌حل: تمرکز روی یک منطقه کوچک.</li>
+<li>تقلب در رأی و QR (۳۰٪)؛ راه‌حل: محدودیت رأی، QR دوره‌ای، رأی کاربر تأییدشده.</li>
+<li>تبدیل‌شدن به آژانس خدماتی به‌جای SaaS؛ راه‌حل: Self-service و Template.</li>
+</ul>
+<p class="note">درصدها تخمین تحلیلی برای طراحی مدیریت ریسک‌اند، نه احتمال آماری کالیبره‌شده؛ ریسک‌ها همپوشانی دارند.</p>
+</section>
+
+<div class="part">بخش دوم</div>
+<section id="s2">
+<h2>۲. نقشه راه تبدیل به سیستم درآمدزا و جذاب برای مردم و کسب‌وکارها</h2>
+<div class="q">اصل راهبردی: با هدف «۱۰۰۰ رستوران» شروع نکن؛ با هدف ساختن ۵۰ رستورانی شروع کن که واقعاً به پلتفرم وابسته شوند و از آن مشتری بگیرند.</div>
+
+<h3>مراحل کلان</h3>
+<div class="tw"><table>
+<tr><th>مرحله</th><th>بازه (فرضی)</th><th>هدف</th><th>خروجی / معیار</th></tr>
+<tr><td>۱ — اثبات</td><td>۰–۶ هفته</td><td>اثبات تقاضا در Shoreditch + Spitalfields</td><td>۲۰ رستوران، ۱ Battle، ۱٬۰۰۰ کاربر، ۵۰۰ بازدید، ≥۵ مشتری پولی</td></tr>
+<tr><td>۲ — تکرارپذیری</td><td>۲–۴ ماه</td><td>تکرار مدل در چند منطقه</td><td>۳ منطقه، ۱۰۰ رستوران، کمپین تکراری، اندازه‌گیری Retention</td></tr>
+<tr><td>۳ — مقیاس</td><td>۴–۹ ماه</td><td>اپ کامل و تیم فروش</td><td>Partnership، کمپین‌های اسپانسری، اپ Native فقط پس از اثبات Retention</td></tr>
+<tr><td>۴ — شبکه</td><td>۹–۱۸ ماه</td><td>چند شهر و همکاری تجاری</td><td>Network Effect، ابزار هوشمند بازاریابی، White-label / API</td></tr>
+</table></div>
+<p class="note">بازه‌ها فرضی‌اند و پیشرفت باید به KPI و سرمایه وابسته باشد، نه صرفاً گذشت زمان.</p>
+
+<h3>Pilot شش‌هفته‌ای</h3>
+<ul>
+<li><b>هفته ۱ — اعتبارسنجی:</b> مصاحبه با ۲۰ رستوران، انتخاب منطقه، پیش‌فروش Pilot قبل از ساخت.</li>
+<li><b>هفته ۲ — جذب شرکا:</b> ۱۰–۲۰ رستوران، توافق Pilot، جمع‌آوری عکس و محتوا.</li>
+<li><b>هفته ۳ — ساخت و لانچ:</b> Landing Page، Battle، QR، رأی، Rewards، Leaderboard.</li>
+<li><b>هفته ۴ — جذب کاربر:</b> Instagram، TikTok، معرفی رستوران‌ها، Referral، تبلیغ محدود.</li>
+<li><b>هفته ۵ — تعامل:</b> اندازه‌گیری QR، بازدید، رأی، بازگشت؛ اصلاح کمپین.</li>
+<li><b>هفته ۶ — درآمدزایی:</b> پیشنهاد تمدید پولی، قرارداد، گزارش و تصمیم Go / Pivot / Stop.</li>
+</ul>
+
+<h3>Stage Gates (دروازه‌های تصمیم)</h3>
+<div class="tw"><table>
+<tr><th>دروازه</th><th>شرط عبور</th></tr>
+<tr><td>روز ۳۰</td><td>۳۰ ثبت‌نام، ≥۱۰ پروفایل کامل، ≥۵ رستوران آماده پرداخت</td></tr>
+<tr><td>روز ۶۰</td><td>۱۰۰ رستوران، ≥۳۰ فعال، ≥۲۰ کمپین، کاربر واقعی</td></tr>
+<tr><td>روز ۹۰</td><td>۲۵۰ رستوران، ≥۵۰ مشتری پولی، Retention قابل‌قبول</td></tr>
+<tr><td>روز ۱۸۰</td><td>هدف ۱٬۰۰۰ ثبت‌نام، ۱۵۰–۲۰۰ مشتری پولی، نزدیک به Break-even</td></tr>
+</table></div>
+<p class="note">اگر در دروازه اول رستوران‌ها حاضر به پرداخت نباشند، به‌جای افزودن قابلیت، مدل اصلاح یا توسعه متوقف می‌شود.</p>
+
+<h3>موتورهای جذب رستوران</h3>
+<div class="tw"><table>
+<tr><th>کانال</th><th>سهم هدف</th><th>اقدام</th></tr>
+<tr><td>فروش مستقیم و مراجعه حضوری</td><td>۳۵٪</td><td>Founder-led Sales؛ روزانه ۳۰ شناسایی، ۲۰ تماس، ۵ مراجعه، ۲–۳ Demo</td></tr>
+<tr><td>Referral رستوران‌ها</td><td>۲۵٪</td><td>پاداش معرفی، Badge</td></tr>
+<tr><td>Instagram / TikTok</td><td>۱۵٪</td><td>ویدیوی ۲۰ ثانیه‌ای، UGC</td></tr>
+<tr><td>انجمن‌ها و تأمین‌کنندگان</td><td>۱۵٪</td><td>شرکت تأمین با صدها مشتری رستورانی</td></tr>
+<tr><td>Paid Ads</td><td>۱۰٪</td><td>فقط تست؛ موتور اصلی نیست</td></tr>
+</table></div>
+<p class="note">اعداد روزانه و سهم کانال‌ها اهداف عملیاتی‌اند و پس از ۲ هفته باید با داده واقعی اصلاح شوند. قیف فرضی: ۱۰٬۰۰۰ لید ← ۴٬۰۰۰ مکالمه ← ۲٬۰۰۰ علاقه‌مند ← ۱٬۰۰۰ فعال.</p>
+
+<h3>جذب مشتری عام (کاربران)</h3>
+<ul>
+<li>دلیل بازگشت هفتگی: Challenge، Battle ماهانه، Secret Menu، Food Passport.</li>
+<li>بدون نصب اپ (PWA)، کم‌اصطکاک؛ رأی فقط پس از بازدید تأییدشده.</li>
+<li>Referral: «۳ دوست بیاور، تجربه مخفی باز کن».</li>
+<li>فاز دوم: AI Matchmaker (بودجه، زمان، تعداد نفرات، Mood).</li>
+</ul>
+
+<h3>همکاری به‌جای رقابت</h3>
+<ul>
+<li>DesignMyNight: توزیع رویداد · EatClub: کمپین ظرفیت خالی · TheFork/OpenTable: تبدیل بازدید به رزرو · Tripadvisor: محتوای محلی مکمل.</li>
+<li>سه نوع همکاری: Distribution، Campaign، Technology Integration.</li>
+<li>ابتدا مستقل رشد کن؛ بدون نتیجه Pilot هیچ رقیب بزرگی دلیلی برای همکاری ندارد.</li>
+</ul>
+
+<h3>بودجه Pilot</h3>
+<div class="tw"><table>
+<tr><th>هزینه</th><th>تخمین</th></tr>
+<tr><td>MVP Web App</td><td>£2,000–£4,000</td></tr>
+<tr><td>UI/UX</td><td>£300–£700</td></tr>
+<tr><td>جذب رستوران و فروش</td><td>£300–£600</td></tr>
+<tr><td>تبلیغات و محتوا</td><td>£500–£1,000</td></tr>
+<tr><td>جوایز کاربران</td><td>£300–£500</td></tr>
+<tr><td>ابزار، دامنه، زیرساخت</td><td>£150–£300</td></tr>
+<tr><td>پیش‌بینی‌نشده</td><td>£500</td></tr>
+<tr><td><b>جمع</b></td><td><b>£4,050–£7,600</b></td></tr>
+</table></div>
+<p class="note">بودجه Lean و تخمینی است، نه قیمت قطعی پیمانکار. اپ کامل قبل از اثبات تقاضا معمولاً £20k–£60k+ هزینه دارد.</p>
+
+<h3>KPIهای کلیدی</h3>
+<p>رستوران فعال · آفر/کمپین ایجادشده · بازدید تأییدشده · نرخ تبدیل کاربر به بازدید · تبدیل رایگان به پولی · نرخ تمدید · CAC · Retention کاربران.</p>
+</section>
+
+<div class="part">بخش سوم</div>
+<section id="s3">
+<h2>۳. گزارش جذب سرمایه‌گذار</h2>
+<div class="q">VYBE — The growth and discovery network for hospitality.</div>
+
+<h3>مسئله</h3>
+<p>رستوران‌های مستقل با افزایش هزینه جذب مشتری، تقاضای ناپایدار و نبود دید روشن نسبت به اثر واقعی بازاریابی روبه‌رو هستند. مصرف‌کنندگان هم میان فهرست‌ها و نظرات غرق‌اند و دلیل قوی برای کشف مکان‌های جدید و بازگشت منظم ندارند.</p>
+<h3>راه‌حل</h3>
+<ul><li>Restaurant Battle و رقابت‌های جامعه‌محور</li><li>بازدید تأییدشده با QR</li><li>کشف محلی و تجربه‌های منتخب</li><li>پاداش و انگیزه بازگشت</li><li>تحلیل عملکرد کمپین برای رستوران</li></ul>
+<h3>مدل کسب‌وکار و Go-to-Market</h3>
+<p>اشتراک تکرارشونده، کمپین پولی، جایگاه ویژه، اسپانسرشیپ و Insights آینده. لانچ در یک محله متراکم لندن، جذب گروه بنیان‌گذار رستوران‌ها، اجرای یک رقابت قابل‌اندازه‌گیری و اثبات جذب مشتری پیش از گسترش جغرافیایی.</p>
+<h3>مزیت رقابتی</h3>
+<p>VYBE دایرکتوری یا بازار تخفیف نیست؛ تمایز بالقوه آن ترکیب رقابت محلی، تعامل تأییدشده، توزیع کمپین و رشد قابل‌اندازه‌گیری است. ارزیابی تمایز: ۵/۱۰ امروز، ۸٫۵/۱۰ پس از اثبات Battle + Verified Visits + ROI (ارزیابی استراتژیک، نه پیش‌بینی آماری).</p>
+
+<h3>اقتصاد واحد و سناریوی درآمد</h3>
+<div class="grid">
+<div class="k"><b>£79</b><small>میانگین اشتراک فرضی / ماه</small></div>
+<div class="k"><b>≈۱۱۴</b><small>مشتری پولی برای سربه‌سر (هزینه ثابت £6,000)</small></div>
+<div class="k"><b>۷۵–۸۵٪</b><small>Gross margin هدف بلندمدت</small></div>
+</div>
+<div class="tw"><table>
+<tr><th>رستوران پرداخت‌کننده</th><th>MRR (£79)</th></tr>
+<tr><td>۱۰۰</td><td>£7,900</td></tr>
+<tr><td>۳۰۰</td><td>£23,700</td></tr>
+<tr><td>۵۰۰</td><td>£39,500</td></tr>
+<tr><td>۱٬۰۰۰</td><td>£79,000 (ARR ≈ £948,000)</td></tr>
+</table></div>
+<p class="note">این‌ها درآمدند، نه سود؛ هزینه تیم، فروش، بازاریابی، پشتیبانی، مالیات و Churn باید کسر شود. درآمد Campaign و Sponsorship جداگانه است.</p>
+
+<h3>سناریوهای ماه ششم (فرضی)</h3>
+<div class="tw"><table>
+<tr><th>سناریو</th><th>مشتری پولی</th><th>MRR</th><th>نتیجه ماهانه (هزینه ثابت £6,000)</th><th>احتمال تخمینی</th></tr>
+<tr><td>خوش‌بینانه</td><td>۲۵۰</td><td>£14,750</td><td>مازاد ≈ £7,275</td><td>۲۰٪</td></tr>
+<tr><td>پایه</td><td>۱۵۰</td><td>£8,850</td><td>مازاد ≈ £1,965</td><td>۴۵٪</td></tr>
+<tr><td>ضعیف</td><td>۶۰</td><td>£3,540</td><td>زیان ≈ £2,814</td><td>۳۵٪</td></tr>
+</table></div>
+<p class="note">احتمال‌ها داوری تحلیلی برای یک استارتاپ تازه و بدون داده واقعی‌اند؛ آمار تاریخی یا مدل اعتبارسنجی‌شده نیستند.</p>
+
+<h3>مراحل تأمین مالی</h3>
+<div class="tw"><table>
+<tr><th>مرحله</th><th>مبلغ فرضی</th><th>کاربرد</th></tr>
+<tr><td>Validation Capital</td><td>£5k–£10k</td><td>Pilot، MVP، ۲۰ رستوران، اثبات بازدید واقعی</td></tr>
+<tr><td>Pre-Seed</td><td>£100k–£250k</td><td>توسعه محصول، فروش، تیم کوچک، چند منطقه</td></tr>
+<tr><td>Seed</td><td>£500k+</td><td>پس از اثبات رشد، Retention، Unit Economics و چندشهری‌شدن</td></tr>
+</table></div>
+<p class="note">این مبالغ ساختار پیشنهادی‌اند؛ نه قیمت‌گذاری بازار، نه تعهد سرمایه‌گذار و نه توصیه قطعی جذب سرمایه.</p>
+
+<h3>شواهد لازم پیش از Pre-Seed</h3>
+<ul>
+<li>≥۲۰ رستوران در Pilot، ≥۱۰ فعال، ≥۵ آماده پرداخت</li>
+<li>≥۱٬۰۰۰ کاربر ثبت‌نام‌شده، ≥۵۰۰ فعال، ≥۵۰۰ بازدید تأییدشده</li>
+<li>یک کمپین موفق و یک کمپین تکراری؛ شواهد بازگشت کاربر</li>
+<li>CAC اولیه، تبدیل کاربر به بازدید، تبدیل رایگان به پولی، Revenue و Gross Margin اولیه</li>
+</ul>
+<div class="q">«We have built a working local hospitality growth network. Restaurants pay for campaigns, users participate in verified experiences, and we have measurable evidence of customer acquisition and repeat engagement.»</div>
+
+<h3>چشم‌انداز و تصمیم</h3>
+<p>ساخت لایه Engagement و Growth میان مصرف‌کنندگان، رستوران‌های مستقل، برندها و پلتفرم‌های رزرو/کشف موجود؛ در بلندمدت White-label یا API. تصمیم فعلی: <b>GO برای Pilot و اعتبارسنجی؛ NO-GO برای ساخت کامل محصول</b> تا زمان اثبات Retention و تمایل به پرداخت.</p>
+
+<h3>گام‌های بعدی</h3>
+<ul><li>Investor Pitch Deck (۱۰ اسلاید)</li><li>Pilot Business Plan با KPI، بودجه و اهداف</li><li>MVP Product Blueprint (صفحات، قابلیت‌ها، مسیر کاربر و رستوران)</li></ul>
+</section>
+</main>
+<footer>VYBE · نسخه V00 · این گزارش بر پایه فرض‌ها و تخمین‌های تحلیلی است؛ قابل ویرایش در حالت ویرایش.</footer>
+
+<script>
+(function(){
+var doc=document.getElementById('doc'),K='vybe-report-v00',orig=doc.innerHTML,cur=null;
+try{var s=localStorage.getItem(K);if(s)doc.innerHTML=s}catch(e){}
+function save(){try{localStorage.setItem(K,doc.innerHTML)}catch(e){}}
+function mark(on){doc.querySelectorAll('h2,h3,p,li,td,th,.q,.k b,.k small,.note,.part').forEach(function(n){on?n.setAttribute('contenteditable','true'):n.removeAttribute('contenteditable')})}
+var eb=document.getElementById('eb');
+eb.onclick=function(){var on=!document.body.classList.contains('edit');document.body.classList.toggle('edit',on);eb.classList.toggle('on',on);eb.textContent=on?'✔ پایان ویرایش':'✏️ حالت ویرایش';mark(on);if(!on)save()};
+doc.addEventListener('input',save);
+doc.addEventListener('focusin',function(e){var t=e.target.closest&&e.target.closest('table');if(t)cur=t});
+document.getElementById('ar').onclick=function(){if(!cur)return alert('ابتدا داخل یک جدول کلیک کنید');var r=cur.rows[cur.rows.length-1],c=r.cloneNode(true);cur.tBodies[0].appendChild(c);mark(true);save()};
+document.getElementById('dr').onclick=function(){if(!cur||cur.rows.length<3)return;cur.deleteRow(cur.rows.length-1);save()};
+document.getElementById('pr').onclick=function(){window.print()};
+document.getElementById('rs').onclick=function(){if(confirm('همه تغییرات پاک و متن اصلی بازگردانده شود؟')){try{localStorage.removeItem(K)}catch(e){}doc.innerHTML=orig;mark(document.body.classList.contains('edit'))}};
+})();
+</script>
+</body>
+</html>

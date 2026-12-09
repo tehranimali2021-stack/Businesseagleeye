@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodMind Analytics — V12</title>
+<!-- وابستگی‌های CDN: برای کار آفلاین، فایل‌ها را در پوشه libs قرار دهید (libs/README.md) -->
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2433;--mut:#6b7686;--bd:#e3e7ee;--pri:#15305b;--ok:#1a8f5a;--bad:#c93b3b;--warn:#d9822b;--sh:0 1px 3px rgba(20,35,60,.06)}
+:root[data-theme=dark]{--bg:#0f1624;--card:#18223a;--tx:#e6ebf5;--mut:#93a0b8;--bd:#2a3654;--pri:#7fa6ee;--sh:none}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px;line-height:1.8;padding-top:env(safe-area-inset-top,0)}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0;color:var(--pri)}
+.meta{color:var(--mut);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.meta b{color:var(--tx)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:8px;cursor:pointer}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+:root[data-theme=dark] button.p{color:#0f1624}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 20px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{border:0;background:none;white-space:nowrap;color:var(--mut);border-radius:8px}
+nav button.on{background:var(--pri);color:#fff}
+:root[data-theme=dark] nav button.on{color:#0f1624}
+main{padding:20px;max-width:1280px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;box-shadow:var(--sh)}
+.card h3{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.v{font-size:22px;font-weight:700;direction:ltr;text-align:right}
+.v.na{color:var(--mut);font-size:16px}
+.sub{font-size:11px;color:var(--mut)}
+.good{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--bd);text-align:right}
+th{color:var(--mut);font-weight:600}
+.wrap{overflow-x:auto}
+.note{border-right:4px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:8px;margin-bottom:16px;border:1px solid var(--bd);border-right:4px solid var(--warn)}
+canvas{max-height:320px}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);max-width:760px;width:94%}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.clk{cursor:pointer}.clk:hover{border-color:var(--pri)}.filters{display:flex;flex-wrap:wrap;gap:10px}.filters label{font-size:12px;color:var(--mut);display:flex;flex-direction:column}.filters select,.filters input{font:inherit;padding:3px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;border:1px solid var(--bd);font-size:11px}
+.ph{display:none}
+
+.note.good{border-right-color:var(--ok)}.note.bad{border-right-color:var(--bad)}.note.warn{border-right-color:var(--warn)}
+</style>
+<style>
+/* چاپ و ذخیره PDF از پنجره چاپ مرورگر */
+@media print{header .btns,nav,button,.noprint{display:none!important}body{background:#fff;color:#000}.card{box-shadow:none;break-inside:avoid}.ph{display:block;margin-bottom:12px}thead{display:table-header-group}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+if(!window.Chart)document.write('<script src="libs/chart.umd.min.js"><\/script>');
+if(!window.XLSX)document.write('<script src="libs/xlsx.full.min.js"><\/script>');
+</script>
+</head>
+<body>
+<header>
+ <div><h1>FoodMind Analytics <span class="pill">V12</span></h1>
+ <div class="meta"><span>شرکت: <b id="mCo">—</b></span><span>دوره: <b id="mPer">—</b></span><span>ارز گزارشگری: <b id="mCur">—</b></span><span>وضعیت داده: <b id="mSt">—</b></span></div></div>
+ <div class="btns">
+  <button onclick="dlTemplate()">دانلود قالب Excel</button>
+  <button class="p" onclick="$('#file').click()">واردکردن Excel</button>
+  <button onclick="expRaw()">خروجی داده خام</button>
+  <button onclick="expReport()">گزارش تحلیلی Excel</button>
+  <button onclick="window.print()">چاپ گزارش</button>
+  <button onclick="toggleTheme()">تم</button>
+  <input type="file" id="file" accept=".xlsx" hidden>
+ </div>
+</header>
+<nav id="nav"></nav>
+<main><div class="ph" id="ph"></div><div id="view"></div></main>
+<dialog id="dlg"><div id="dlgBody"></div><p><button onclick="$('#dlg').close()">بستن</button></p></dialog>
+
+<script>
+"use strict";
+/* FoodMind Analytics V12 — ابزارهای پایه و ثابت‌های نسخه */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERSION='V12', MAX_FILE=5*1024*1024;
+/* فقط برای آزمون‌های خودکار: تاریخ امروز را ثابت می‌کند */
+var TODAY_OVERRIDE=null;
+/* تبدیل ارقام فارسی/عربی و جداکننده‌ها به قالب قابل‌پردازش (برای ورود دستی) */
+function fa2en(t){return String(t==null?'':t).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[٬،]/g,'')}
+
+/* FoodMind Analytics V12 — فرمول‌های خالص مالی/عملیاتی (بدون وابستگی به رابط کاربری) */
+/* ===== موتور محاسبات (مستقل از رابط کاربری؛ مقدار نامعتبر یا ناقص = null، نه صفر) ===== */
+const E={
+ num(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)?n:null},
+ div(a,b){a=E.num(a);b=E.num(b);return(a===null||b===null||b===0)?null:a/b},
+ sub(a,b){a=E.num(a);b=E.num(b);return(a===null||b===null)?null:a-b},
+ netSales(q,p,d,r){q=E.num(q);p=E.num(p);d=E.num(d);r=E.num(r);return[q,p,d,r].includes(null)?null:q*p-d-r},
+ grossProfit:(ns,cogs)=>E.sub(ns,cogs),
+ grossMargin:(ns,cogs)=>{const gp=E.grossProfit(ns,cogs);return ns>0?E.div(gp,ns):null},
+ nopat(ebit,t){ebit=E.num(ebit);t=E.num(t);return(ebit===null||t===null||t<0||t>1)?null:ebit*(1-t)},
+ eva(nopat,cap,wacc){nopat=E.num(nopat);cap=E.num(cap);wacc=E.num(wacc);return[nopat,cap,wacc].includes(null)?null:nopat-cap*wacc},
+ fcff(ebit,t,da,capex,dnwc){const n=E.nopat(ebit,t);da=E.num(da);capex=E.num(capex);dnwc=E.num(dnwc);return[n,da,capex,dnwc].includes(null)?null:n+da-capex-dnwc},
+ wasteRate:(w,i)=>E.num(i)>0?E.div(w,i):null,
+ yield_:(good,inp)=>E.num(inp)>0?E.div(good,inp):null,
+ usageVariance(act,std,cost){act=E.num(act);std=E.num(std);cost=E.num(cost);return[act,std,cost].includes(null)?null:(act-std)*cost},
+ breakEven:(fixed,cmUnit)=>E.num(cmUnit)>0?E.div(fixed,cmUnit):null,
+ expiryLoss(wo,disp,rec){wo=E.num(wo);disp=E.num(disp);rec=E.num(rec);return[wo,disp,rec].includes(null)?null:wo+disp-rec},
+ turnover:(cogs,inv)=>E.num(inv)>0?E.div(cogs,inv):null,
+ daysOfInv(inv,cogs,days){inv=E.num(inv);days=E.num(days);return inv===null||days===null||!(E.num(cogs)>0)?null:inv*days/cogs},
+ fefoOk:(e,list)=>list.length?list.every(x=>e<=x):null,
+ turnoverCost(ex,rec,trn,gap){ex=E.num(ex);rec=E.num(rec);trn=E.num(trn);gap=E.num(gap);return[ex,rec,trn,gap].includes(null)?null:ex*(rec+trn+gap)},
+ weightedMean(a){const w=a.reduce((u,x)=>u+x[1],0);return w>0?a.reduce((u,x)=>u+x[0]*x[1],0)/w:null},
+ index100:m=>m===null?null:(m-1)/4*100,
+ median:a=>a.length?(a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2):null,
+ cm:(ns,vc)=>E.sub(ns,vc),
+ cmRatio:(ns,vc)=>E.num(ns)>0?E.div(E.sub(ns,vc),ns):null,
+ daysLeft:(exp,today)=>Math.round((new Date(exp+'T00:00:00')-new Date(today+'T00:00:00'))/864e5),
+ attributableLoss(g,rec,sh){g=E.num(g);rec=E.num(rec);sh=E.num(sh);return[g,rec,sh].includes(null)||sh<0||sh>1?null:Math.max(0,g-rec)*sh},
+ realAmount:(nom,base,per)=>{nom=E.num(nom);const f=E.div(base,per);return nom===null||f===null?null:nom*f},
+ oee({planned,dPlanned,dUnpl,ideal,total,good}){
+  const avail=E.div(E.sub(E.sub(planned,dPlanned),dUnpl),E.sub(planned,dPlanned));
+  const run=E.sub(E.sub(planned,dPlanned),dUnpl);
+  const perf=E.div(E.num(ideal)!==null?ideal*total:null,run), qual=E.div(good,total);
+  const o=[avail,perf,qual].includes(null)?null:avail*perf*qual;
+  return{avail,perf,qual,oee:o};
+ }
+};
+
+/* FoodMind Analytics V12 — موتور پیش‌بینی و سناریو */
+function addM(ym,n){const[y,m]=ym.split('-').map(Number),t=y*12+m-1+n;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')}
+function statFc(y,h){
+ const n=y.length;if(n<6)return null;
+ const M={naive:a=>a[a.length-1],ma3:a=>a.slice(-3).reduce((u,x)=>u+x,0)/Math.min(3,a.length),
+  trend:(a,k)=>{const m=a.length,tb=(m-1)/2,yb=a.reduce((u,x)=>u+x,0)/m;let sxy=0,sxx=0;a.forEach((x,i)=>{sxy+=(i-tb)*(x-yb);sxx+=(i-tb)**2});return yb+(sxx?sxy/sxx:0)*((m-1+k)-tb)}};
+ const res={};
+ for(const k of Object.keys(M)){const e=[],ap=[];for(let i=3;i<n;i++){const er=y[i]-M[k](y.slice(0,i),1);e.push(er);if(y[i]!==0)ap.push(Math.abs(er)/Math.abs(y[i]))}
+  const l6=ap.slice(-6);res[k]={mape:l6.length?l6.reduce((u,x)=>u+x,0)/l6.length:null,rmse:Math.sqrt(e.reduce((u,x)=>u+x*x,0)/e.length),errs:e.length}}
+ const best=Object.keys(M).sort((a,b)=>(res[a].mape??Infinity)-(res[b].mape??Infinity)||res[a].rmse-res[b].rmse)[0];
+ const fc=[];for(let k=1;k<=h;k++)fc.push(Math.max(0,M[best](y,k)));
+ return{method:best,n,res,fc,sigma:res[best].rmse,errs:res[best].errs};
+}
+function fcScenario(B,S,C,h,sigma,lastRev){
+ const n=E.num,miss=['units','price','varUnit','fixed'].filter(k=>B[k]===null||B[k]===undefined);
+ if(miss.length)return{ok:false,miss};
+ const pc=x=>(n(x)||0)/100,wOk=n(S.wasteCur)!==null&&n(S.wasteTgt)!==null&&S.wasteCur<100&&S.wasteTgt<100;
+ const wm=wOk?(1-S.wasteCur/100)/(1-S.wasteTgt/100):1,vm=(1+pc(S.mat))*(1+pc(S.fx)*(n(S.fxExp)||0))*(1+pc(S.risk))*wm;
+ const price=B.price*(1+pc(S.price)),vu=B.varUnit*vm,cu=n(B.cogsUnit)===null?null:B.cogsUnit*vm,fx=B.fixed*(1+pc(S.fixedChg));
+ const tax=n(C.tax)===null?null:C.tax/100,nw=n(C.nwcPct)===null?null:C.nwcPct/100,da=n(C.da),cpx=n(C.capex)===null?null:C.capex/h;
+ const o={ok:true,units:[],rev:[],gp:[],op:[],pat:[],fcf:[],dnwc:[],revBand:[],opBand:[]};
+ let prev=nw!==null&&n(lastRev)!==null?nw*lastRev:null;
+ for(let t=0;t<h;t++){
+  const u=Math.max(0,B.units[t]*(1+pc(S.demand))),rev=u*price,op=rev-u*vu-fx;
+  o.units.push(u);o.rev.push(rev);o.op.push(op);o.gp.push(cu===null?null:rev-u*cu);o.pat.push(E.nopat(op,tax));
+  const nwc=nw===null?null:nw*rev,dn=nwc===null?null:nwc-(prev===null?nwc:prev);prev=nwc;o.dnwc.push(dn);o.fcf.push(E.fcff(op,tax,da,cpx,dn));
+  if(sigma!==null&&sigma!==undefined){const b=1.96*sigma*Math.sqrt(t+1)*(1+pc(S.demand));o.revBand.push(b*price);o.opBand.push(b*(price-vu))}
+ }
+ const sum=a=>a.some(x=>x===null)?null:a.reduce((u,x)=>u+x,0);
+ o.tot={rev:sum(o.rev),gp:sum(o.gp),op:sum(o.op),pat:sum(o.pat),fcf:sum(o.fcf),dnwc:sum(o.dnwc)};
+ o.tot.eva=E.eva(o.tot.pat,C.capital,n(C.wacc)===null?null:C.wacc/100*h/12);
+ o.be=E.breakEven(fx,price-vu);
+ return o;
+}
+
+/* FoodMind Analytics V12 — فیلترها، مقایسه دوره، اثر انگشت داده */
+function mDiff(a,b){const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2-y1)*12+m2-m1}
+function cmpVal(c,p,isPct){if(c===null||c===undefined||p===null||p===undefined)return null;if(isPct)return{d:(c-p)*100,u:'واحد درصد'};return p===0?null:{d:(c-p)/Math.abs(p)*100,u:'٪'}}
+function applyFilters(rows,F,fr){
+ const from=fr?fr.from:F.from,to=fr?fr.to:F.to,inP=m=>(!from||m>=from)&&(!to||m<=to);
+ let ids=null;if(F.group||F.product){ids=new Set(rows.filter(r=>r.s==='Products'&&(!F.group||r.Group===F.group)&&(!F.product||r.ProductID===F.product)).map(r=>r.ProductID))}
+ const fo=r=>!F.factory||r.Factory===F.factory,det={},lotP={};rows.forEach(r=>{if(r.s==='Production_Details')det[r.BatchID]=r;if(r.s==='Inventory_Lots')lotP[r.LotID]=r.ProductID});
+ const okB=r=>inP(r.Date.slice(0,7))&&fo(r)&&(!F.line||r.LineID===F.line)&&(!ids||(det[r.BatchID]&&ids.has(det[r.BatchID].ProductID)));
+ const lotOk=new Set(rows.filter(r=>r.s==='Inventory_Lots'&&(!ids||ids.has(r.ProductID))&&fo(r)).map(r=>r.LotID)),kept=new Set(rows.filter(r=>r.s==='Production_Batches'&&okB(r)).map(r=>r.BatchID));
+ return rows.filter(r=>{switch(r.s){
+  case'Sales':return inP(r.Date.slice(0,7))&&fo(r)&&(!ids||ids.has(r.ProductID));
+  case'Products':return!ids||ids.has(r.ProductID);case'Inventory_Lots':return(!ids||ids.has(r.ProductID))&&fo(r);
+  case'Inventory_Issues':return inP(r.IssueDate.slice(0,7))&&((!ids&&!F.factory)||lotOk.has(r.LotID));
+  case'Financials':return inP(r.Period)&&(!F.factory||r.Factory===F.factory);
+  case'Budget':case'Survey_Responses':return inP(r.Period);case'HR_Aggregates':return inP(r.Period)&&fo(r);
+  case'Production_Batches':return kept.has(r.BatchID);
+  case'Production_Details':case'Material_Consumption':return kept.has(r.BatchID);
+  case'Downtime':return inP(r.Date.slice(0,7))&&fo(r)&&(!F.line||r.LineID===F.line)&&(!ids||ids.has(r.ProductID));
+  case'Quality_Events':return inP(r.Date.slice(0,7))&&fo(r)&&(!ids||ids.has(r.ProductID));
+  case'Hidden_Costs':return inP(r.Date.slice(0,7))&&fo(r);
+  case'Decision_Events':return inP(r.RequestedDate.slice(0,7));
+  default:return true}})}
+function RANK_(c){return({High:3,Medium:2,Low:1})[c]||0}
+function fpOf(a){let h=5381;const b=a.slice().sort((x,y)=>x.k<y.k?-1:1);for(const r of b){const t=JSON.stringify(r);for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0}return(h>>>0).toString(16)+':'+b.length}
+
+/* FoodMind Analytics V12 — محاسبه همه شاخص‌ها از داده بارگذاری‌شده */
+/* ===== محاسبه شاخص‌ها از داده واقعی بارگذاری‌شده ===== */
+/* ===== موتور پیش‌بینی (توابع مستقل و قابل آزمون) ===== */
+function compute(rows){
+ const sh0={};rows.filter(r=>r.s==='sh').forEach(r=>{if(!sh0[r.key]||r.ver>sh0[r.key].ver)sh0[r.key]=r});
+ const SV=key=>sh0[key]&&sh0[key].value!==''?sh0[key].value:null,rt=SV('fx_rate_type'),cfg0=rows.find(r=>r.k==='cfg')||{},ctl=rows.find(r=>r.k==='ctl'),base=ctl?.ReportingCurrency,rc=cfg0.rc||base;
+ const fx=rows.filter(r=>r.s==='FX_Rates');
+ const rate=(d,f)=>f===rc?1:(fx.find(x=>x.Date===d&&x.From===f&&x.To===rc&&(!rt||x.Type===rt))||{}).Rate??null;
+ const kb=!ctl||rc===base?1:rate(ctl.PeriodEnd,base);
+ const m={},queue=[],pm={},fxBy={};let fxEff=0,fxMiss=0;let ns=0,cg=0,n=0,cgP=0;
+ rows.filter(r=>r.s==='Sales').forEach(r=>{
+  const fr=rate(r.Date,r.Currency);
+  if(fr===null)return queue.push(r);
+  const net=E.netSales(r.Qty,r.GrossPrice,r.Discount,r.Returns);
+  const k=r.Date.slice(0,7),o=m[k]||(m[k]={ns:0,cogs:0,q:0});
+  o.ns+=net*fr;o.cogs+=r.COGS*fr;o.q+=r.Qty;ns+=net*fr;cg+=r.COGS*fr;n++;
+  const a=pm[r.ProductID]||(pm[r.ProductID]={q:0,ns:0,cg:0,g:0,d:0,rt:0});
+  a.q+=r.Qty;a.ns+=net*fr;a.cg+=r.COGS*fr;a.g+=r.Qty*r.GrossPrice*fr;a.d+=r.Discount*fr;a.rt+=r.Returns*fr;
+  if(ctl&&r.Date>=ctl.PeriodStart&&r.Date<=ctl.PeriodEnd)cgP+=r.COGS*fr;
+  const fb=fxBy[r.Currency]||(fxBy[r.Currency]={n:0,amt:0,conv:0});fb.n++;fb.amt+=net;fb.conv+=net*fr;
+  if(r.Currency!==rc&&ctl){const re=rate(ctl.PeriodEnd,r.Currency);if(re===null)fxMiss++;else fxEff+=net*(fr-re)}
+ });
+ const P=rows.filter(r=>r.s==='Production_Batches');
+ const sum=k=>P.reduce((a,r)=>a+r[k],0);
+ const prod=P.length?{waste:E.wasteRate(sum('WasteQty'),sum('InputQty')),yield:E.yield_(sum('GoodCount'),sum('InputQty')),
+  ...E.oee({planned:sum('PlannedTime'),dPlanned:sum('DowntimePlanned'),dUnpl:sum('DowntimeUnplanned'),ideal:P.reduce((a,r)=>a+r.IdealCycle*r.TotalCount,0)/(sum('TotalCount')||NaN),total:sum('TotalCount'),good:sum('GoodCount')})}:null;
+ const PR=rows.filter(r=>r.s==='Products'),pmap=Object.fromEntries(PR.map(p=>[p.ProductID,p]));
+ const orphans=Object.keys(pm).filter(id=>!pmap[id]);
+ const prods=PR.map(p=>{const a=pm[p.ProductID];if(!a)return{p,a:null};const vc=kb===null?null:a.q*(p.UnitVarCost+p.PackagingCost+p.DistributionCost)*kb;
+  return{p,a,cm:E.cm(a.ns,vc),cmr:E.cmRatio(a.ns,vc),gm:E.grossMargin(a.ns,a.cg),disc:E.div(a.d,a.g),ret:E.div(a.rt,a.g)}});
+ const cfgAll=cfg0,cfg=cfgAll.lead!=null&&cfgAll.cycle!=null?cfgAll:null,today=TODAY_OVERRIDE||new Date().toLocaleDateString('en-CA');
+ const lots=rows.filter(r=>r.s==='Inventory_Lots').map(l=>{const dl=E.daysLeft(l.ExpiryDate,today),sl=(pmap[l.ProductID]||{}).ShelfLifeDays;
+  return{l,dl,v:l.Qty*l.UnitCost,frac:sl?dl/sl:null,exp:dl<0,risk:cfg&&dl>=0?dl<=cfg.lead+cfg.cycle:null,name:(pmap[l.ProductID]||{}).Name}}).sort((a,b)=>a.dl-b.dl);
+ const inv={lots,total:lots.reduce((a,x)=>a+x.v,0),expired:lots.filter(x=>x.exp).reduce((a,x)=>a+x.v,0),risk:cfg?lots.filter(x=>x.risk).reduce((a,x)=>a+x.v,0):null};
+ const IS=rows.filter(r=>r.s==='Inventory_Issues').sort((a,b)=>a.IssueDate<b.IssueDate?-1:a.IssueDate>b.IssueDate?1:0),lotMap=Object.fromEntries(lots.map(x=>[x.l.LotID,x.l])),rem={},lastMove={};
+ lots.forEach(x=>rem[x.l.LotID]=x.l.Qty);
+ let fOk=0,fN=0,orphIss=0,overIss=0;
+ IS.forEach(i=>{const lot=lotMap[i.LotID];if(!lot){orphIss++;return}
+  const avail=lots.filter(x=>x.l.ProductID===lot.ProductID&&x.l.ReceivedDate<=i.IssueDate&&rem[x.l.LotID]>0).map(x=>x.l.ExpiryDate);
+  const ok=E.fefoOk(lot.ExpiryDate,avail);if(ok!==null){fN++;if(ok)fOk++}
+  if(i.Qty>rem[i.LotID])overIss++;rem[i.LotID]=Math.max(0,rem[i.LotID]-i.Qty);
+  if(!lastMove[lot.ProductID]||i.IssueDate>lastMove[lot.ProductID])lastMove[lot.ProductID]=i.IssueDate});
+ lots.forEach(x=>{x.oh=rem[x.l.LotID];x.v=kb===null?null:x.oh*x.l.UnitCost*kb});
+ inv.total=lots.reduce((a,x)=>a+x.v,0);inv.expired=lots.filter(x=>x.exp).reduce((a,x)=>a+x.v,0);inv.risk=cfg?lots.filter(x=>x.risk).reduce((a,x)=>a+x.v,0):null;
+ if(kb===null){inv.total=inv.expired=inv.risk=null}
+ const slow=kb!==null&&IS.length&&cfg&&cfg.slow!=null?lots.filter(x=>x.oh>0&&(!lastMove[x.l.ProductID]||E.daysLeft(today,lastMove[x.l.ProductID])>cfg.slow)).reduce((a,x)=>a+x.v,0):null;
+ const pd=ctl?E.daysLeft(ctl.PeriodEnd,ctl.PeriodStart)+1:null,hasInv=lots.length&&n&&ctl;
+ const turn=hasInv?E.turnover(cgP,inv.total):null,doi=hasInv?E.daysOfInv(inv.total,cgP,pd):null;
+ const QE=rows.filter(r=>r.s==='Quality_Events'),qe={};
+ QE.forEach(e=>{const o=qe[e.Type]||(qe[e.Type]={n:0,g:0,d:0,r:0,net:0});const k=kb===null?1:kb;o.n++;o.g+=e.GrossCost*k;o.d+=e.DisposalCost*k;o.r+=e.RecoveredValue*k;o.net+=E.expiryLoss(e.GrossCost,e.DisposalCost,e.RecoveredValue)*k});
+ if(kb===null)for(const t in qe)delete qe[t];
+ const IX=rows.filter(r=>r.s==='Inflation_Indices'),ix={};IX.forEach(r=>(ix[r.IndexType]||(ix[r.IndexType]={}))[r.Period]=r.Value);
+ const bm=cfgAll.baseMonth||null,gen=ix.General||null;
+ const real=Object.keys(m).sort().map(k=>{const gp=m[k].ns-m[k].cogs,ok=gen&&bm;return{k,ns:m[k].ns,gp,nsr:ok?E.realAmount(m[k].ns,gen[bm],gen[k]):null,gpr:ok?E.realAmount(gp,gen[bm],gen[k]):null}});
+ const ixs=Object.entries(ix).map(([t,o])=>{const ks=Object.keys(o).sort();return{t,n:ks.length,a:ks[0],b:ks[ks.length-1],cum:ks.length>1?o[ks[ks.length-1]]/o[ks[0]]-1:null}});
+ const fxv={};fx.slice().sort((a,b)=>a.Date<b.Date?-1:1).forEach(r=>{const q=`${r.From}→${r.To} (${r.Type})`;(fxv[q]||(fxv[q]=[])).push(r.Rate)});
+ const vol=Object.entries(fxv).map(([q,a])=>{const rt=a.slice(1).map((x,i)=>Math.log(x/a[i])),mu=rt.reduce((u,x)=>u+x,0)/(rt.length||1);return{q,n:a.length,sd:rt.length>=3?Math.sqrt(rt.reduce((u,x)=>u+(x-mu)**2,0)/(rt.length-1)):null}});
+ const curs=[...new Set([base,...fx.flatMap(r=>[r.From,r.To])].filter(Boolean))];
+ const HC=rows.filter(r=>r.s==='Hidden_Costs').sort((a,b)=>(a.Status==='Approved'?0:1)-(b.Status==='Approved'?0:1)||(a.Date<b.Date?-1:a.Date>b.Date?1:a.EventID<b.EventID?-1:1));
+ const qIds=new Set(rows.filter(r=>r.s==='Quality_Events').map(r=>r.EventID)),seenE={},hcr=[];
+ HC.forEach(h=>{let note=null;
+  if(h.Status==='Rejected')note='ردشده';
+  else if(qIds.has(h.EconomicID))note='قبلاً در Quality_Events شمرده شده';
+  else if(seenE[h.EconomicID])note=seenE[h.EconomicID].GrossLoss!==h.GrossLoss?'EconomicID تکراری با مبلغ متفاوت؛ بررسی شود':'EconomicID تکراری؛ یک‌بار شمرده می‌شود';
+  else seenE[h.EconomicID]=h;
+  const al=E.attributableLoss(h.GrossLoss,h.Recovered,h.AttributionShare);
+  hcr.push({h,note,loss:al===null||kb===null?null:al*kb})});
+ const cnt=hcr.filter(x=>!x.note),okAp=kb===null?[]:cnt.filter(x=>x.h.Status==='Approved'),S=a=>a.length?a.reduce((u,x)=>u+x.loss,0):null;
+ const hc={rows:hcr,nExcl:hcr.filter(x=>x.note&&x.h.Status!=='Rejected').length,
+  realized:S(okAp.filter(x=>x.h.CostType!=='LostSales')),opp:S(okAp.filter(x=>x.h.CostType==='LostSales')),
+  draft:S(kb===null?[]:cnt.filter(x=>x.h.Status==='Draft')),high:S(okAp.filter(x=>x.h.CostType!=='LostSales'&&RANK_(x.h.Confidence)>=RANK_(SV('hc_min_conf')||'High'))),byType:{},byConf:{},byMonth:{}};
+ okAp.forEach(x=>{const t=x.h.CostType,c=x.h.Confidence,mo=x.h.Date.slice(0,7);hc.byType[t]=(hc.byType[t]||0)+x.loss;hc.byConf[c]=(hc.byConf[c]||0)+x.loss;const bm2=hc.byMonth[mo]||(hc.byMonth[mo]={});bm2[t]=(bm2[t]||0)+x.loss});
+ const MINN=Math.max(5,Number(SV('min_group_size'))||5),HR=rows.filter(r=>r.s==='HR_Aggregates'),sm=(a,k)=>a.reduce((u,r)=>u+r[k],0);
+ const hrCalc=a=>{if(!a.length)return null;const np=new Set(a.map(r=>r.Period)).size,hd=sm(a,'Headcount')/np,ex=sm(a,'Exits'),hi=sm(a,'Hires'),k=kb;
+  const tcs=a.map(r=>E.turnoverCost(r.Exits,r.RecruitmentCostPerHire,r.TrainingCostPerHire,r.ProductivityGapCostPerHire));
+  return{head:hd,exits:ex,hires:hi,turnRate:hd>0?ex/hd:null,absH:sm(a,'AbsenceHours'),otH:sm(a,'OvertimeHours'),
+   hireCost:k===null?null:a.reduce((u,r)=>u+r.Hires*(r.RecruitmentCostPerHire+r.TrainingCostPerHire),0)*k,
+   gapCost:k===null?null:a.reduce((u,r)=>u+r.Hires*r.ProductivityGapCostPerHire,0)*k,
+   turnCost:k===null||tcs.includes(null)?null:tcs.reduce((u,x)=>u+x,0)*k,
+   shortage:k===null?null:sm(a,'SkillShortageDowntimeCost')*k,
+   abs:E.div(sm(a,'AbsenceHours'),sm(a,'ScheduledHours')),ot:E.div(sm(a,'OvertimeHours'),sm(a,'ScheduledHours')),key:E.div(sm(a,'KeyPersonProcesses'),sm(a,'CriticalProcesses'))}};
+ const hrAll=hrCalc(HR),hrUnits=[...new Set(HR.map(r=>r.OrgUnit))].sort().map(u=>({u,...hrCalc(HR.filter(r=>r.OrgUnit===u))}));
+ const DE=rows.filter(r=>r.s==='Decision_Events'),dly=DE.map(r=>E.daysLeft(r.DecidedDate,r.RequestedDate)).sort((a,b)=>a-b);
+ const dec=DE.length?{n:DE.length,avg:dly.reduce((u,x)=>u+x,0)/dly.length,med:E.median(dly),corr:E.div(DE.filter(r=>r.Corrected==='Yes').length,DE.length),conc:E.div(DE.filter(r=>r.DecisionLevel==='Executive').length,DE.length)}:null;
+ const SVr=rows.filter(r=>r.s==='Survey_Responses'),svOk=SVr.filter(r=>r.Respondents>=MINN),svUse=svOk.filter(r=>r.EvidenceQuality!=='Low'),trr=svUse.filter(r=>['Trust','PsychSafety'].includes(r.Item));
+ const wm=a=>E.weightedMean(a.map(r=>[r.Score,r.Respondents]));
+ const sv={n:SVr.length,supp:SVr.length-svOk.length,low:svOk.length-svUse.length,trust:trr.length?E.index100(wm(trr)):null,
+  items:[...new Set(svUse.map(r=>r.Item))].sort().map(i=>{const a=svUse.filter(r=>r.Item===i);return{i,n:sm(a,'Respondents'),m:wm(a)}}),
+  units:[...new Set(trr.map(r=>r.OrgUnit))].sort().map(u=>{const a=trr.filter(r=>r.OrgUnit===u);return{u,n:sm(a,'Respondents'),idx:E.index100(wm(a))}})};
+ const ovl={turn:hc.rows.some(x=>!x.note&&x.h.Status==='Approved'&&x.h.CostType==='Turnover'),down:hc.rows.some(x=>!x.note&&x.h.Status==='Approved'&&x.h.CostType==='Downtime')};
+ const sc=x=>x===null||x===undefined||kb===null?null:x*kb,mg=(x,r)=>r>0?E.div(x,r):null;
+ const AM=Object.fromEntries(rows.filter(r=>r.s==='Account_Mapping').map(r=>[r.AccountCode,r])),FN=rows.filter(r=>r.s==='Financials');
+ const lg={Revenue:0,COGS:0,Opex:0,Tax:0,Other:0},lgM={},unm={},byFac={},beh={},comp={};
+ FN.forEach(r=>{const a=AM[r.AccountCode];if(!a){const u=unm[r.AccountCode]||(unm[r.AccountCode]={code:r.AccountCode,n:0,amt:0});u.n++;u.amt+=r.Amount;return}
+  const g=a.Group;lg[g]+=r.Amount;(lgM[r.Period]||(lgM[r.Period]={Revenue:0,COGS:0,Opex:0,Tax:0,Other:0}))[g]+=r.Amount;
+  if(g==='Revenue'||g==='COGS'){const f=byFac[r.Factory]||(byFac[r.Factory]={Revenue:0,COGS:0});f[g]+=r.Amount}
+  const bk=[g,a.CostBehavior,a.Traceability].join('|');beh[bk]=(beh[bk]||0)+r.Amount;
+  const cg=comp[g]||(comp[g]={}),nm=r.AccountCode+' '+r.AccountName;cg[nm]=(cg[nm]||0)+r.Amount});
+ const led=FN.length&&Object.keys(AM).length?(()=>{const rev=sc(lg.Revenue),cogs=sc(lg.COGS),opex=sc(lg.Opex),tax=sc(lg.Tax),gp=E.sub(rev,cogs),op=E.sub(gp,opex),net=E.sub(op,tax);return{rev,cogs,opex,tax,gp,op,net,gm:E.grossMargin(rev,cogs),om:op===null?null:mg(op,rev),nm:net===null?null:mg(net,rev)}})():null;
+ const rec=[...new Set([...Object.keys(lgM),...Object.keys(m)])].sort().map(k=>{const l=lgM[k]?sc(lgM[k].Revenue):null,sl=m[k]?m[k].ns:null,df=E.sub(l,sl);return{k,l,sl,df,pc:df===null?null:E.div(df,l)}});
+ const bva={};rows.filter(r=>r.s==='Budget').forEach(b=>{const o=bva[b.Group]||(bva[b.Group]={bud:0,act:0,n:0,miss:0});if(!lgM[b.Period]){o.miss++;return}o.bud+=b.Amount;o.act+=lgM[b.Period][b.Group];o.n++});
+ const pgm={};prods.filter(x=>x.a).forEach(x=>{const o=pgm[x.p.Group]||(pgm[x.p.Group]={ns:0,cg:0,cm:0,bad:false});o.ns+=x.a.ns;o.cg+=x.a.cg;if(x.cm===null)o.bad=true;else o.cm+=x.cm});
+ const fin={led,unm:Object.values(unm),rec,mon:Object.keys(lgM).sort().map(k=>({k,rev:sc(lgM[k].Revenue),cogs:sc(lgM[k].COGS),opex:sc(lgM[k].Opex)})),budM:rows.filter(r=>r.s==='Budget'&&r.Group==='Revenue').map(b=>({k:b.Period,v:sc(b.Amount)})),
+  beh:Object.entries(beh).map(([k,x])=>{const[g,b,t]=k.split('|');return{g,b,t,amt:sc(x)}}).sort((a,b)=>a.g<b.g?-1:1),
+  fac:Object.entries(byFac).sort().map(([k,o])=>{const rv=sc(o.Revenue),cg2=sc(o.COGS);return{k,rev:rv,cogs:cg2,gp:E.sub(rv,cg2),gm:E.grossMargin(rv,cg2)}}),
+  pg:Object.entries(pgm).sort().map(([g,o])=>({g,ns:o.ns,cm:o.bad?null:o.cm,cmr:o.bad?null:mg(o.cm,o.ns),gm:E.grossMargin(o.ns,o.cg)})),
+  bud:Object.entries(bva).map(([g,o])=>{const bd=sc(o.bud),ac=sc(o.act),vr=E.sub(ac,bd);return{g,bd,ac,vr,vp:vr===null?null:E.div(vr,bd),n:o.n,miss:o.miss}}),
+  comp:Object.fromEntries(Object.entries(comp).map(([g,o])=>[g,Object.entries(o).map(([k,x])=>[k,sc(x)])]))};
+ const PM=Object.fromEntries(P.map(r=>[r.BatchID,r])),PD=Object.fromEntries(rows.filter(r=>r.s==='Production_Details').map(r=>[r.BatchID,r]));
+ const sm2=(a,k)=>a.reduce((u,r)=>u+r[k],0);
+ const oeeOf=a=>{const tot=sm2(a,'TotalCount');return{n:a.length,...E.oee({planned:sm2(a,'PlannedTime'),dPlanned:sm2(a,'DowntimePlanned'),dUnpl:sm2(a,'DowntimeUnplanned'),ideal:tot>0?a.reduce((u,r)=>u+r.IdealCycle*r.TotalCount,0)/tot:null,total:tot,good:sm2(a,'GoodCount')}),waste:E.wasteRate(sm2(a,'WasteQty'),sm2(a,'InputQty')),yield:E.yield_(sm2(a,'GoodCount'),sm2(a,'InputQty')),total:tot,good:sm2(a,'GoodCount')}};
+ const grp=(a,fn)=>{const o={};a.forEach(x=>{const k=fn(x);if(k===undefined||k===null)return;(o[k]||(o[k]=[])).push(x)});return Object.entries(o).sort((x,y)=>x[0]<y[0]?-1:1)};
+ const PDa=P.filter(r=>PD[r.BatchID]),tc2=sm2(PDa,'TotalCount');
+ const qd=PDa.length?{planned:PDa.reduce((u,r)=>u+PD[r.BatchID].PlannedQty,0),rejectRate:E.div(PDa.reduce((u,r)=>u+PD[r.BatchID].RejectQty,0),tc2),reworkRate:E.div(PDa.reduce((u,r)=>u+PD[r.BatchID].ReworkQty,0),tc2),n:PDa.length}:null;
+ const BM=rows.filter(r=>r.s==='BOM'),bomBy={};let bomVar=0,bomOk=0,bomMiss=0;
+ rows.filter(r=>r.s==='Material_Consumption').forEach(c=>{const b=PM[c.BatchID],pd=PD[c.BatchID];if(!b||!pd){bomMiss++;return}
+  const st=BM.filter(x=>x.ProductID===pd.ProductID&&x.MaterialID===c.MaterialID&&x.ValidFrom<=b.Date).sort((x,y)=>x.ValidFrom<y.ValidFrom?1:-1)[0];if(!st){bomMiss++;return}
+  const stdQ=st.StdQtyPerUnit*b.GoodCount,vr=E.usageVariance(c.ActualQty,stdQ,st.RefUnitCost),o=bomBy[c.MaterialID]||(bomBy[c.MaterialID]={std:0,act:0,cost:0});o.std+=stdQ;o.act+=c.ActualQty;o.cost+=vr;bomVar+=vr;bomOk++});
+ const cm1={};prods.forEach(x=>{if(x.a&&x.cm!==null&&x.a.q>0)cm1[x.p.ProductID]=x.cm/x.a.q});
+ const DT=rows.filter(r=>r.s==='Downtime'),dtc={},dtl={};let dtCost=0,dtNo=0,dtPl=0,dtUn=0;
+ DT.forEach(e=>{const lost=E.div(e.Minutes,e.IdealCycleMin),un=e.Type==='Unplanned',o=dtc[e.Cause]||(dtc[e.Cause]={n:0,min:0,cost:0});o.n++;o.min+=e.Minutes;
+  if(un){dtUn+=e.Minutes;const c=cm1[e.ProductID];if(c===undefined||lost===null)dtNo++;else{o.cost+=lost*c;dtCost+=lost*c}}else dtPl+=e.Minutes;
+  if(un)dtl[e.LineID]=(dtl[e.LineID]||0)+e.Minutes});
+ const lineSet=[...new Set([...P.map(r=>r.LineID),...Object.keys(dtl)])].sort();
+ const Wt=sm2(P,'WasteQty'),It=sm2(P,'InputQty'),wT=cfgAll.wTarget,wU=cfgAll.wUnit;
+ const pro={all:P.length?oeeOf(P):null,qd,
+  line:grp(P,r=>r.LineID).map(([k,a])=>({k,...oeeOf(a)})),shift:grp(PDa,r=>PD[r.BatchID].Shift).map(([k,a])=>({k,...oeeOf(a)})),prodW:grp(PDa,r=>PD[r.BatchID].ProductID).map(([k,a])=>({k,...oeeOf(a)})),
+  trend:grp(P,r=>r.Date.slice(0,7)).map(([k,a])=>({k,y:E.yield_(sm2(a,'GoodCount'),sm2(a,'InputQty')),w:E.wasteRate(sm2(a,'WasteQty'),sm2(a,'InputQty'))})),
+  top:P.slice().sort((a,b)=>b.WasteQty-a.WasteQty).slice(0,10).map(r=>({id:r.BatchID,prod:(PD[r.BatchID]||{}).ProductID,w:r.WasteQty,rate:E.wasteRate(r.WasteQty,r.InputQty)})),
+  bom:{by:Object.entries(bomBy).sort().map(([m2,o])=>({m:m2,std:o.std,act:o.act,cost:sc(o.cost)})),total:bomOk&&kb!==null?bomVar*kb:null,ok:bomOk,miss:bomMiss},
+  dt:{n:DT.length,pl:DT.length?dtPl:null,un:DT.length?dtUn:null,cost:DT.length&&kb!==null?dtCost:null,noCost:dtNo,causes:Object.entries(dtc).sort((a,b)=>b[1].min-a[1].min).map(([k,o])=>({k,...o})),
+   lines:lineSet.map(l=>({l,b:sm2(P.filter(r=>r.LineID===l),'DowntimeUnplanned'),e:dtl[l]||0}))},
+  scen:P.length&&wT!=null&&wU!=null&&kb!==null?{saveQty:Math.max(0,Wt-It*wT/100),cost:Math.max(0,Wt-It*wT/100)*wU*kb,cur:E.wasteRate(Wt,It)}:null};
+ const mk=Object.keys(m).sort();let run=[];
+ if(mk.length){let c0=mk[mk.length-1];while(m[c0]){run.unshift(c0);c0=addM(c0,-1)}}
+ run=run.slice(-36);const uSer=run.map(k=>m[k].q),l3=run.slice(-3),q3=l3.reduce((u,k)=>u+m[k].q,0);
+ const pr0=q3>0?l3.reduce((u,k)=>u+m[k].ns,0)/q3:null,cg0=q3>0?l3.reduce((u,k)=>u+m[k].cogs,0)/q3:null;
+ let vcT=0,qT=0;prods.forEach(x=>{if(x.a&&x.cm!==null){vcT+=x.a.ns-x.cm;qT+=x.a.q}});
+ const vu0=qT>0?vcT/qT:null,lgK=Object.keys(lgM),fx0=lgK.length&&kb!==null?lgK.reduce((u,k)=>u+lgM[k].Opex,0)*kb/lgK.length:null;
+ const fcCfg=cfgAll.fc||{},FH=[3,6,12,24].includes(fcCfg.h)?fcCfg.h:12,man=fcCfg.man||{},cmn=fcCfg.common||{},scs=fcCfg.sc||{};
+ const st=statFc(uSer,24),useStat=fcCfg.method!=='manual'&&!!st,wcur=pro.all&&pro.all.waste!==null?pro.all.waste*100:null;
+ const fbase={units:useStat?st.fc.slice(0,FH):(man.units!=null?Array(FH).fill(man.units):null),price:man.price??pr0,varUnit:man.varUnit??vu0,cogsUnit:man.cogsUnit??cg0,fixed:man.fixed??fx0};
+ const lastRev=run.length?m[run[run.length-1]].ns:null,sg=useStat&&st.errs>=3?st.sigma:null,res={},S0s={};
+ [['base','پایه'],['opt','خوش‌بینانه'],['pes','بدبینانه']].forEach(([k])=>{const S={...(scs[k]||{})};if(S.wasteCur==null)S.wasteCur=wcur;S0s[k]=S;res[k]=fcScenario(fbase,S,cmn,FH,sg,lastRev)});
+ const S0=S0s.base,dOp=S2=>{const r2=fcScenario(fbase,S2,cmn,FH,null,lastRev);return r2.ok&&res.base.ok?r2.tot.op-res.base.tot.op:null};
+ const sens=[['ارز +۱۰٪',(S0.fxExp>0)?dOp({...S0,fx:(S0.fx||0)+10}):null,'نیازمند «سهم هزینه متغیر در معرض ارز» در فرض‌ها'],['قیمت مواد اولیه +۱۰٪',dOp({...S0,mat:(S0.mat||0)+10}),''],['نرخ ضایعات +۱ واحد درصد',S0.wasteCur==null?null:dOp({...S0,wasteTgt:(S0.wasteTgt!=null?S0.wasteTgt:S0.wasteCur)+1}),'نیازمند نرخ ضایعات فعلی (از بچ‌های تولید)']];
+ const fc={FH,useStat,st,run,uSer,base:fbase,res,sens,wcur,sg,lastRev,defs:{price:pr0,varUnit:vu0,cogsUnit:cg0,fixed:fx0},cfg:fcCfg};
+ const hist=rows.filter(r=>r.s==='sh').sort((a,b)=>b.ver-a.ver||(a.key<b.key?-1:1));
+ lots.forEach(x=>{const ea=SV('expiry_alert_frac');x.alert=ea!==null&&x.frac!==null&&x.oh>0&&!x.exp&&x.frac*100<Number(ea)});
+ const dataRows=rows.filter(r=>r.s!=='cfg'&&r.s!=='sh'&&r.s!=='run'&&r.s!=='log'),counts={};dataRows.forEach(r=>counts[r.s]=(counts[r.s]||0)+1);
+ const set={ver:hist.length?hist[0].ver:0,cur:sh0,hist,runs:rows.filter(r=>r.s==='run').sort((a,b)=>a.ts<b.ts?1:-1),fp:fpOf(dataRows),cfgFp:fpOf(rows.filter(r=>r.s==='cfg')),counts,
+  mat:SV('materiality_pct')??cfg0.mat??null,waste_alert:SV('waste_alert'),hc_min_conf:SV('hc_min_conf')||'High'};
+ return{set,fc,fin,pro,hr:{all:hrAll,units:hrUnits,dec,sv,ovl,MINN},hc,real,ixs,vol,fxBy,fxEff,fxMiss,base,kb,cfgAll,curs,fefo:fN?{rate:fOk/fN,n:fN,ok:fOk}:null,orphIss,overIss,slow,turn,doi,qe,nQE:QE.length,prods,orphans,inv,cfg,ctl,rc,months:m,queue,sales:n?{ns,cg,gp:E.grossProfit(ns,cg),gm:E.grossMargin(ns,cg)}:null,prod,nProd:P.length};
+}
+
+/* FoodMind Analytics V12 — آزمون‌های خودکار فرمول‌ها (در مرورگر و Node اجرا می‌شود) */
+function selfTest(){
+ const t=[
+  ['سود ناخالص 100−60 = 40',E.grossProfit(100,60)===40],
+  ['حاشیه سود ناخالص = 0.4',E.grossMargin(100,60)===0.4],
+  ['تقسیم بر صفر → null',E.div(5,0)===null],
+  ['داده مفقود → null (نه صفر)',E.grossProfit(null,10)===null],
+  ['فروش خالص 10×5−3−2 = 45',E.netSales(10,5,3,2)===45],
+  ['NOPAT = 80',E.nopat(100,0.2)===80],
+  ['EVA = 80−500×0.1 = 30',E.eva(80,500,0.1)===30],
+  ['FCFF = 80+10−20−5 = 65',E.fcff(100,0.2,10,20,5)===65],
+  ['نرخ مالیات نامعتبر → null',E.nopat(100,1.5)===null],
+  ['سهم انتساب >1 → null',E.attributableLoss(100,10,1.2)===null],
+  ['زیان قابل انتساب = (100−20)×0.5 = 40',E.attributableLoss(100,20,0.5)===40],
+  ['زیان قابل انتساب هرگز منفی نیست',E.attributableLoss(10,50,1)===0],
+  ['سربه‌سر = 1000/5 = 200',E.breakEven(1000,5)===200],
+  ['OEE = 0.9×0.8×0.95',Math.abs(E.oee({planned:480,dPlanned:30,dUnpl:45,ideal:0.5,total:700,good:665}).oee-(405/450)*(350/405)*(665/700))<1e-9],
+  ['تعدیل تورم 100×100/200 = 50',E.realAmount(100,100,200)===50],
+  ['حاشیه مشارکت 100−60 = 40',E.cm(100,60)===40],['نسبت حاشیه مشارکت با فروش صفر → null',E.cmRatio(0,10)===null],['روز تا انقضا = 10',E.daysLeft('2026-10-28','2026-10-18')===10],
+  ['هزینه انقضا 100+10−20 = 90',E.expiryLoss(100,10,20)===90],['گردش موجودی 600/200 = 3',E.turnover(600,200)===3],['گردش با موجودی صفر → null',E.turnover(100,0)===null],['روزهای موجودی = 30',E.daysOfInv(200,600,90)===30],['FEFO رعایت‌شده',E.fefoOk('2026-11-01',['2026-11-01','2026-12-01'])===true],['FEFO نقض‌شده',E.fefoOk('2026-12-01',['2026-11-01'])===false],['شاخص مفقود → null (نه صفر)',E.realAmount(100,100,null)===null],
+  ['EconomicID تکراری دوبار شمرده نمی‌شود',(()=>{const h=id=>({s:'Hidden_Costs',k:id,EventID:id,EconomicID:'X',CostType:'Downtime',Date:'2026-01-05',GrossLoss:100,Recovered:20,AttributionShare:0.5,Confidence:'High',Status:'Approved'});return compute([h('a'),h('b')]).hc.realized===40})()],
+  ['هزینه پوشش‌داده‌شده در Quality_Events شمرده نمی‌شود',(()=>{const r=compute([{s:'Hidden_Costs',k:'a',EventID:'a',EconomicID:'Q1',CostType:'Expiry',Date:'2026-01-05',GrossLoss:100,Recovered:0,AttributionShare:1,Confidence:'High',Status:'Approved'},{s:'Quality_Events',k:'q',EventID:'Q1',Type:'Expiry',GrossCost:100,DisposalCost:0,RecoveredValue:0}]);return r.hc.realized===null&&r.hc.nExcl===1})()],
+  ['هزینه ترک خدمت 2×(10+5+5) = 40',E.turnoverCost(2,10,5,5)===40],['هزینه ترک خدمت با داده مفقود → null',E.turnoverCost(1,null,5,5)===null],
+  ['میانگین وزنی نمره',E.weightedMean([[4,10],[2,10]])===3],['شاخص 0–100 برای نمره 3 = 50',E.index100(3)===50],['میانه',E.median([1,2,10])===2],
+  ['مالی: حساب بدون نگاشت کنار گذاشته می‌شود و سود عملیاتی درست است',(()=>{const r=compute([{s:'Account_Mapping',k:'a',AccountCode:'4',Group:'Revenue',CostBehavior:'NA',Traceability:'NA'},{s:'Account_Mapping',k:'b',AccountCode:'5',Group:'COGS',CostBehavior:'Variable',Traceability:'Direct'},{s:'Account_Mapping',k:'c',AccountCode:'6',Group:'Opex',CostBehavior:'Fixed',Traceability:'Indirect'},{s:'Financials',k:'1',Period:'2026-01',AccountCode:'4',AccountName:'r',Amount:1000,DocID:'1',Factory:'F'},{s:'Financials',k:'2',Period:'2026-01',AccountCode:'5',AccountName:'c',Amount:600,DocID:'2',Factory:'F'},{s:'Financials',k:'3',Period:'2026-01',AccountCode:'6',AccountName:'o',Amount:150,DocID:'3',Factory:'F'},{s:'Financials',k:'4',Period:'2026-01',AccountCode:'9',AccountName:'x',Amount:77,DocID:'4',Factory:'F'}]);return r.fin.led.op===250&&r.fin.unm.length===1})()],
+  ['انحراف مصرف مواد (۱۱۰۰−۱۰۰۰)×۲ = ۲۰۰',E.usageVariance(1100,1000,2)===200],
+  ['پیش‌بینی: روند خطی کامل → ۲۲، ۲۴، ۲۶',(()=>{const r=statFc([10,12,14,16,18,20],3);return r&&r.method&&JSON.stringify(r.fc)==='[22,24,26]'})()],
+  ['پیش‌بینی آماری با کمتر از ۶ ماه ممکن نیست',statFc([1,2,3,4,5],3)===null],
+  ['سناریو: سود عملیاتی ۳ ماه = ۹۰۰، سربه‌سر = ۵۰',(()=>{const o=fcScenario({units:[100,100,100],price:10,varUnit:4,cogsUnit:5,fixed:300},{},{},3,null,null);return o.tot.op===900&&o.tot.gp===1500&&o.be===50&&o.tot.pat===null})()],
+  ['سناریو: کاهش تقاضای ۱۰٪ → سود ۷۲۰ و مالیات ۲۰٪ → ۵۷۶',(()=>{const o=fcScenario({units:[100,100,100],price:10,varUnit:4,fixed:300},{demand:-10},{tax:20},3,null,null);return o.tot.op===720&&Math.abs(o.tot.pat-576)<1e-9})()],
+  ['سناریو با ورودی ناقص → ok=false (نه صفر)',fcScenario({units:null,price:10,varUnit:4,fixed:300},{},{},3,null,null).ok===false],
+  ['اثر انگشت داده با تغییر داده عوض می‌شود',fpOf([{k:'a',s:'Sales',Qty:1}])!==fpOf([{k:'a',s:'Sales',Qty:2}])&&fpOf([{k:'a',s:'Sales',Qty:1}])===fpOf([{k:'a',s:'Sales',Qty:1}])],
+  ['نسخه تنظیمات: مقدار فعلی آخرین نسخه و تاریخچه حفظ می‌شود',(()=>{const h=(v,x)=>({k:'sh|waste_alert|'+v,s:'sh',key:'waste_alert',value:x,ver:v});const r=compute([h(1,5),h(2,8)]).set;return r.ver===2&&r.waste_alert===8&&r.hist.length===2})()],
+  ['سیاست نوع نرخ ارز واقعاً نرخ را فیلتر می‌کند',(()=>{const r=compute([{k:'ctl',s:'Control',Company:'x',ReportingCurrency:'IRR',PeriodStart:'2026-01-01',PeriodEnd:'2026-03-31'},{k:'s',s:'Sales',Date:'2026-01-10',ProductID:'P',Qty:1,GrossPrice:10,Discount:0,Returns:0,COGS:1,Currency:'EUR'},{k:'f1',s:'FX_Rates',Date:'2026-01-10',From:'EUR',To:'IRR',Rate:600,Type:'Spot',Source:'x'},{k:'f2',s:'FX_Rates',Date:'2026-01-10',From:'EUR',To:'IRR',Rate:700,Type:'Avg',Source:'x'},{k:'sh|fx_rate_type|1',s:'sh',key:'fx_rate_type',value:'Avg',ver:1}]);return r.sales.ns===7000})()],
+  ['فیلتر دوره و گروه محصول',(()=>{const S=(id,d,p)=>({k:id,s:'Sales',Date:d,ProductID:p}),rows=[{k:'a',s:'Products',ProductID:'A',Group:'G1'},{k:'b',s:'Products',ProductID:'B',Group:'G2'},S('1','2026-01-05','A'),S('2','2026-02-05','A'),S('3','2026-02-06','B')];return applyFilters(rows,{from:'2026-02',to:'2026-02',group:'G1'}).filter(r=>r.s==='Sales').length===1&&applyFilters(rows,{from:'',to:'',group:''}).filter(r=>r.s==='Sales').length===3})()],
+  ['فیلتر کارخانه: ردیف‌های دیگر کارخانه‌ها و ردیف بدون Factory کنار گذاشته می‌شوند و تولید/جزئیات هم‌گام است',(()=>{const rows=[{k:'1',s:'Sales',Date:'2026-01-05',ProductID:'A',Factory:'F1'},{k:'2',s:'Sales',Date:'2026-01-05',ProductID:'A',Factory:'F2'},{k:'3',s:'Sales',Date:'2026-01-05',ProductID:'A'},{k:'b1',s:'Production_Batches',BatchID:'B1',Date:'2026-01-05',LineID:'L',Factory:'F1'},{k:'b2',s:'Production_Batches',BatchID:'B2',Date:'2026-01-05',LineID:'L',Factory:'F2'},{k:'d1',s:'Production_Details',BatchID:'B1',ProductID:'A'},{k:'d2',s:'Production_Details',BatchID:'B2',ProductID:'A'},{k:'l1',s:'Inventory_Lots',LotID:'L1',ProductID:'A',Factory:'F1'},{k:'l2',s:'Inventory_Lots',LotID:'L2',ProductID:'A',Factory:'F2'},{k:'i1',s:'Inventory_Issues',IssueID:'1',LotID:'L1',IssueDate:'2026-01-06'},{k:'i2',s:'Inventory_Issues',IssueID:'2',LotID:'L2',IssueDate:'2026-01-06'}];const o=applyFilters(rows,{from:'',to:'',factory:'F1'});const n=x=>o.filter(r=>r.s===x).length;return n('Sales')===1&&n('Production_Batches')===1&&n('Production_Details')===1&&n('Inventory_Lots')===1&&n('Inventory_Issues')===1&&applyFilters(rows,{from:'',to:'',factory:''}).length===rows.length})()],
+  ['ورود دستی: ارقام فارسی نرمال می‌شوند',fa2en('۱٬۲۳۴٫۵')==='1234.5'&&fa2en(' ٣٤')===' 34'],
+  ['ورود دستی: ردیف معتبر پذیرفته و کلید ساخته می‌شود؛ Factory اختیاری است',(()=>{const d=SCHEMA.Sales,r={SourceID:'a',DocID:'1',RowID:'1',Date:'2026-01-05',ProductID:'P',Qty:'10',GrossPrice:'5',Discount:'0',Returns:'0',COGS:'3',Currency:'IRR',Factory:null};const v=validateData({Sales:{rows:[r],hdr:d.cols}});return v.err.length===0&&v.ok[0].k==='sl|a|1|1'&&v.ok[0].Qty===10&&v.ok[0].Factory===''})()],
+  ['ورود دستی: ردیف ناقص یا نامعتبر رد می‌شود و بی‌صدا اصلاح نمی‌شود',(()=>{const d=SCHEMA.Sales,r={SourceID:'a',DocID:'1',RowID:'1',Date:'2026/01/05',ProductID:'P',Qty:'abc',GrossPrice:null,Discount:'0',Returns:'0',COGS:'3',Currency:'IRR'};const v=validateData({Sales:{rows:[r],hdr:d.cols}});return v.ok.length===0&&v.err.length===1&&/Qty/.test(v.err[0].Problem)&&/Date/.test(v.err[0].Problem)&&/GrossPrice/.test(v.err[0].Problem)})()],
+  ['ورود دستی: هشدار مرجع برای ProductID تعریف‌نشده',(()=>{const w=refWarn('Sales',{ProductID:'Z',Currency:'IRR',Date:'2026-01-05'},[{s:'Products',ProductID:'A'}]);return w.length===1&&/ProductID/.test(w[0])&&refWarn('Sales',{ProductID:'A'},[{s:'Products',ProductID:'A'}]).length===0})()],
+  ['ورود دستی: رکورد ممیزی (log) در اثر انگشت داده و محاسبات اثر ندارد',(()=>{const base=[{k:'ctl',s:'Control',Company:'x',ReportingCurrency:'IRR',PeriodStart:'2026-01-01',PeriodEnd:'2026-03-31'}],a=compute(base).set,b=compute(base.concat([{k:'log|1',s:'log',action:'add',sheet:'Sales',key:'x',user:'u',ts:'2026-01-01T00:00:00Z'}])).set;return a.fp===b.fp&&JSON.stringify(a.counts)===JSON.stringify(b.counts)})()],
+  ['محاسبه ماه و مقایسه دوره',mDiff('2026-01','2026-03')===2&&addM('2026-01',-3)==='2025-10'&&cmpVal(110,100,false).d===10&&cmpVal(null,100,false)===null&&cmpVal(5,0,false)===null&&Math.abs(cmpVal(0.5,0.4,true).d-10)<1e-9]
+ ];
+ return t;
+}
+
+/* FoodMind Analytics V12 — ثابت‌های رابط و وضعیت سراسری */
+/* ===== رابط کاربری ===== */
+const TABS=[['dash','داشبورد مدیریتی'],['fin','اطلاعات مالی'],['prod','تولید و بهره‌وری'],['prd','محصولات و قیمت‌گذاری'],['inv','موجودی و انقضا'],['hr','منابع انسانی'],['hid','هزینه‌های پنهان'],['fx','تورم، ارز و ریسک'],['fc','پیش‌بینی'],['man','ورود اطلاعات دستی'],['set','تنظیمات و تعاریف']];
+const FSH=['Financials','Sales','Production_Batches','Downtime','Inventory_Lots','Quality_Events','Hidden_Costs','HR_Aggregates'];
+const SCF=[['demand','تغییر تقاضا (٪)'],['price','تغییر قیمت فروش (٪)'],['mat','تغییر قیمت مواد اولیه (٪)'],['fx','تغییر نرخ ارز (٪)'],['fxExp','سهم هزینه متغیر در معرض ارز (۰ تا ۱)'],['risk','پریمیوم ریسک تأمین (٪ هزینه متغیر)'],['wasteCur','نرخ ضایعات فعلی (٪)'],['wasteTgt','نرخ ضایعات هدف (٪)'],['fixedChg','تغییر هزینه ثابت (٪)']];
+const CMF=[['tax','نرخ مالیات (٪)'],['wacc','WACC سالانه (٪)'],['capital','سرمایه سرمایه‌گذاری‌شده'],['da','استهلاک ماهانه'],['capex','CapEx کل افق'],['nwcPct','سرمایه در گردش (٪ فروش ماهانه)']];
+const MNF=[['units','فروش ماهانه پایه (واحد)'],['price','قیمت خالص واحد'],['varUnit','هزینه متغیر واحد'],['cogsUnit','بهای تمام‌شده واحد'],['fixed','هزینه ثابت ماهانه']];
+const GL={Revenue:'فروش',COGS:'بهای تمام‌شده',Opex:'هزینه عملیاتی',Tax:'مالیات',Other:'سایر'};
+const PLAN={prd:'محصولات، SKU، حاشیه مشارکت و رتبه‌بندی',inv:'بچ‌ها، FEFO و موجودی در معرض انقضا',hr:'شاخص‌های تجمیعی و ناشناس منابع انسانی',hid:'ثبت رخداد هزینه پنهان با شناسه اقتصادی یکتا و سهم انتساب',fx:'تورم، شاخص‌ها و ریسک (فعلاً فقط نرخ ارز واردشده در محاسبه فروش به‌کار می‌رود)',fc:'پیش‌بینی مبتنی بر محرک، سناریو و حساسیت'};
+let MS={sheet:'Sales',edit:null,vals:{},msg:'',msgc:'',q:'',list:[]};
+let cur='dash',D=null,ch=null,selRun=null,chs=[],ROWS=[],dashKey='',dashVal=null,F=(()=>{const d={from:'',to:'',group:'',product:'',line:'',factory:'',scn:'base'};try{return{...d,...JSON.parse(localStorage.getItem('fm-flt')||'{}')}}catch(e){return d}})();
+
+/* FoodMind Analytics V12 — طرح‌واره قالب ورودی، مستندات شیت‌ها و کلیدهای منشأ */
+/* ===== طرح‌واره قالب ورودی ===== */
+const SCHEMA={
+ Control:{cols:['Company','ReportingCurrency','PeriodStart','PeriodEnd'],date:['PeriodStart','PeriodEnd'],num:[]},
+ FX_Rates:{cols:['Date','From','To','Rate','Type','Source'],date:['Date'],num:['Rate']},
+ Sales:{cols:['SourceID','DocID','RowID','Date','ProductID','Qty','GrossPrice','Discount','Returns','COGS','Currency'],date:['Date'],num:['Qty','GrossPrice','Discount','Returns','COGS']},
+ Production_Batches:{cols:['BatchID','Date','LineID','PlannedTime','DowntimePlanned','DowntimeUnplanned','IdealCycle','TotalCount','GoodCount','InputQty','WasteQty'],date:['Date'],num:['PlannedTime','DowntimePlanned','DowntimeUnplanned','IdealCycle','TotalCount','GoodCount','InputQty','WasteQty']},
+ Products:{cols:['ProductID','SKU','Name','Group','Unit','ShelfLifeDays','UnitVarCost','PackagingCost','DistributionCost'],date:[],num:['ShelfLifeDays','UnitVarCost','PackagingCost','DistributionCost']},
+ Inventory_Lots:{cols:['LotID','ProductID','ReceivedDate','ExpiryDate','Qty','UnitCost','Location'],date:['ReceivedDate','ExpiryDate'],num:['Qty','UnitCost']},
+ Inventory_Issues:{cols:['IssueID','LotID','IssueDate','Qty'],date:['IssueDate'],num:['Qty']},
+ Quality_Events:{cols:['EventID','Date','ProductID','Type','Qty','GrossCost','RecoveredValue','DisposalCost'],date:['Date'],num:['Qty','GrossCost','RecoveredValue','DisposalCost']},
+ Inflation_Indices:{cols:['Period','IndexType','Value','Source','ValidFrom'],date:['ValidFrom'],num:['Value']},
+ Hidden_Costs:{cols:['EventID','EconomicID','CostType','Date','Location','Description','Cause','GrossLoss','Recovered','AttributionShare','Confidence','DataSource','Reviewer','Status'],date:['Date'],num:['GrossLoss','Recovered','AttributionShare']},
+ HR_Aggregates:{cols:['Period','OrgUnit','Headcount','Hires','Exits','RecruitmentCostPerHire','TrainingCostPerHire','ProductivityGapCostPerHire','AbsenceHours','OvertimeHours','ScheduledHours','SkillShortageDowntimeCost','KeyPersonProcesses','CriticalProcesses'],date:[],num:['Headcount','Hires','Exits','RecruitmentCostPerHire','TrainingCostPerHire','ProductivityGapCostPerHire','AbsenceHours','OvertimeHours','ScheduledHours','SkillShortageDowntimeCost','KeyPersonProcesses','CriticalProcesses']},
+ Decision_Events:{cols:['EventID','OrgUnit','DecisionLevel','RequestedDate','DecidedDate','Corrected'],date:['RequestedDate','DecidedDate'],num:[]},
+ Survey_Responses:{cols:['SurveyID','Period','OrgUnit','RespondentGroup','Item','Score','Respondents','EvidenceQuality'],date:[],num:['Score','Respondents']},
+ Account_Mapping:{cols:['AccountCode','Group','CostBehavior','Traceability'],date:[],num:[]},
+ Financials:{cols:['Period','AccountCode','AccountName','Amount','DocID','Factory'],date:[],num:['Amount']},
+ Budget:{cols:['Period','Group','Amount'],date:[],num:['Amount']},
+ Production_Details:{cols:['BatchID','ProductID','Shift','PlannedQty','ReworkQty','RejectQty'],date:[],num:['PlannedQty','ReworkQty','RejectQty']},
+ BOM:{cols:['ProductID','MaterialID','ValidFrom','Version','StdQtyPerUnit','RefUnitCost'],date:['ValidFrom'],num:['StdQtyPerUnit','RefUnitCost']},
+ Material_Consumption:{cols:['BatchID','MaterialID','ActualQty'],date:[],num:['ActualQty']},
+ Downtime:{cols:['EventID','Date','LineID','ProductID','Cause','Type','Minutes','IdealCycleMin'],date:['Date'],num:['Minutes','IdealCycleMin']}
+};
+/* ستون اختیاری Factory برای فیلتر کارخانه؛ نبود آن در فایل‌های قدیمی خطا نیست */
+['Sales','Production_Batches','Downtime','Inventory_Lots','Quality_Events','Hidden_Costs','HR_Aggregates'].forEach(k=>{SCHEMA[k].cols.push('Factory');SCHEMA[k].opt=['Factory']});
+const DOC={Control:'نام شرکت، ارز گزارشگری (مثلاً IRR)، تاریخ شروع و پایان — تاریخ‌ها به‌صورت YYYY-MM-DD',FX_Rates:'نرخ = واحد ارز گزارشگری به‌ازای یک واحد ارز مبدأ (From)',Sales:'کلید یکتا: SourceID+DocID+RowID؛ مبالغ به ارز ستون Currency',Production_Batches:'زمان‌ها بر حسب دقیقه؛ IdealCycle = دقیقه به‌ازای هر واحد',Products:'هزینه‌های واحد به ارز گزارشگری؛ ShelfLifeDays > 0؛ هزینه‌های متغیر = ماده+بسته‌بندی+توزیع',Inventory_Lots:'بهای واحد به ارز گزارشگری؛ تاریخ‌ها YYYY-MM-DD؛ ProductID باید در Products باشد؛ Qty = مقدار دریافتی بچ (موجودی = دریافتی − خروج‌ها)',Inventory_Issues:'خروج بچ‌ها برای FEFO و کم‌گردشی؛ LotID باید در Inventory_Lots باشد',Quality_Events:'Type یکی از Return/Rework/Rejected/Expiry؛ هزینه خالص = GrossCost + DisposalCost − RecoveredValue؛ مبالغ به ارز گزارشگری',Inflation_Indices:'Period = YYYY-MM؛ IndexType یکی از General/RawMaterial/Packaging/Energy/Wage؛ Value مثبت؛ Source و ValidFrom الزامی',Hidden_Costs:'EconomicID برای هر زیان واقعی یکتا؛ اگر برابر EventID در Quality_Events باشد دوباره شمرده نمی‌شود؛ AttributionShare بین 0 و 1؛ Confidence: High/Medium/Low؛ Status: Draft/Approved/Rejected؛ فقط Approved در جمع می‌آید؛ LostSales جدا (فرصت)؛ مبالغ به ارز پایه',HR_Aggregates:'فقط داده تجمیعی هر واحد/دوره (بدون نام یا شناسه فردی)؛ Period=YYYY-MM؛ هزینه‌ها به ازای هر جذب به ارز پایه؛ ساعت‌ها جمع دوره',Decision_Events:'DecisionLevel: Executive/Manager/Team؛ Corrected: Yes/No؛ بدون نام تصمیم‌گیرنده',Survey_Responses:'میانگین نمره هر آیتم برای یک واحد و گروه پاسخ‌دهنده (۱ تا ۵)؛ Respondents = تعداد پاسخ‌دهنده؛ کمتر از ۵ نفر در تحلیل نمی‌آید؛ Item=Trust یا PsychSafety برای شاخص اعتماد؛ EvidenceQuality: High/Medium/Low (Low کنار گذاشته می‌شود)',Account_Mapping:'Group یکی از Revenue/COGS/Opex/Tax/Other؛ CostBehavior: Fixed/Variable/NA؛ Traceability: Direct/Indirect/NA',Financials:'Amount مثبت طبیعی هر گروه (فروش، هزینه، مالیات) به ارز پایه؛ هر AccountCode باید در Account_Mapping باشد؛ Period=YYYY-MM',Budget:'Group یکی از Revenue/COGS/Opex/Tax؛ Period=YYYY-MM؛ به ارز پایه',Production_Details:'BatchID باید در Production_Batches باشد؛ Shift متن آزاد',BOM:'مقدار استاندارد به‌ازای هر واحد محصول سالم؛ نسخه معتبر برای هر بچ = آخرین ValidFrom ≤ تاریخ بچ؛ RefUnitCost به ارز پایه',Material_Consumption:'مصرف واقعی هر ماده در هر بچ',Downtime:'Type: Planned/Unplanned؛ Minutes>0؛ IdealCycleMin = دقیقه ایده‌آل به‌ازای هر واحد؛ هزینه فقط برای Unplanned و محصول دارای فروش'};
+const keyOf=(s,r)=>s==='Control'?'ctl':s==='FX_Rates'?`fx|${r.Date}|${r.From}|${r.To}|${r.Type}`:s==='Sales'?`sl|${r.SourceID}|${r.DocID}|${r.RowID}`:s==='Products'?`pr|${r.ProductID}`:s==='Inventory_Lots'?`lt|${r.LotID}`:s==='Inventory_Issues'?`is|${r.IssueID}`:s==='Quality_Events'?`qe|${r.EventID}`:s==='Inflation_Indices'?`ix|${r.IndexType}|${r.Period}`:s==='Hidden_Costs'?`hc|${r.EventID}`:s==='HR_Aggregates'?`hr|${r.Period}|${r.OrgUnit}`:s==='Decision_Events'?`de|${r.EventID}`:s==='Survey_Responses'?`sv|${r.SurveyID}|${r.OrgUnit}|${r.RespondentGroup}|${r.Item}`:s==='Account_Mapping'?`am|${r.AccountCode}`:s==='Financials'?`fn|${r.Period}|${r.AccountCode}|${r.DocID}`:s==='Budget'?`bd|${r.Period}|${r.Group}`:s==='Production_Details'?`pd|${r.BatchID}`:s==='BOM'?`bom|${r.ProductID}|${r.MaterialID}|${r.ValidFrom}`:s==='Material_Consumption'?`mc|${r.BatchID}|${r.MaterialID}`:s==='Downtime'?`dt|${r.EventID}`:`pb|${r.BatchID}`;
+
+const HCT={AvoidableWaste:'ضایعات قابل‌اجتناب',Expiry:'انقضا',Rework:'دوباره‌کاری و افت کیفیت',Downtime:'توقف تولید',EmergencyPurchase:'خرید اضطراری',AbnormalOvertime:'اضافه‌کاری غیرعادی',Turnover:'ترک خدمت',DecisionDelay:'تأخیر تصمیم',FailedDecisionFix:'اصلاح تصمیم ناموفق',IneffectiveDiscount:'تخفیف غیرمؤثر',ExcessInventory:'موجودی مازاد',LostSales:'فرصت فروش ازدست‌رفته'};
+
+/* FoodMind Analytics V12 — ذخیره‌سازی IndexedDB */
+/* ===== ذخیره‌سازی (IndexedDB) ===== */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('foodmind',1);r.onupgradeneeded=()=>r.result.createObjectStore('rows',{keyPath:'k'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function tx(mode,fn){const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction('rows',mode);const o=fn(t.objectStore('rows'));t.oncomplete=()=>res(o&&o.result);t.onerror=()=>rej(t.error)})}
+const allRows=()=>tx('readonly',s=>s.getAll());
+
+/* FoodMind Analytics V12 — اعتبارسنجی فایل Excel */
+function validate(wb){
+ return validateData(Object.fromEntries(Object.keys(SCHEMA).map(s=>{const ws=wb.Sheets[s];return[s,ws?{rows:XLSX.utils.sheet_to_json(ws,{defval:null,raw:false}),hdr:(XLSX.utils.sheet_to_json(ws,{header:1})[0]||[])}:null]})));
+}
+/* اعتبارسنجی مشترک Excel و ورود دستی. ورودی: {نام شیت: {rows, hdr}} (null = شیت مفقود) */
+function validateData(W_){
+ const ok=[],err=[],seen=new Set();
+ for(const[s,d]of Object.entries(SCHEMA)){
+  if(!(s in W_))continue;
+  const W=W_[s];
+  if(!W){err.push({Sheet:s,Row:'-',Problem:'شیت وجود ندارد'});continue}
+  const rows=W.rows,hdr=W.hdr;
+  const miss=d.cols.filter(c=>!hdr.includes(c)&&!(d.opt||[]).includes(c));
+  if(miss.length){err.push({Sheet:s,Row:1,Problem:'ستون ناموجود: '+miss.join(', ')});continue}
+  rows.forEach((r,i)=>{
+   const p=[];
+   d.cols.forEach(c=>{if((d.opt||[]).includes(c))return;if(r[c]===null||String(r[c]).trim()==='')p.push('خالی: '+c)});
+   d.num.forEach(c=>{if(r[c]!==null&&E.num(String(r[c]).replace(/,/g,''))===null)p.push('عدد نامعتبر: '+c)});
+   d.date.forEach(c=>{if(r[c]&&!/^\d{4}-\d{2}-\d{2}$/.test(String(r[c]).trim()))p.push('تاریخ نامعتبر: '+c)});
+   if(s==='Sales'&&E.num(r.Qty)<0)p.push('مقدار منفی');
+   if(s==='FX_Rates'&&!(E.num(r.Rate)>0))p.push('نرخ باید مثبت باشد');
+   if(s==='Products'&&!(E.num(r.ShelfLifeDays)>0))p.push('ماندگاری باید مثبت باشد');
+   if(s==='Products'&&[r.UnitVarCost,r.PackagingCost,r.DistributionCost].some(x=>E.num(x)<0))p.push('هزینه منفی');
+   if(s==='Inventory_Lots'){if(E.num(r.Qty)<0||E.num(r.UnitCost)<0)p.push('مقدار یا بها منفی');if(r.ExpiryDate<r.ReceivedDate)p.push('انقضا قبل از ورود')}
+   if(s==='Inventory_Issues'&&!(E.num(r.Qty)>0))p.push('مقدار باید مثبت باشد');
+   if(s==='Quality_Events'){if(!['Return','Rework','Rejected','Expiry'].includes(r.Type))p.push('Type نامعتبر');if([r.Qty,r.GrossCost,r.RecoveredValue,r.DisposalCost].some(x=>E.num(x)<0))p.push('مقدار منفی')}
+   if(s==='Inflation_Indices'){if(!/^\d{4}-\d{2}$/.test(r.Period))p.push('Period باید YYYY-MM باشد');if(!(E.num(r.Value)>0))p.push('شاخص باید مثبت باشد');if(!['General','RawMaterial','Packaging','Energy','Wage'].includes(r.IndexType))p.push('IndexType نامعتبر')}
+   if(s==='Hidden_Costs'){if(!HCT[r.CostType])p.push('CostType نامعتبر');if(!['Draft','Approved','Rejected'].includes(r.Status))p.push('Status نامعتبر');if(!['High','Medium','Low'].includes(r.Confidence))p.push('Confidence نامعتبر');const sh=E.num(r.AttributionShare);if(sh===null||sh<0||sh>1)p.push('سهم انتساب باید بین 0 و 1 باشد');if(E.num(r.GrossLoss)<0||E.num(r.Recovered)<0)p.push('مبلغ منفی')}
+   if(s==='HR_Aggregates'){if(!/^\d{4}-\d{2}$/.test(r.Period))p.push('Period باید YYYY-MM باشد');if(d.num.some(c=>E.num(r[c])<0))p.push('مقدار منفی');if(E.num(r.KeyPersonProcesses)>E.num(r.CriticalProcesses))p.push('فرایندهای وابسته به فرد کلیدی بیش از فرایندهای حیاتی است')}
+   if(s==='Decision_Events'){if(!['Executive','Manager','Team'].includes(r.DecisionLevel))p.push('DecisionLevel نامعتبر');if(!['Yes','No'].includes(r.Corrected))p.push('Corrected باید Yes یا No باشد');if(r.DecidedDate<r.RequestedDate)p.push('تاریخ تصمیم قبل از درخواست')}
+   if(s==='Survey_Responses'){if(!/^\d{4}-\d{2}$/.test(r.Period))p.push('Period باید YYYY-MM باشد');const sc=E.num(r.Score),rs=E.num(r.Respondents);if(sc===null||sc<1||sc>5)p.push('نمره باید بین 1 و 5 باشد');if(rs===null||rs<1||!Number.isInteger(rs))p.push('تعداد پاسخ‌دهنده نامعتبر');if(!['High','Medium','Low'].includes(r.EvidenceQuality))p.push('EvidenceQuality نامعتبر')}
+   const PM_=/^\d{4}-\d{2}$/;
+   if(s==='Account_Mapping'){if(!['Revenue','COGS','Opex','Tax','Other'].includes(r.Group))p.push('Group نامعتبر');if(!['Fixed','Variable','NA'].includes(r.CostBehavior))p.push('CostBehavior نامعتبر');if(!['Direct','Indirect','NA'].includes(r.Traceability))p.push('Traceability نامعتبر')}
+   if(s==='Financials'&&!PM_.test(r.Period))p.push('Period باید YYYY-MM باشد');
+   if(s==='Budget'){if(!PM_.test(r.Period))p.push('Period باید YYYY-MM باشد');if(!['Revenue','COGS','Opex','Tax'].includes(r.Group))p.push('Group نامعتبر')}
+   if(s==='Production_Details'&&d.num.some(c=>E.num(r[c])<0))p.push('مقدار منفی');
+   if(s==='BOM'&&(!(E.num(r.StdQtyPerUnit)>0)||E.num(r.RefUnitCost)<0))p.push('مقدار استاندارد باید مثبت و بها نامنفی باشد');
+   if(s==='Material_Consumption'&&E.num(r.ActualQty)<0)p.push('مقدار منفی');
+   if(s==='Downtime'){if(!['Planned','Unplanned'].includes(r.Type))p.push('Type نامعتبر');if(!(E.num(r.Minutes)>0)||!(E.num(r.IdealCycleMin)>0))p.push('Minutes و IdealCycleMin باید مثبت باشند')}
+   if(p.length)return err.push({Sheet:s,Row:i+2,Problem:p.join(' | ')});
+   const rec={s};d.cols.forEach(c=>rec[c]=r[c]==null?(d.num.includes(c)?null:''):d.num.includes(c)?E.num(String(r[c]).replace(/,/g,'')):String(r[c]).trim());
+   rec.k=keyOf(s,rec);
+   if(seen.has(rec.k))return err.push({Sheet:s,Row:i+2,Problem:'کلید تکراری در همین فایل'});
+   seen.add(rec.k);ok.push(rec);
+  });
+ }
+ return{ok,err};
+}
+
+/* هشدار مرجع (غیرمسدودکننده): شناسه‌ای که در شیت مرجع تعریف نشده است */
+const REFCHK={Sales:[['ProductID','Products','ProductID']],Inventory_Lots:[['ProductID','Products','ProductID']],Quality_Events:[['ProductID','Products','ProductID']],Downtime:[['ProductID','Products','ProductID']],BOM:[['ProductID','Products','ProductID']],Production_Details:[['BatchID','Production_Batches','BatchID'],['ProductID','Products','ProductID']],Material_Consumption:[['BatchID','Production_Batches','BatchID']],Inventory_Issues:[['LotID','Inventory_Lots','LotID']],Financials:[['AccountCode','Account_Mapping','AccountCode']]};
+function refWarn(s,rec,rows){
+ const w=[];(REFCHK[s]||[]).forEach(([c,t,kc])=>{if(!rows.some(x=>x.s===t&&x[kc]===rec[c]))w.push(c+' «'+rec[c]+'» در '+t+' تعریف نشده است')});
+ if(s==='Sales'&&rec.Currency){const ctl=rows.find(x=>x.k==='ctl');if(ctl&&rec.Currency!==ctl.ReportingCurrency&&!rows.some(x=>x.s==='FX_Rates'&&x.Date===rec.Date&&x.From===rec.Currency))w.push('نرخ '+rec.Currency+' برای '+rec.Date+' در FX_Rates نیست و ردیف در صف خطا می‌ماند')}
+ return w}
+
+/* FoodMind Analytics V12 — قالب Excel، واردکردن، پیش‌نمایش و ثبت */
+function dlTemplate(){
+ const wb=XLSX.utils.book_new();
+ for(const[s,d]of Object.entries(SCHEMA))XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([d.cols]),s);
+ const g=[['Sheet','Column','Required','Type','Note']];
+ for(const[s,d]of Object.entries(SCHEMA))d.cols.forEach(c=>g.push([s,c,(d.opt||[]).includes(c)?'No':'Yes',d.num.includes(c)?'number':d.date.includes(c)?'date YYYY-MM-DD':'text',DOC[s]]));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(g),'Guide');
+ XLSX.writeFile(wb,'FoodMind_Template_V12.xlsx');
+}
+
+/* ===== واردکردن و اعتبارسنجی ===== */
+let pending=null;
+$('#file').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!/\.xlsx$/i.test(f.name)||f.size>MAX_FILE)return openDlg(`<p class="bad">فقط فایل xlsx تا ۵ مگابایت پذیرفته می‌شود.</p>`);
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellFormula:false});pending=validate(wb);showPreview()}
+ catch(x){openDlg(`<p class="bad">خواندن فایل ممکن نشد.</p>`)}
+});
+async function showPreview(){
+ const ex=new Set((await allRows()).map(r=>r.k));
+ const dup=pending.ok.filter(r=>ex.has(r.k)&&r.k!=='ctl').length;
+ pending.dup=dup;
+ openDlg(`<h3>پیش‌نمایش واردکردن</h3>
+ <p>قابل‌قبول: <b class="good">${pending.ok.length-dup}</b> · تکراری (قبلاً ثبت‌شده، ثبت نمی‌شود): <b class="warn">${dup}</b> · ردشده: <b class="bad">${pending.err.length}</b></p>
+ ${pending.err.length?`<div class="wrap"><table><thead><tr><th>شیت</th><th>ردیف</th><th>مشکل</th></tr></thead><tbody>${pending.err.slice(0,30).map(e=>`<tr><td>${esc(e.Sheet)}</td><td>${esc(e.Row)}</td><td>${esc(e.Problem)}</td></tr>`).join('')}</tbody></table></div><p class="sub">نمایش ۳۰ خطای اول؛ گزارش کامل قابل دانلود است.</p>`:''}
+ <p><button class="p" onclick="commit()" ${pending.ok.length-dup?'':'disabled'}>ثبت داده‌های تأییدشده</button> <button onclick="errReport()" ${pending.err.length?'':'disabled'}>دانلود گزارش خطا</button></p>`);
+}
+function errReport(){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pending.err),'Errors');XLSX.writeFile(wb,'FoodMind_Errors.xlsx')}
+async function commit(){
+ const ex=new Set((await allRows()).map(r=>r.k));
+ const add=pending.ok.filter(r=>r.k==='ctl'||!ex.has(r.k)).map(r=>({...r,_src:'excel'}));
+ await tx('readwrite',s=>{add.forEach(r=>s.put(r))});
+ $('#dlg').close();pending=null;await refresh();
+}
+function openDlg(h){$('#dlgBody').innerHTML=h;if(!$('#dlg').open)$('#dlg').showModal()}
+
+/* FoodMind Analytics V12 — خروجی Excel (داده خام و گزارش تحلیلی) */
+async function expRaw(){
+ const rows=await allRows();const wb=XLSX.utils.book_new();
+ for(const s of Object.keys(SCHEMA))XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.filter(r=>r.s===s).map(({k,s:_,_src,...r})=>r)),s);
+ XLSX.writeFile(wb,'FoodMind_RawData.xlsx');
+}
+function expReport(){
+ const T=D.set,wb=XLSX.utils.book_new(),A=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+ A('KPIs',[['KPI','Value'],...kpiSnap(D).map(x=>[x[1],x[2]])]);
+ A('Audit',[['Model version',VERSION],['Settings version',T.ver],['Data fingerprint',T.fp],['Company',D.ctl?D.ctl.Company:''],['Period',D.ctl?D.ctl.PeriodStart+' - '+D.ctl.PeriodEnd:''],['Reporting currency',D.rc||''],['Generated at',new Date().toISOString()]]);
+ A('Settings',[['key','label','value','unit','validFrom','source','user','version'],...Object.values(T.cur).map(r=>[r.key,r.label,r.value,r.unit,r.validFrom,r.source,r.user,r.ver])]);
+ A('Settings_History',[['version','key','value','unit','validFrom','source','user','timestamp'],...T.hist.map(r=>[r.ver,r.key,r.value,r.unit,r.validFrom,r.source,r.user,r.ts])]);
+ const X=D.fc,lm=X.run.length?X.run[X.run.length-1]:(D.ctl?D.ctl.PeriodEnd.slice(0,7):new Date().toISOString().slice(0,7)),fr=[['month','scenario','units','revenue','operating profit','label']];
+ ['base','opt','pes'].forEach(k=>{if(X.res[k].ok)X.res[k].rev.forEach((r,i)=>fr.push([addM(lm,i+1),k,X.res[k].units[i],r,X.res[k].op[i],X.useStat?'statistical':'assumption-based']))});
+ A('Forecast',fr);
+ A('Model_Runs',[['id','timestamp','code','settingsVersion','period','currency','fingerprint'],...T.runs.map(r=>[r.id,r.ts,r.code,r.settingsVer,r.period,r.currency,r.fp])]);
+ A('Data_Change_Log',[['timestamp','action','sheet','key','user','before','after'],...ROWS.filter(r=>r.s==='log').sort((a,b)=>a.ts<b.ts?-1:1).map(r=>[r.ts,r.action,r.sheet,r.key,r.user,r.before,r.after])]);
+ XLSX.writeFile(wb,'FoodMind_Report_'+VERSION+'.xlsx')}
+
+/* FoodMind Analytics V12 — خلاصه شاخص‌ها و داده داشبورد */
+function kpiSnap(D){const a=D.pro&&D.pro.all,l=D.fin&&D.fin.led;return[['ns','فروش خالص (Sales)',D.sales&&D.sales.ns],['gp','سود ناخالص (Sales)',D.sales&&D.sales.gp],['gm','حاشیه سود ناخالص (Sales)',D.sales&&D.sales.gm],['op_l','سود عملیاتی (دفتر کل)',l&&l.op],['net_l','سود پس از مالیات (دفتر کل)',l&&l.net],['waste','نرخ ضایعات',a&&a.waste],['yield','بازده مواد',a&&a.yield],['oee','OEE',a&&a.oee],['hc','هزینه پنهان تأییدشده',D.hc.realized],['inv','ارزش موجودی',D.inv.lots.length?D.inv.total:null],['inv_exp','ارزش منقضی‌شده',D.inv.lots.length?D.inv.expired:null],['turn','گردش موجودی',D.turn],['hr_turn','نرخ ترک خدمت',D.hr.all&&D.hr.all.turnRate],['trust','شاخص اعتماد و امنیت روانی',D.hr.sv.trust],['fc_op','سود عملیاتی پیش‌بینی پایه (افق)',D.fc.res.base.ok?D.fc.res.base.tot.op:null]].map(x=>[x[0],x[1],x[2]===undefined?null:x[2]])}
+function dashData(){
+ const key=JSON.stringify(F)+'|'+D.set.fp+'|'+D.set.cfgFp+'|'+D.set.ver+'|'+D.rc;
+ if(dashKey===key)return dashVal;
+ let from=F.from,to=F.to;if(!from&&!to&&D.ctl){from=D.ctl.PeriodStart.slice(0,7);to=D.ctl.PeriodEnd.slice(0,7)}
+ const dc=compute(applyFilters(ROWS,F,{from,to}));let dp=null,pr=null;
+ if(from&&to&&mDiff(from,to)>=0){const n=mDiff(from,to)+1;pr={from:addM(from,-n),to:addM(from,-1)};dp=compute(applyFilters(ROWS,F,pr))}
+ dashVal={cur:dc,prev:dp,from,to,pr};dashKey=key;return dashVal}
+function dashKpis(d){
+ const sl=d.sales,l=d.fin.led,a=d.pro.all,qS=!sl?['ندارد','فروش در بازه ثبت نشده']:d.queue.length?['جزئی',d.queue.length+' ردیف فروش بدون نرخ ارز']:['کامل',''];
+ const qL=d.kb===null?['ندارد','نرخ تبدیل ارز پایه موجود نیست']:!l?['ندارد','دفتر کل یا نگاشت حساب ثبت نشده']:d.fin.unm.length?['جزئی',d.fin.unm.length+' کد حساب بدون نگاشت']:['کامل',''];
+ const qP=a?['کامل','']:['ندارد','بچ تولید در بازه ثبت نشده'];
+ const qH=d.kb===null?['ندارد','نرخ تبدیل ارز پایه موجود نیست']:d.hc.realized===null?['ندارد','رخداد تأییدشده‌ای ثبت نشده']:d.hc.draft?['جزئی','پیش‌نویس‌ها در جمع نیستند']:['کامل',''];
+ const qI=!d.cfg?['ندارد','سیاست انقضا تعریف نشده']:d.kb===null?['ندارد','نرخ تبدیل ارز پایه موجود نیست']:d.inv.lots.length?['کامل','']:['ندارد','بچ موجودی ثبت نشده'];
+ const NA=['ندارد','ورودی واقعی استهلاک، CapEx و سرمایه در گردش ثبت نمی‌شود؛ مقدار برآوردی در تب پیش‌بینی است'];
+ return[
+ {id:'ns',t:'فروش خالص',v:sl?sl.ns:null,u:'cur',good:1,tab:'fin',src:'Σ(تعداد×قیمت−تخفیف−برگشت)',q:qS},
+ {id:'gp',t:'سود ناخالص',v:sl?sl.gp:null,u:'cur',good:1,tab:'fin',src:'فروش خالص − بهای تمام‌شده',q:qS},
+ {id:'gm',t:'حاشیه سود ناخالص',v:sl?sl.gm:null,u:'pct',good:1,tab:'fin',src:'سود ناخالص / فروش خالص',q:qS},
+ {id:'op',t:'سود عملیاتی (دفتر کل)',v:l?l.op:null,u:'cur',good:1,tab:'fin',src:'سود ناخالص − هزینه عملیاتی',q:qL},
+ {id:'net',t:'سود پس از مالیات (دفتر کل)',v:l?l.net:null,u:'cur',good:1,tab:'fin',src:'سود عملیاتی − مالیات',q:qL},
+ {id:'fcf',t:'جریان نقدی آزاد',v:null,u:'cur',good:1,tab:'fc',src:'EBIT×(1−t)+استهلاک−CapEx−ΔNWC',q:NA},
+ {id:'eva',t:'سود اقتصادی (EVA)',v:null,u:'cur',good:1,tab:'fc',src:'NOPAT − سرمایه × WACC',q:NA},
+ {id:'waste',t:'نرخ ضایعات',v:a?a.waste:null,u:'pct',good:-1,tab:'prod',src:'ضایعات / مواد ورودی',q:qP},
+ {id:'yield',t:'بازده مواد',v:a?a.yield:null,u:'pct',good:1,tab:'prod',src:'محصول سالم / ورودی',q:qP},
+ {id:'oee',t:'OEE',v:a?a.oee:null,u:'pct',good:1,tab:'prod',src:'دسترس‌پذیری × عملکرد × کیفیت',q:qP},
+ {id:'exp',t:'موجودی در معرض انقضا',v:d.inv.risk,u:'cur',good:-1,tab:'inv',src:'طبق سیاست انقضا',snap:true,q:qI},
+ {id:'hc',t:'هزینه‌های پنهان برآوردشده',v:d.hc.realized,u:'cur',good:-1,tab:'hid',src:'زیان قابل‌انتساب تأییدشده',q:qH}]}
+
+/* FoodMind Analytics V12 — تنظیمات نسخه‌دار، اجرای مدل و ذخیره فرم‌ها */
+const SETDEF=[
+ ['waste_alert','آستانه هشدار نرخ ضایعات','num','٪','نرخ ضایعات بالاتر از این مقدار در تب تولید هشدار می‌دهد'],
+ ['expiry_alert_frac','آستانه هشدار ماندگاری باقی‌مانده','num','٪ ماندگاری','بچ‌های با ماندگاری باقی‌مانده کمتر از این مقدار هشدار می‌گیرند'],
+ ['materiality_pct','سطح اهمیت مغایرت فروش','num','٪ فروش دفتر کل','علامت‌گذاری مغایرت دفتر کل با Sales'],
+ ['min_group_size','حداقل اندازه گروه برای ناشناسی','num','نفر','حداقل ۵ نفر؛ مقدار کمتر پذیرفته نمی‌شود'],
+ ['fx_rate_type','نوع نرخ ارز مجاز (Type در FX_Rates)','text','—','اگر پر شود فقط نرخ‌های همین Type استفاده می‌شوند؛ خالی = همه'],
+ ['hc_min_conf','حداقل اطمینان برای برآورد محافظه‌کارانه هزینه پنهان','enum','High/Medium/Low','فقط رخدادهای با این سطح یا بالاتر در آن کارت می‌آیند']];
+const DEFS=[['فروش خالص','Σ (تعداد × قیمت − تخفیف − برگشت)، تبدیل با نرخ روز معامله'],['سود ناخالص','فروش خالص − بهای تمام‌شده'],['حاشیه سود ناخالص','سود ناخالص / فروش خالص (فقط فروش مثبت)'],['حاشیه مشارکت','فروش خالص − (تعداد × (هزینه متغیر + بسته‌بندی + توزیع))'],['سود عملیاتی (دفتر کل)','فروش − بهای تمام‌شده − هزینه عملیاتی، با نگاشت حساب'],['NOPAT','EBIT × (1 − نرخ مالیات)'],['EVA','NOPAT − سرمایه سرمایه‌گذاری‌شده × WACC'],['FCFF','EBIT × (1 − t) + استهلاک − CapEx − تغییر سرمایه در گردش'],['OEE','دسترس‌پذیری × عملکرد × کیفیت'],['بازده مواد','محصول سالم / مواد ورودی'],['نرخ ضایعات','ضایعات / مواد ورودی'],['انحراف مصرف مواد','(مصرف واقعی − استاندارد برای تولید واقعی) × بهای مرجع'],['هزینه انقضا / برگشت / دوباره‌کاری / مردود','ناخالص + هزینه دفع − بازیابی'],['هزینه ترک خدمت','خروج‌ها × (جذب + آموزش + شکاف بهره‌وری)'],['زیان قابل‌انتساب','max(0، ناخالص − بازیابی) × سهم انتساب؛ هر EconomicID یک‌بار'],['نقطه سربه‌سر','هزینه ثابت / حاشیه مشارکت واحد'],['تعدیل تورم','مبلغ اسمی × شاخص مبنا / شاخص دوره'],['تبدیل ارز','مبلغ × نرخ (واحد ارز گزارشگری به‌ازای یک واحد ارز مبدأ)']];
+async function setRc(v){await tx('readwrite',s=>{s.put({...(D.cfgAll||{}),k:'cfg',s:'cfg',rc:v===D.base?null:v})});refresh()}
+async function saveSet(){
+ const user=$('#sUser').value.trim(),vf=$('#sFrom').value,src=$('#sSrc').value.trim();
+ if(!user||!vf||!src)return alert('تغییردهنده، تاریخ اعتبار و منبع/دلیل الزامی است');
+ const cur=D.set.cur,ch=[];
+ for(const[k,l,t,u,d]of SETDEF){const raw=$('#st_'+k).value.trim();let val=raw;
+  if(t==='num'&&raw!==''){val=Number(raw);if(!Number.isFinite(val))return alert(l+': عدد نامعتبر');
+   if((k==='waste_alert'||k==='expiry_alert_frac')&&(val<0||val>100))return alert(l+': باید بین ۰ تا ۱۰۰ باشد');
+   if(k==='materiality_pct'&&val<0)return alert(l+': نامعتبر');
+   if(k==='min_group_size'&&(val<5||!Number.isInteger(val)))return alert('حداقل اندازه گروه نباید کمتر از ۵ باشد')}
+  if(t==='enum'&&raw!==''&&!['High','Medium','Low'].includes(raw))return alert(l+': نامعتبر');
+  const old=cur[k]?cur[k].value:'';if(String(old)!==String(val))ch.push([k,l,u,d,val])}
+ if(!ch.length)return alert('تغییری وجود ندارد');
+ const ver=D.set.ver+1,ts=new Date().toISOString();
+ await tx('readwrite',s=>{ch.forEach(([k,l,u,d,val])=>s.put({k:`sh|${k}|${ver}`,s:'sh',key:k,label:l,value:val,unit:u,desc:d,validFrom:vf,source:src,user,ts,ver}))});
+ try{localStorage.setItem('fm-user',user)}catch(e){}
+ refresh()}
+async function saveRun(){
+ const id='R-'+Date.now().toString(36),T=D.set;
+ await tx('readwrite',s=>{s.put({k:'run|'+id,s:'run',id,ts:new Date().toISOString(),code:VERSION,settingsVer:T.ver,cfgFp:T.cfgFp,fp:T.fp,period:D.ctl?D.ctl.PeriodStart+' تا '+D.ctl.PeriodEnd:'',currency:D.rc||'',counts:T.counts,kpis:kpiSnap(D),settings:Object.fromEntries(Object.entries(T.cur).map(([k,r])=>[k,r.value]))})});
+ selRun=id;refresh()}
+async function saveFc(){
+ const g=id=>E.num($(id).value),sc={},common={},man={};
+ for(const s of['base','opt','pes']){sc[s]={};SCF.forEach(([k])=>sc[s][k]=g('#fc_'+s+'_'+k));const x=sc[s];
+  if((x.fxExp!==null&&(x.fxExp<0||x.fxExp>1))||[x.wasteCur,x.wasteTgt].some(w=>w!==null&&(w<0||w>=100)))return alert('مقادیر سناریوی '+s+' نامعتبر است');}
+ CMF.forEach(([k])=>common[k]=g('#fcc_'+k));MNF.forEach(([k])=>man[k]=g('#fcm_'+k));
+ if(common.tax!==null&&(common.tax<0||common.tax>100))return alert('نرخ مالیات نامعتبر');
+ await tx('readwrite',s=>{s.put({...(D.cfgAll||{}),k:'cfg',s:'cfg',fc:{h:+$('#fcH').value,method:$('#fcM').value,sc,common,man}})});refresh()}
+async function saveFin(){const m=E.num($('#mat').value);if(m!==null&&m<0)return alert('مقدار نامعتبر');await tx('readwrite',s=>{s.put({...(D.cfgAll||{}),k:'cfg',s:'cfg',mat:m})});refresh()}
+async function saveProd(){const t=E.num($('#wt').value),u=E.num($('#wu').value);if(t===null||u===null||t<0||t>100||u<0)return alert('مقادیر نامعتبر');await tx('readwrite',s=>{s.put({...(D.cfgAll||{}),k:'cfg',s:'cfg',wTarget:t,wUnit:u})});refresh()}
+async function saveFx(){const rc=$('#rcSel').value,bm=$('#bm').value.trim();if(bm&&!/^\d{4}-\d{2}$/.test(bm))return alert('ماه مبنا نامعتبر');await tx('readwrite',s=>{s.put({...(D.cfgAll||{}),k:'cfg',s:'cfg',rc:rc===D.base?null:rc,baseMonth:bm||null})});refresh()}
+async function saveCfg(){const a=E.num($('#lead').value),b=E.num($('#cyc').value);const sl=E.num($('#slow').value);if(a===null||b===null||a<0||b<0||(sl!==null&&sl<0))return alert('مقادیر نامعتبر');await tx('readwrite',s=>{s.put({...(D.cfgAll||{}),k:'cfg',s:'cfg',lead:a,cycle:b,slow:sl})});refresh()}
+
+/* FoodMind Analytics V12 — تب «ورود اطلاعات دستی»: ثبت، ویرایش و حذف رکورد با همان اعتبارسنجی واردکردن Excel */
+function manEnums(){return{'Account_Mapping.Group':['Revenue','COGS','Opex','Tax','Other'],'Account_Mapping.CostBehavior':['Fixed','Variable','NA'],'Account_Mapping.Traceability':['Direct','Indirect','NA'],'Budget.Group':['Revenue','COGS','Opex','Tax'],'Inflation_Indices.IndexType':['General','RawMaterial','Packaging','Energy','Wage'],'Hidden_Costs.CostType':Object.keys(HCT),'Hidden_Costs.Confidence':['High','Medium','Low'],'Hidden_Costs.Status':['Draft','Approved','Rejected'],'Decision_Events.DecisionLevel':['Executive','Manager','Team'],'Decision_Events.Corrected':['Yes','No'],'Survey_Responses.EvidenceQuality':['High','Medium','Low'],'Quality_Events.Type':['Return','Rework','Rejected','Expiry'],'Downtime.Type':['Planned','Unplanned']}}
+function manMsg(h,c){const el=$('#mMsg');if(el)el.innerHTML=`<div class="note ${c||''}">${h}</div>`}
+function manLog(action,sheet,key,user,before,after){
+ const ts=new Date().toISOString(),cl=o=>o?JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k])=>!['k','s','_src'].includes(k)))).slice(0,600):'';
+ return{k:'log|'+ts+'|'+Math.random().toString(36).slice(2,6),s:'log',action,sheet,key,user,ts,before:cl(before),after:cl(after)}}
+function manUser(){const u=($('#mUser').value||'').trim();if(!u){manMsg('نام ثبت‌کننده الزامی است (برای گزارش ممیزی).','bad');return null}try{localStorage.setItem('fm-user',u)}catch(e){}return u}
+function manSheet(s){MS.sheet=s;MS.edit=null;MS.vals={};MS.q='';MS.msg='';render()}
+function manCancel(){MS.edit=null;MS.vals={};render()}
+function manSearch(q){MS.q=q;render()}
+function manEdit(i){const r=ROWS.find(x=>x.k===MS.list[i]);if(!r)return;MS.edit=r.k;MS.vals=Object.fromEntries(SCHEMA[r.s].cols.map(c=>[c,r[c]==null?'':String(r[c])]));MS.msg='';render()}
+async function manSave(){
+ const s=MS.sheet,d=SCHEMA[s],user=manUser();if(!user)return;
+ const vals={},row={};
+ d.cols.forEach(c=>{const el=$('#mf_'+c);let t=el&&el.value!=null?String(el.value).trim():'';if(d.num.includes(c)||d.date.includes(c)||c==='Period')t=fa2en(t);vals[c]=t;row[c]=t===''?null:t});
+ MS.vals=vals;
+ const r=validateData({[s]:{rows:[row],hdr:d.cols}});
+ if(r.err.length)return manMsg(r.err.map(e=>esc(e.Problem)).join('<br>'),'bad');
+ const rec=r.ok[0];rec._src='manual';
+ const old=MS.edit?ROWS.find(x=>x.k===MS.edit):null,same=ROWS.find(x=>x.k===rec.k);
+ if(MS.edit){if(rec.k!==MS.edit&&same)return manMsg('کلید جدید با رکورد دیگری یکسان است؛ مقدار شناسه را تغییر دهید.','bad')}
+ else if(same&&rec.k!=='ctl')return manMsg('رکورد با همین کلید قبلاً ثبت شده است؛ آن را از جدول پایین ویرایش کنید.','bad');
+ const before=old||(rec.k==='ctl'?same:null),action=before?'edit':'add',warn=refWarn(s,rec,ROWS);
+ await tx('readwrite',st=>{if(old&&old.k!==rec.k)st.delete(old.k);st.put(rec);st.put(manLog(action,s,rec.k,user,before,rec))});
+ MS.edit=null;MS.msgc=warn.length?'warn':'good';
+ MS.msg=(action==='edit'?'رکورد ویرایش شد.':'رکورد ثبت شد؛ فرم برای رکورد بعدی با همان مقادیر باقی ماند.')+(warn.length?'<br>هشدار: '+warn.map(esc).join('؛ '):'');
+ if(action==='edit')MS.vals={};
+ await refresh();
+}
+async function manDel(i){
+ const user=manUser();if(!user)return;
+ const r=ROWS.find(x=>x.k===MS.list[i]);if(!r)return;
+ if(!confirm('این رکورد حذف شود؟ (حذف در گزارش ممیزی ثبت می‌شود)'))return;
+ await tx('readwrite',st=>{st.delete(r.k);st.put(manLog('delete',r.s,r.k,user,r,null))});
+ MS.edit=null;MS.msg='رکورد حذف شد و در گزارش ممیزی ثبت شد.';MS.msgc='warn';
+ await refresh();
+}
+function renderManual(v){
+ const s=MS.sheet,d=SCHEMA[s],msg=MS.msg,msgc=MS.msgc;MS.msg='';
+ let uname='';try{uname=localStorage.getItem('fm-user')||''}catch(e){}
+ const EN=manEnums(),dlv=c=>[...new Set(ROWS.map(r=>r[c]).filter(x=>x!==undefined&&x!==null&&x!==''))].slice(0,200);
+ const fld=c=>{
+  const val=MS.vals&&MS.vals[c]!=null?MS.vals[c]:'',req=!(d.opt||[]).includes(c),lab=`<label>${c}${req?' *':' (اختیاری)'}`,en=EN[s+'.'+c];
+  if(en)return`${lab}<select id="mf_${c}"><option value=""></option>${en.map(o=>`<option ${val===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(d.date.includes(c))return`${lab}<input id="mf_${c}" type="date" value="${esc(val)}"></label>`;
+  if(c==='Period')return`${lab}<input id="mf_${c}" type="month" value="${esc(val)}"></label>`;
+  if(d.num.includes(c))return`${lab}<input id="mf_${c}" inputmode="decimal" value="${esc(val)}"></label>`;
+  return`${lab}<input id="mf_${c}" list="dl_${c}" value="${esc(val)}"></label><datalist id="dl_${c}">${dlv(c).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`};
+ const mine=ROWS.filter(r=>r.s===s),q=(MS.q||'').toLowerCase(),shown=mine.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)).slice(0,100);
+ MS.list=shown.map(r=>r.k);
+ const nM=mine.filter(r=>r._src==='manual').length,nX=mine.filter(r=>r._src==='excel').length;
+ const logs=ROWS.filter(r=>r.s==='log'&&r.sheet===s).sort((a,b)=>a.ts<b.ts?1:-1).slice(0,15),AL={add:'ثبت',edit:'ویرایش',delete:'حذف'};
+ v.innerHTML=head()+(msg?`<div class="note ${msgc}">${msg}</div>`:'')+
+ `<div class="card noprint"><h3>ورود اطلاعات دستی (جایگزین یا مکمل فایل Excel)</h3>
+  <p><label>شیت <select onchange="manSheet(this.value)">${Object.keys(SCHEMA).map(k=>`<option ${k===s?'selected':''}>${k}</option>`).join('')}</select></label> <label>ثبت‌کننده * <input id="mUser" style="width:140px" value="${esc(uname)}"></label></p>
+  <p class="sub">${esc(DOC[s]||'')}</p>
+  ${MS.edit?`<div class="note">در حال ویرایش رکورد <span dir="ltr">${esc(MS.edit)}</span></div>`:''}
+  <div class="filters">${d.cols.map(fld).join('')}</div>
+  <p><button class="p" onclick="manSave()">${MS.edit?'ذخیره ویرایش':'ثبت رکورد'}</button> ${MS.edit?'<button onclick="manCancel()">انصراف</button>':''}</p><div id="mMsg"></div>
+  <p class="sub">* الزامی است. تاریخ‌ها میلادی و به‌صورت YYYY-MM-DD و ماه‌ها YYYY-MM هستند؛ ارقام فارسی پذیرفته می‌شوند. اعتبارسنجی همان اعتبارسنجی واردکردن Excel است و داده نامعتبر بی‌صدا اصلاح یا ذخیره نمی‌شود. رکورد تکراری (همان کلید منشأ) ثبت نمی‌شود. نبود مرجع، مثلاً ProductID تعریف‌نشده، فقط هشدار می‌دهد. هر ثبت، ویرایش و حذف در گزارش ممیزی می‌ماند.</p></div>
+  <div class="card wrap"><h3>رکوردهای شیت ${s} (${mine.length} رکورد؛ دستی ${nM}، Excel ${nX}، قدیمی/نامشخص ${mine.length-nM-nX})</h3>
+  <p class="noprint"><label>جستجو <input value="${esc(MS.q||'')}" onchange="manSearch(this.value)" style="width:180px"></label></p>
+  <table><thead><tr>${d.cols.map(c=>`<th>${c}</th>`).join('')}<th>منبع</th><th class="noprint"></th></tr></thead><tbody>${shown.map((r,i)=>`<tr>${d.cols.map(c=>`<td>${esc(r[c]??'')}</td>`).join('')}<td>${r._src==='manual'?'دستی':r._src==='excel'?'Excel':'—'}</td><td class="noprint"><button onclick="manEdit(${i})">ویرایش</button> <button onclick="manDel(${i})">حذف</button></td></tr>`).join('')||`<tr><td colspan="${d.cols.length+2}">رکوردی وجود ندارد</td></tr>`}</tbody></table>
+  <p class="sub">حداکثر ۱۰۰ رکورد نمایش داده می‌شود.</p></div>
+  <div class="card wrap"><h3>ممیزی تغییرات دستی این شیت (۱۵ مورد آخر)</h3><table><thead><tr><th>زمان</th><th>عملیات</th><th>کلید</th><th>ثبت‌کننده</th><th>قبل</th><th>بعد</th></tr></thead><tbody>${logs.map(r=>`<tr><td dir="ltr">${esc(r.ts.slice(0,16))}</td><td>${AL[r.action]||esc(r.action)}</td><td dir="ltr">${esc(r.key)}</td><td>${esc(r.user)}</td><td class="sub" dir="ltr">${esc(r.before)}</td><td class="sub" dir="ltr">${esc(r.after)}</td></tr>`).join('')||'<tr><td colspan="6">تغییر دستی ثبت نشده است</td></tr>'}</tbody></table></div>`;
+}
+
+/* FoodMind Analytics V12 — رابط کاربری، رندر تب‌ها و راه‌اندازی */
+const fmt=(v,u='')=>v===null||v===undefined?`<div class="v na">داده ندارد</div>`:`<div class="v">${new Intl.NumberFormat('en',{maximumFractionDigits:2}).format(v)}${u}</div>`;
+const pct=v=>v===null?null:v*100;
+const card=(t,v,u,src)=>`<div class="card"><h3>${t}</h3>${fmt(v,u)}<div class="sub">${src}</div></div>`;
+
+function renderNav(){$('#nav').innerHTML=TABS.map(([k,t])=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${t}</button>`).join('')}
+function go(k){cur=k;renderNav();render()}
+const KBW=()=>`<div class="note">برای تبدیل داده‌های پایه (هزینه محصول، موجودی، رخدادهای کیفیت) از ${esc(D.base)} به ${esc(D.rc)} نرخ پایان دوره در FX_Rates وجود ندارد؛ شاخص‌های وابسته محاسبه نشدند.</div>`;
+function head(){return `<div class="note">${esc(TABS.find(t=>t[0]===cur)[1])}</div>`+(D.kb===null?KBW():'')}
+function render(){
+ if(ch){ch.destroy();ch=null}chs.forEach(x=>x.destroy());chs=[];
+ const v=$('#view'),s=D.sales,p=D.prod,cu=D.rc?' '+esc(D.rc):'';
+ $('#ph').innerHTML=`<b>FoodMind Analytics ${VERSION}</b> — ${esc(D.ctl?.Company||'')} — ${esc(TABS.find(t=>t[0]===cur)[1])} — ${new Date().toLocaleDateString('fa-IR')} — نسخه تنظیمات ${D.set.ver} — ارز ${esc(D.rc||'')}`;
+ if(cur==='dash'){
+  const dd=dashData(),dc=dd.cur,dp=dd.prev,cu2=dc.rc?' '+esc(dc.rc):'',KP=dashKpis(dc),KPp=dp?Object.fromEntries(dashKpis(dp).map(x=>[x.id,x])):{};
+  const uniq=a=>[...new Set(a.filter(Boolean))].sort(),R0=ROWS,opt=(a,sel)=>a.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+  const groups=uniq(R0.filter(r=>r.s==='Products').map(r=>r.Group)),prodsL=uniq(R0.filter(r=>r.s==='Products'&&(!F.group||r.Group===F.group)).map(r=>r.ProductID)),lines=uniq(R0.filter(r=>r.s==='Production_Batches'||r.s==='Downtime').map(r=>r.LineID)),facs=uniq(R0.filter(r=>FSH.includes(r.s)).map(r=>r.Factory));
+  const act=F.factory||F.line||F.group||F.product,noF=F.factory?ROWS.filter(r=>FSH.includes(r.s)&&!r.Factory).length:0,fmtK=k=>k.v===null||k.v===undefined?'<div class="v na">داده ندارد</div>':k.u==='pct'?`<div class="v">${(k.v*100).toFixed(1)}٪</div>`:`<div class="v">${Math.round(k.v).toLocaleString('en')}${cu2}</div>`;
+  const cmpH=k=>{if(!dp||k.snap)return k.snap?'<div class="sub">وضعیت لحظه‌ای؛ مقایسه دوره ندارد</div>':'';const pk=KPp[k.id],c=pk?cmpVal(k.v,pk.v,k.u==='pct'):null;if(!c)return'<div class="sub">مقایسه: داده دوره قبل موجود نیست</div>';const good=k.good===0?'':(c.d>0)===(k.good>0)?'good':'bad';return`<div class="sub ${good}">${c.d>0?'▲':'▼'} ${Math.abs(c.d).toFixed(1)} ${c.u} نسبت به دوره قبل</div>`};
+  const qc=q=>q[0]==='کامل'?'good':q[0]==='جزئی'?'warn':'bad',mu=(...a)=>uniq(a.flat()),cl=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),mkc=(id,cfg)=>{const el=$('#'+id);if(window.Chart&&el)chs.push(new Chart(el,cfg))},ln=(label,data,color,extra)=>({label,data,borderColor:color,backgroundColor:color,tension:.2,spanGaps:false,...(extra||{})});
+  const box=(t,tab,body)=>`<div class="card"><h3>${t} <button class="noprint" style="float:left;font-size:11px;padding:0 8px" onclick="go('${tab}')">جزئیات ←</button></h3>${body}</div>`;
+  const hasM=Object.keys(dc.months).length||dc.fin.mon.length,pg=dc.fin.pg,pt=dc.pro.trend,ln2=dc.pro.line,fa=dc.fin.fac,hb=dc.hc.byMonth,ledr=dc.fin.led;
+  v.innerHTML=(D.kb===null?KBW():'')+`<div class="card noprint"><div class="filters">
+  <label>شرکت<select disabled><option>${esc(D.ctl?D.ctl.Company:'—')}</option></select></label>
+  <label>کارخانه<select onchange="setF('factory',this.value)"><option value="">همه</option>${opt(facs,F.factory)}</select></label>
+  <label>گروه محصول<select onchange="setF('group',this.value)"><option value="">همه</option>${opt(groups,F.group)}</select></label>
+  <label>محصول<select onchange="setF('product',this.value)"><option value="">همه</option>${opt(prodsL,F.product)}</select></label>
+  <label>خط تولید<select onchange="setF('line',this.value)"><option value="">همه</option>${opt(lines,F.line)}</select></label>
+  <label>از ماه<input type="month" value="${dd.from||''}" onchange="setF('from',this.value)"></label>
+  <label>تا ماه<input type="month" value="${dd.to||''}" onchange="setF('to',this.value)"></label>
+  <label>ارز گزارشگری<select onchange="setRc(this.value)">${opt(D.curs,D.rc)}</select></label>
+  <label>سناریوی مالی<select onchange="setF('scn',this.value)">${[['base','پایه'],['opt','خوش‌بینانه'],['pes','بدبینانه']].map(([k,t])=>`<option value="${k}" ${F.scn===k?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label>&nbsp;<button onclick="resetF()">بازنشانی فیلترها</button></label></div>
+  <p class="sub">بازه گزارش: ${dd.from?esc(dd.from)+' تا '+esc(dd.to):'کل داده'}${dd.pr?` · دوره قبل برای مقایسه: ${esc(dd.pr.from)} تا ${esc(dd.pr.to)}`:' · بدون بازه کامل، مقایسه دوره قبل نمایش داده نمی‌شود'}${F.from||F.to?'':' (پیش‌فرض: دوره Control)'}. ارز گزارشگری روی همه تب‌ها اثر دارد.</p>
+  ${act?`<p class="sub warn">محدوده فیلترها: کارخانه روی دفتر کل، فروش، تولید، توقف، موجودی، کیفیت، هزینه‌های پنهان و منابع انسانی اعمال می‌شود (پرسش‌نامه و رخدادهای تصمیم ستون کارخانه ندارند)؛ خط فقط روی تولید و توقف؛ گروه و محصول روی فروش، تولید، موجودی و کیفیت، نه روی دفتر کل، هزینه‌های پنهان و منابع انسانی.${noF?` ${noF} ردیف بدون Factory با فیلتر کارخانه کنار گذاشته شد.`:''}</p>`:''}</div>
+  ${!D.ctl?'<div class="note">هنوز داده‌ای ثبت نشده است. قالب Excel را دانلود، تکمیل و وارد کنید. هیچ داده نمایشی نشان داده نمی‌شود.</div>':''}
+  <div class="grid">${KP.map(k=>`<div class="card clk" onclick="go('${k.tab}')" title="مشاهده جزئیات"><h3>${k.t}</h3>${fmtK(k)}${cmpH(k)}<div class="sub">${esc(k.src)}</div><div class="sub ${qc(k.q)}">کیفیت داده: ${k.q[0]}${k.q[1]?' — '+esc(k.q[1]):''}</div></div>`).join('')}</div>
+  ${box('روند فروش، سود ناخالص و سود عملیاتی','fin',hasM?'<canvas id="c1"></canvas>':'<p class="sub">داده‌ای وجود ندارد</p>')}
+  ${box('روند حاشیه سود','fin',hasM?'<canvas id="c2"></canvas>':'<p class="sub">داده‌ای وجود ندارد</p>')}
+  ${box('سودآوری گروه‌های محصول','prd',pg.length?'<canvas id="c3"></canvas>':'<p class="sub">داده‌ای وجود ندارد</p>')}
+  ${box('روند بازده مواد و ضایعات','prod',pt.length?'<canvas id="c4"></canvas>':'<p class="sub">داده‌ای وجود ندارد</p>')}
+  ${box('توزیع هزینه‌ها (دفتر کل)','fin',ledr&&ledr.cogs!==null?'<canvas id="c5"></canvas>':'<p class="sub">داده‌ای وجود ندارد</p>')}
+  ${box('مقایسه خطوط (OEE) و کارخانه‌ها (حاشیه سود ناخالص)','prod',(ln2.length||fa.length)?'<canvas id="c6a"></canvas><canvas id="c6b"></canvas>':'<p class="sub">داده‌ای وجود ندارد</p>')}
+  ${box('روند هزینه‌های پنهان به تفکیک نوع','hid',Object.keys(hb).length?'<canvas id="c7"></canvas>':'<p class="sub">رخداد تأییدشده‌ای وجود ندارد</p>')}
+  ${box('واقعی، بودجه و پیش‌بینی (فروش)','fc','<canvas id="c8"></canvas><p class="sub">پیش‌بینی از کل داده و فرض‌های تب پیش‌بینی است، نه از فیلترها؛ «واقعی» دفتر کل است و در نبود آن فروش شیت Sales. برچسب پیش‌بینی: '+(D.fc.useStat?'آماری':'مبتنی بر فرض')+'.</p>')}`;
+  const ms=mu(Object.keys(dc.months),dc.fin.mon.map(x=>x.k)),led=Object.fromEntries(dc.fin.mon.map(x=>[x.k,x]));
+  mkc('c1',{type:'line',data:{labels:ms,datasets:[ln('فروش خالص',ms.map(k=>dc.months[k]?dc.months[k].ns:null),cl('--pri')),ln('سود ناخالص',ms.map(k=>dc.months[k]?dc.months[k].ns-dc.months[k].cogs:null),cl('--ok')),ln('سود عملیاتی (دفتر کل)',ms.map(k=>led[k]?E.sub(E.sub(led[k].rev,led[k].cogs),led[k].opex):null),cl('--warn'))]},options:{responsive:true,animation:false}});
+  mkc('c2',{type:'line',data:{labels:ms,datasets:[ln('حاشیه ناخالص Sales (٪)',ms.map(k=>dc.months[k]&&dc.months[k].ns>0?(dc.months[k].ns-dc.months[k].cogs)/dc.months[k].ns*100:null),cl('--pri')),ln('حاشیه ناخالص دفتر کل (٪)',ms.map(k=>led[k]&&led[k].rev>0?(led[k].rev-led[k].cogs)/led[k].rev*100:null),cl('--ok'))]},options:{responsive:true,animation:false}});
+  mkc('c3',{type:'bar',data:{labels:pg.map(x=>x.g),datasets:[{label:'٪ حاشیه مشارکت',data:pg.map(x=>x.cmr===null?null:x.cmr*100),backgroundColor:cl('--pri')},{label:'٪ سود ناخالص',data:pg.map(x=>x.gm===null?null:x.gm*100),backgroundColor:cl('--ok')}]},options:{responsive:true,animation:false}});
+  mkc('c4',{type:'line',data:{labels:pt.map(x=>x.k),datasets:[ln('بازده مواد (٪)',pt.map(x=>x.y===null?null:x.y*100),cl('--ok')),ln('نرخ ضایعات (٪)',pt.map(x=>x.w===null?null:x.w*100),cl('--bad'))]},options:{responsive:true,animation:false}});
+  if(ledr)mkc('c5',{type:'bar',data:{labels:['بهای تمام‌شده','هزینه عملیاتی','مالیات'],datasets:[{label:'مبلغ',data:[ledr.cogs,ledr.opex,ledr.tax],backgroundColor:[cl('--pri'),cl('--warn'),cl('--mut')]}]},options:{indexAxis:'y',responsive:true,animation:false,plugins:{legend:{display:false}}}});
+  mkc('c6a',{type:'bar',data:{labels:ln2.map(x=>x.k),datasets:[{label:'OEE خطوط (٪)',data:ln2.map(x=>x.oee===null?null:x.oee*100),backgroundColor:cl('--pri')}]},options:{responsive:true,animation:false}});
+  mkc('c6b',{type:'bar',data:{labels:fa.map(x=>x.k),datasets:[{label:'حاشیه سود ناخالص کارخانه (٪)',data:fa.map(x=>x.gm===null?null:x.gm*100),backgroundColor:cl('--ok')}]},options:{responsive:true,animation:false}});
+  const hm=Object.keys(hb).sort(),ht=[...new Set(hm.flatMap(m=>Object.keys(hb[m])))];
+  mkc('c7',{type:'bar',data:{labels:hm,datasets:ht.map((t,i)=>({label:HCT[t],data:hm.map(m=>hb[m][t]||0),backgroundColor:`hsl(${i*47%360} 55% 50%)`}))},options:{responsive:true,animation:false,scales:{x:{stacked:true},y:{stacked:true}}}});
+  const X=D.fc,fr=X.res[F.scn],lm=X.run.length?X.run[X.run.length-1]:(D.ctl?D.ctl.PeriodEnd.slice(0,7):new Date().toISOString().slice(0,7)),fm=fr&&fr.ok?fr.rev.map((_,i)=>addM(lm,i+1)):[],bm=Object.fromEntries(dc.fin.budM.map(x=>[x.k,x.v]));
+  const l8=mu(dc.fin.mon.length?dc.fin.mon.map(x=>x.k):Object.keys(dc.months),Object.keys(bm),fm),act8=dc.fin.mon.length?Object.fromEntries(dc.fin.mon.map(x=>[x.k,x.rev])):Object.fromEntries(Object.entries(dc.months).map(([k,o])=>[k,o.ns]));
+  mkc('c8',{type:'line',data:{labels:l8,datasets:[ln('واقعی',l8.map(k=>act8[k]??null),cl('--tx')),ln('بودجه',l8.map(k=>bm[k]??null),cl('--warn'),{borderDash:[4,3]}),ln('پیش‌بینی',l8.map(k=>{const i=fm.indexOf(k);return i>=0?fr.rev[i]:null}),cl('--pri'),{borderDash:[6,4]})]},options:{responsive:true,animation:false}});
+ }else if(cur==='fin'){
+  const F=D.fin,l=F.led,c=D.cfgAll,f=x=>x===null||x===undefined?'—':Math.round(x).toLocaleString('en'),pc=x=>x===null||x===undefined?'—':(x*100).toFixed(1)+'٪';
+  v.innerHTML=head()+(l?'':'<div class="note">دفتر کل (Financials) و نگاشت حساب (Account_Mapping) هنوز وارد نشده است؛ شاخص‌های دفتر کل محاسبه نمی‌شوند.</div>')+
+  `<div class="note noprint">سطح اهمیت مغایرت: ${D.set.mat!=null?D.set.mat+'٪ (نسخه تنظیمات '+D.set.ver+')':'تعریف نشده؛ در تب تنظیمات تعریف کنید تا مغایرت‌ها علامت‌گذاری شوند.'}</div>`+
+  (F.unm.length?`<div class="note">${F.unm.length} کد حساب بدون نگاشت (${F.unm.reduce((u,x)=>u+x.n,0)} سطر) در محاسبات نیامده است: ${esc(F.unm.slice(0,8).map(x=>x.code).join('، '))}</div>`:'')+
+  `<div class="grid">${card('فروش (دفتر کل)',l&&l.rev,cu,'گروه Revenue')}${card('بهای تمام‌شده',l&&l.cogs,cu,'گروه COGS')}${card('سود ناخالص',l&&l.gp,cu,'فروش − بهای تمام‌شده')}${card('حاشیه سود ناخالص',l&&pct(l.gm),'٪','سود ناخالص / فروش')}${card('هزینه‌های عملیاتی',l&&l.opex,cu,'گروه Opex')}${card('سود عملیاتی',l&&l.op,cu,'سود ناخالص − هزینه عملیاتی')}${card('حاشیه سود عملیاتی',l&&pct(l.om),'٪','سود عملیاتی / فروش')}${card('مالیات',l&&l.tax,cu,'گروه Tax')}${card('سود پس از مالیات',l&&l.net,cu,'سود عملیاتی − مالیات')}</div>
+  <div class="card wrap"><h3>مغایرت فروش دفتر کل با شیت Sales</h3><table><thead><tr><th>ماه</th><th>دفتر کل</th><th>Sales</th><th>اختلاف</th><th>٪</th><th>وضعیت</th></tr></thead><tbody>${F.rec.map(x=>`<tr><td>${x.k}</td><td>${f(x.l)}</td><td>${f(x.sl)}</td><td>${f(x.df)}</td><td>${pc(x.pc)}</td><td class="bad">${D.set.mat!=null&&x.pc!==null&&Math.abs(x.pc)*100>D.set.mat?'مغایرت':''}</td></tr>`).join('')||'<tr><td colspan="6">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>ساختار هزینه (گروه / رفتار / قابلیت ردیابی)</h3><table><thead><tr><th>گروه</th><th>ثابت/متغیر</th><th>مستقیم/غیرمستقیم</th><th>مبلغ</th></tr></thead><tbody>${F.beh.map(x=>`<tr><td>${GL[x.g]}</td><td>${esc(x.b)}</td><td>${esc(x.t)}</td><td>${f(x.amt)}</td></tr>`).join('')||'<tr><td colspan="4">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>سودآوری کارخانه‌ها (دفتر کل)</h3><table><thead><tr><th>کارخانه</th><th>فروش</th><th>بهای تمام‌شده</th><th>سود ناخالص</th><th>حاشیه</th></tr></thead><tbody>${F.fac.map(x=>`<tr><td>${esc(x.k)}</td><td>${f(x.rev)}</td><td>${f(x.cogs)}</td><td>${f(x.gp)}</td><td>${pc(x.gm)}</td></tr>`).join('')||'<tr><td colspan="5">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>سودآوری گروه محصول (Sales + Products)</h3><table><thead><tr><th>گروه</th><th>فروش خالص</th><th>حاشیه مشارکت</th><th>٪ مشارکت</th><th>٪ سود ناخالص</th></tr></thead><tbody>${F.pg.map(x=>`<tr><td>${esc(x.g)}</td><td>${f(x.ns)}</td><td>${f(x.cm)}</td><td>${pc(x.cmr)}</td><td>${pc(x.gm)}</td></tr>`).join('')||'<tr><td colspan="5">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>واقعی در برابر بودجه (فقط دوره‌های دارای بودجه و دفتر کل)</h3><table><thead><tr><th>گروه</th><th>بودجه</th><th>واقعی</th><th>انحراف</th><th>٪</th><th>دوره‌ها</th><th>بدون دفتر کل</th></tr></thead><tbody>${F.bud.map(x=>`<tr><td>${GL[x.g]}</td><td>${f(x.bd)}</td><td>${f(x.ac)}</td><td>${f(x.vr)}</td><td>${pc(x.vp)}</td><td>${x.n}</td><td>${x.miss}</td></tr>`).join('')||'<tr><td colspan="7">بودجه‌ای وارد نشده است</td></tr>'}</tbody></table></div>
+  <div class="card"><h3>ترکیب هر شاخص (حساب‌های تشکیل‌دهنده)</h3>${Object.entries(F.comp).map(([g,a])=>`<p><b>${GL[g]}</b>: ${a.map(([k,x])=>esc(k)+' = '+f(x)).join(' ، ')}</p>`).join('')||'<p class="sub">داده‌ای وجود ندارد</p>'}</div>
+  <p class="sub">مبالغ دفتر کل به ارز پایه ثبت و با نرخ پایان دوره به ارز گزارشگری تبدیل می‌شوند. هیچ حسابی بدون نگاشت وارد محاسبه نمی‌شود. تراز آزمایشی، مالیات‌بندی تفصیلی و تعریف قابل‌ویرایش سود در V12.</p>`;
+ }else if(cur==='prod'){
+  const R=D.pro,c=D.cfgAll,a=R.all,qd=R.qd,f=(x,d=0)=>x===null||x===undefined?'—':x.toLocaleString('en',{maximumFractionDigits:d}),pc=x=>x===null||x===undefined?'—':(x*100).toFixed(1)+'٪';
+  const oeeT=(t,L)=>`<div class="card wrap"><h3>${t}</h3><table><thead><tr><th>مورد</th><th>بچ</th><th>دسترس‌پذیری</th><th>عملکرد</th><th>کیفیت</th><th>OEE</th><th>ضایعات</th><th>بازده</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.k)}</td><td>${x.n}</td><td>${pc(x.avail)}</td><td>${pc(x.perf)}</td><td>${pc(x.qual)}</td><td>${pc(x.oee)}</td><td>${pc(x.waste)}</td><td>${pc(x.yield)}</td></tr>`).join('')||'<tr><td colspan="8">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>`;
+  const tm=R.dt.causes.reduce((u,x)=>u+x.min,0);let cum=0;
+  v.innerHTML=head()+(a?'':'<div class="note">بچ تولید (Production_Batches) هنوز وارد نشده است.</div>')+(a&&a.waste!==null&&D.set.waste_alert!==null&&a.waste*100>Number(D.set.waste_alert)?`<div class="note"><b class="bad">هشدار ضایعات:</b> نرخ ${(a.waste*100).toFixed(1)}٪ از آستانه ${D.set.waste_alert}٪ (تنظیمات نسخه ${D.set.ver}) بیشتر است.</div>`:'')+
+  `<div class="grid">${card('تولید واقعی',a&&a.total,'','Σ تعداد کل')}${card('برنامه‌ریزی‌شده',qd&&qd.planned,'','Production_Details')}${card('محصول سالم',a&&a.good,'','')}${card('نرخ رد کیفی',qd&&pct(qd.rejectRate),'٪','رد / تولید کل')}${card('نرخ دوباره‌کاری',qd&&pct(qd.reworkRate),'٪','دوباره‌کاری / تولید کل')}${card('بازده مواد',a&&pct(a.yield),'٪','سالم / ورودی')}${card('نرخ ضایعات',a&&pct(a.waste),'٪','ضایعات / ورودی')}${card('دسترس‌پذیری',a&&pct(a.avail),'٪','')}${card('عملکرد سرعت',a&&pct(a.perf),'٪','')}${card('کیفیت',a&&pct(a.qual),'٪','')}${card('OEE',a&&pct(a.oee),'٪','A × P × Q')}${card('توقف برنامه‌ریزی‌شده',R.dt.pl,' دقیقه','شیت Downtime')}${card('توقف غیرمنتظره',R.dt.un,' دقیقه','شیت Downtime')}${card('هزینه توقف خط',R.dt.cost,cu,'دقیقه ÷ چرخه ایده‌آل × مارجین مشارکت واحد')}${card('هزینه انحراف مصرف مواد',R.bom.total,cu,'(واقعی − استاندارد) × بهای مرجع')}</div>
+  ${R.dt.noCost?`<div class="note">${R.dt.noCost} توقف غیرمنتظره بدون مارجین مشارکت محصول (نبود فروش یا هزینه محصول) از هزینه کنار گذاشته شد.</div>`:''}${R.bom.miss?`<div class="note">${R.bom.miss} ردیف مصرف بدون بچ، جزئیات بچ یا BOM معتبر از انحراف کنار گذاشته شد.</div>`:''}
+  <div class="card"><h3>روند ماهانه بازده مواد</h3><canvas id="c"></canvas></div>
+  ${oeeT('مقایسه خطوط',R.line)}${oeeT('مقایسه شیفت‌ها',R.shift)}${oeeT('به تفکیک محصول (ضایعات و بازده)',R.prodW)}
+  <div class="card wrap"><h3>علل توقف (پارتو بر اساس دقیقه)</h3><table><thead><tr><th>علت</th><th>تعداد</th><th>دقیقه</th><th>تجمعی</th><th>هزینه</th></tr></thead><tbody>${R.dt.causes.map(x=>{cum+=x.min;return`<tr><td>${esc(x.k)}</td><td>${x.n}</td><td>${f(x.min)}</td><td>${tm?(cum/tm*100).toFixed(0)+'٪':'—'}</td><td>${f(x.cost)}</td></tr>`}).join('')||'<tr><td colspan="5">داده‌ای وجود ندارد</td></tr>'}</tbody></table><p class="sub">هزینه فقط برای توقف غیرمنتظره و با فرض ظرفیت گلوگاهی است؛ در غیر این صورت هزینه واقعی کمتر است.</p></div>
+  <div class="card wrap"><h3>تطبیق توقف غیرمنتظره: بچ‌ها در برابر رویدادها</h3><table><thead><tr><th>خط</th><th>بچ‌ها (دقیقه)</th><th>Downtime (دقیقه)</th><th>اختلاف</th></tr></thead><tbody>${R.dt.lines.map(x=>`<tr><td>${esc(x.l)}</td><td>${f(x.b)}</td><td>${f(x.e)}</td><td class="${x.b!==x.e?'warn':''}">${f(x.b-x.e)}</td></tr>`).join('')||'<tr><td colspan="4">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>بچ‌های دارای بیشترین ضایعات</h3><table><thead><tr><th>بچ</th><th>محصول</th><th>ضایعات</th><th>نرخ</th></tr></thead><tbody>${R.top.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.prod||'—')}</td><td>${f(x.w)}</td><td>${pc(x.rate)}</td></tr>`).join('')||'<tr><td colspan="4">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>مصرف واقعی در برابر استاندارد BOM</h3><table><thead><tr><th>ماده</th><th>استاندارد</th><th>واقعی</th><th>انحراف مقدار</th><th>هزینه انحراف</th></tr></thead><tbody>${R.bom.by.map(x=>`<tr><td>${esc(x.m)}</td><td>${f(x.std,1)}</td><td>${f(x.act,1)}</td><td>${f(x.act-x.std,1)}</td><td>${f(x.cost)}</td></tr>`).join('')||'<tr><td colspan="5">داده‌ای وجود ندارد</td></tr>'}</tbody></table><p class="sub">استاندارد = مقدار هر واحد × محصول سالم همان بچ؛ نسخه BOM بر اساس آخرین ValidFrom تا تاریخ بچ انتخاب می‌شود.</p></div>
+  <div class="card noprint"><h3>سناریوی کاهش ضایعات (مبتنی بر فرض)</h3><p><label>هدف نرخ ضایعات (٪) <input id="wt" type="number" min="0" max="100" step="0.1" value="${c.wTarget!=null?c.wTarget:''}" style="width:80px"></label> <label>ارزش هر واحد ضایعات (ارز پایه) <input id="wu" type="number" min="0" value="${c.wUnit!=null?c.wUnit:''}" style="width:100px"></label> <button onclick="saveProd()">محاسبه</button></p>${R.scen?`<p>نرخ فعلی ${pc(R.scen.cur)}؛ کاهش ممکن ${f(R.scen.saveQty,1)} واحد؛ صرفه‌جویی تقریبی <b>${f(R.scen.cost)}</b>${cu}</p><p class="sub">این عدد پیش‌بینی نیست؛ نتیجه مستقیم دو فرض بالاست.</p>`:'<p class="sub">با وارد کردن هدف و ارزش هر واحد، سناریو محاسبه می‌شود.</p>'}</div>`;
+  const ys=R.trend.filter(x=>x.y!==null);
+  if(ys.length&&window.Chart){const cs=getComputedStyle(document.documentElement);ch=new Chart($('#c'),{type:'line',data:{labels:ys.map(x=>x.k),datasets:[{label:'بازده مواد (٪)',data:ys.map(x=>x.y*100),borderColor:cs.getPropertyValue('--ok').trim(),tension:.2}]},options:{responsive:true,animation:false}})}
+ }else if(cur==='set'){
+  const T=D.set,t=selfTest(),okc=t.filter(x=>x[1]).length,fv=x=>x===null||x===undefined?'—':(typeof x==='number'?Math.round(x*1000)/1000:esc(x));
+  let uname='';try{uname=localStorage.getItem('fm-user')||''}catch(e){}
+  const run=T.runs.find(r=>r.id===selRun)||T.runs[0],snap=kpiSnap(D),rec=run?Object.fromEntries(run.kpis.map(x=>[x[0],x[2]])):{};
+  const chg=r=>[r.settingsVer!==T.ver?'تنظیمات':'',r.cfgFp!==T.cfgFp?'فرض‌ها':'',r.fp!==T.fp?'داده':'',r.code!==VERSION?'کد':''].filter(Boolean);
+  const inp=([k,l,ty,u,d])=>{const r=T.cur[k],val=r?r.value:(k==='materiality_pct'&&D.cfgAll.mat!=null?D.cfgAll.mat:'');
+   const el=ty==='enum'?`<select id="st_${k}"><option value=""></option>${['High','Medium','Low'].map(o=>`<option ${val===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="st_${k}" type="${ty==='num'?'number':'text'}" step="any" style="width:110px" value="${esc(val)}">`;
+   return`<tr><td>${l}<div class="sub">${d}</div></td><td>${el}</td><td>${u}</td><td class="sub">${r?`${esc(r.validFrom)} · ${esc(r.user)} · نسخه ${r.ver}`:'تعریف نشده'}</td></tr>`};
+  v.innerHTML=head()+`<div class="card"><h3>نسخه‌ها و ممیزی</h3><p>نسخه مدل/کد: <b>${VERSION}</b> · نسخه تنظیمات: <b>${T.ver}</b> · دوره داده: ${D.ctl?esc(D.ctl.PeriodStart)+' تا '+esc(D.ctl.PeriodEnd):'—'} · ارز گزارشگری: ${esc(D.rc||'—')}</p><p>اثر انگشت داده: <span dir="ltr">${esc(T.fp)}</span> · زمان محاسبه: <span dir="ltr">${new Date().toISOString()}</span></p><p class="sub">هشدار: داده‌ها فقط در IndexedDB همین مرورگر ذخیره می‌شوند و پاک‌کردن داده مرورگر آن‌ها را حذف می‌کند؛ از خروجی Excel نسخه پشتیبان بگیرید. برای استفاده سازمانی، نسخه سروری با احراز هویت، نقش‌ها، پشتیبان‌گیری و ثبت ممیزی لازم است.</p></div>
+  <div class="card noprint"><h3>تنظیمات قابل‌ویرایش (هر تغییر یک نسخه جدید می‌سازد)</h3><div class="wrap"><table><thead><tr><th>تنظیم</th><th>مقدار</th><th>واحد</th><th>آخرین تغییر</th></tr></thead><tbody>${SETDEF.map(inp).join('')}</tbody></table></div>
+  <p><label>تغییردهنده <input id="sUser" style="width:130px" value="${esc(uname)}"></label> <label>تاریخ اعتبار <input id="sFrom" type="date" value="${new Date().toISOString().slice(0,10)}"></label> <label>منبع / دلیل <input id="sSrc" style="width:200px"></label> <button class="p" onclick="saveSet()">ثبت نسخه جدید</button></p><p class="sub">تاریخچه حذف یا بازنویسی نمی‌شود. فقط تنظیماتی که واقعاً در محاسبات اثر دارند قابل‌ویرایش‌اند؛ تعریف‌های ثابت در پایین فهرست شده‌اند.</p></div>
+  <div class="card wrap"><h3>تاریخچه تنظیمات</h3><table><thead><tr><th>نسخه</th><th>تنظیم</th><th>مقدار</th><th>واحد</th><th>تاریخ اعتبار</th><th>منبع / دلیل</th><th>تغییردهنده</th><th>زمان</th></tr></thead><tbody>${T.hist.map(r=>`<tr><td>${r.ver}</td><td>${esc(r.label||r.key)}</td><td>${r.value===''?'(حذف مقدار)':esc(r.value)}</td><td>${esc(r.unit)}</td><td>${esc(r.validFrom)}</td><td>${esc(r.source)}</td><td>${esc(r.user)}</td><td dir="ltr">${esc(r.ts.slice(0,16))}</td></tr>`).join('')||'<tr><td colspan="8">هنوز تغییری ثبت نشده است</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>اجراهای ثبت‌شده مدل</h3><p class="noprint"><button onclick="saveRun()">ثبت اجرای فعلی</button></p><table><thead><tr><th>شناسه</th><th>زمان</th><th>کد</th><th>نسخه تنظیمات</th><th>دوره</th><th>تغییر نسبت به الان</th></tr></thead><tbody>${T.runs.map(r=>{const c=chg(r);return`<tr><td>${esc(r.id)}</td><td dir="ltr">${esc(r.ts.slice(0,16))}</td><td>${esc(r.code)}</td><td>${r.settingsVer}</td><td>${esc(r.period)}</td><td class="${c.length?'warn':'good'}">${c.length?esc(c.join('، ')):'بدون تغییر'}</td></tr>`}).join('')||'<tr><td colspan="6">اجرایی ثبت نشده است</td></tr>'}</tbody></table>
+  ${run?`<p class="noprint">مقایسه با اجرای: <select onchange="selRun=this.value;render()">${T.runs.map(r=>`<option value="${esc(r.id)}" ${r.id===run.id?'selected':''}>${esc(r.id)}</option>`).join('')}</select></p><table><thead><tr><th>شاخص</th><th>ثبت‌شده</th><th>فعلی</th><th>اختلاف</th></tr></thead><tbody>${snap.map(([k,l,cv])=>{const rv=rec[k],df=typeof cv==='number'&&typeof rv==='number'?cv-rv:null;return`<tr><td>${l}</td><td>${fv(rv)}</td><td>${fv(cv)}</td><td class="${df!==null&&Math.abs(df)>1e-9?'bad':''}">${df===null?(rv===cv?'—':'تغییر وضعیت داده'):fv(df)}</td></tr>`}).join('')}</tbody></table><p class="sub">اختلاف نتیجه ثبت‌شده با فعلی با تغییر تنظیمات، فرض‌ها، داده یا کد توضیح داده می‌شود؛ هیچ نتیجه گذشته‌ای بی‌ردپا عوض نمی‌شود.</p>`:''}</div>
+  <div class="card wrap"><h3>تعریف‌های ثابت در این نسخه</h3><table><tbody>${DEFS.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>آزمون خودکار فرمول‌ها: <span class="${okc===t.length?'good':'bad'}">${okc}/${t.length}</span></h3><table><tbody>${t.map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[1]?'good':'bad'}">${x[1]?'موفق':'ناموفق'}</td></tr>`).join('')}</tbody></table></div>`;
+ }else if(cur==='man'){
+  renderManual(v);
+ }else if(cur==='fc'){
+  const X=D.fc,c=X.cfg,f=x=>x===null||x===undefined?'—':Math.round(x).toLocaleString('en'),NM={units:'فروش ماهانه پایه',price:'قیمت خالص',varUnit:'هزینه متغیر واحد',fixed:'هزینه ثابت'};
+  const val=(o,k)=>o&&o[k]!=null?o[k]:'',SN={base:'پایه',opt:'خوش‌بینانه',pes:'بدبینانه'};
+  const lab=X.useStat?`پیش‌بینی آماری (روش ${esc({naive:'ساده',ma3:'میانگین متحرک ۳ ماهه',trend:'روند خطی'}[X.st.method])})`:'سناریوی مبتنی بر فرض — پیش‌بینی آماری معتبر نیست';
+  const hint=k=>X.defs[k]!=null?`placeholder="${Math.round(X.defs[k]*100)/100}"`:'';
+  v.innerHTML=head()+`<div class="note">${lab}. تاریخچه پیوسته فروش: ${X.run.length} ماه (آماری حداقل ۶ ماه). پیش‌بینی‌ها از نتایج واقعی گذشته جدا هستند و ضمانت نیستند.</div>
+  <div class="card noprint"><h3>تنظیمات و فرض‌ها</h3><p><label>افق <select id="fcH">${[3,6,12,24].map(h=>`<option ${h===X.FH?'selected':''}>${h}</option>`).join('')}</select> ماه</label> <label>روش <select id="fcM"><option value="auto" ${c.method!=='manual'?'selected':''}>خودکار (آماری در صورت کفایت داده)</option><option value="manual" ${c.method==='manual'?'selected':''}>فقط فرض دستی</option></select></label></p>
+  <div class="wrap"><table><thead><tr><th>فرض سناریو</th><th>پایه</th><th>خوش‌بینانه</th><th>بدبینانه</th></tr></thead><tbody>${SCF.map(([k,t])=>`<tr><td>${t}${k==='wasteCur'&&X.wcur!==null?` <span class="sub">(از داده: ${X.wcur.toFixed(1)})</span>`:''}</td>${['base','opt','pes'].map(s=>`<td><input id="fc_${s}_${k}" type="number" step="any" style="width:90px" value="${val((c.sc||{})[s],k)}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p>${CMF.map(([k,t])=>`<label>${t} <input id="fcc_${k}" type="number" step="any" style="width:90px" value="${val(c.common,k)}"></label>`).join(' ')}</p>
+  <p class="sub">مقادیر پایه (خالی = محاسبه از داده):</p><p>${MNF.map(([k,t])=>`<label>${t} <input id="fcm_${k}" type="number" step="any" style="width:90px" ${hint(k)} value="${val(c.man,k)}"></label>`).join(' ')}</p><button class="p" onclick="saveFc()">ذخیره و محاسبه</button></div>
+  ${X.res.base.ok?'':`<div class="note">برای محاسبه، این ورودی‌ها لازم است: ${X.res.base.miss.map(k=>NM[k]).join('، ')}. داده تاریخی کافی نیست؛ مقدار دستی وارد کنید.</div>`}
+  <div class="card wrap"><h3>نتایج افق ${X.FH} ماهه</h3><table><thead><tr><th>شاخص</th>${['base','opt','pes'].map(s=>`<th>${SN[s]}</th>`).join('')}</tr></thead><tbody>${[['فروش','rev'],['سود ناخالص','gp'],['سود عملیاتی','op'],['سود پس از مالیات (NOPAT)','pat'],['جریان نقدی آزاد (FCFF)','fcf'],['تغییر سرمایه در گردش','dnwc'],['سود اقتصادی (EVA)','eva']].map(([t,k])=>`<tr><td>${t}</td>${['base','opt','pes'].map(s=>`<td>${X.res[s].ok?f(X.res[s].tot[k]):'—'}</td>`).join('')}</tr>`).join('')}<tr><td>نقطه سربه‌سر (واحد در ماه)</td>${['base','opt','pes'].map(s=>`<td>${X.res[s].ok?f(X.res[s].be):'—'}</td>`).join('')}</tr></tbody></table><p class="sub">${X.res.opt&&JSON.stringify((c.sc||{}).opt||{})==='{}'?'سناریوهای خوش‌بینانه و بدبینانه هنوز فرض مستقل ندارند و با پایه برابرند. ':''}«—» یعنی ورودی لازم (مثل نرخ مالیات، WACC، CapEx، استهلاک یا سرمایه در گردش) وارد نشده است. ${X.sg!==null&&X.res.base.ok?`محدوده تقریبی ۹۵٪ برای فروش ماه آخر: ±${f(X.res.base.revBand[X.FH-1])} و سود عملیاتی ماه آخر: ±${f(X.res.base.opBand[X.FH-1])} (از خطای پیش‌بینی آزمون گذشته؛ بدون عدد دلخواه).`:'محدوده عدم‌قطعیت قابل برآورد نیست.'}</p></div>
+  <div class="card"><h3>فروش تاریخی و پیش‌بینی</h3><canvas id="c"></canvas></div>
+  <div class="card wrap"><h3>حساسیت سود عملیاتی (سناریوی پایه)</h3><table><thead><tr><th>تغییر</th><th>اثر بر سود عملیاتی افق</th><th>توضیح</th></tr></thead><tbody>${X.sens.map(x=>`<tr><td>${x[0]}</td><td>${f(x[1])}</td><td class="sub">${x[1]===null?x[2]:''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card wrap"><h3>آزمون روی گذشته (یک‌گام‌به‌جلو)</h3>${X.st?`<table><thead><tr><th>روش</th><th>MAPE (۶ نقطه آخر)</th><th>RMSE</th></tr></thead><tbody>${Object.entries(X.st.res).map(([k,o])=>`<tr><td>${k}${k===X.st.method?' ✓':''}</td><td>${o.mape===null?'—':(o.mape*100).toFixed(1)+'٪'}</td><td>${f(o.rmse)}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">تاریخچه پیوسته کمتر از ۶ ماه است؛ آزمون آماری ممکن نیست.</p>'}</div>
+  <p class="sub">درآمد = واحدها × قیمت؛ سود عملیاتی = درآمد − هزینه متغیر − هزینه ثابت؛ ترکیب محصولات برابر میانگین تاریخی ثابت فرض شده است. هزینه متغیر واحد از Products و بهای تمام‌شده واحد از آخرین ۳ ماه Sales می‌آید و با ضرایب مواد، ارز، ریسک و ضایعات تعدیل می‌شود. FCFF = EBIT×(1−t) + استهلاک − CapEx − تغییر سرمایه در گردش. کران عدم‌قطعیت ماهانه بر پایه √افق است و مجموع‌ها بدون جمع کران‌ها گزارش می‌شوند.</p>`;
+  const lastM=X.run.length?X.run[X.run.length-1]:(D.ctl?D.ctl.PeriodEnd.slice(0,7):new Date().toISOString().slice(0,7)),fm=[...Array(X.FH)].map((_,i)=>addM(lastM,i+1)),lb=[...X.run,...fm],nh=X.run.length;
+  const pad=a=>[...Array(Math.max(0,nh-1)).fill(null),...(nh?[D.months[X.run[nh-1]].ns]:[]),...a];
+  if(window.Chart&&(nh||X.res.base.ok)){const cs=getComputedStyle(document.documentElement),cl=n=>cs.getPropertyValue(n).trim(),ds=[];
+   ds.push({label:'واقعی',data:[...X.run.map(k=>D.months[k].ns),...Array(X.FH).fill(null)],borderColor:cl('--tx')});
+   [['base','پایه','--pri'],['opt','خوش‌بینانه','--ok'],['pes','بدبینانه','--bad']].forEach(([s,t,col])=>{if(X.res[s].ok)ds.push({label:t,data:pad(X.res[s].rev),borderColor:cl(col),borderDash:[5,4]})});
+   if(X.sg!==null&&X.res.base.ok){ds.push({label:'کران بالا (۹۵٪)',data:pad(X.res.base.rev.map((r,i)=>r+X.res.base.revBand[i])),borderColor:cl('--mut'),borderDash:[2,3],pointRadius:0});ds.push({label:'کران پایین (۹۵٪)',data:pad(X.res.base.rev.map((r,i)=>Math.max(0,r-X.res.base.revBand[i]))),borderColor:cl('--mut'),borderDash:[2,3],pointRadius:0})}
+   ch=new Chart($('#c'),{type:'line',data:{labels:lb,datasets:ds},options:{responsive:true,animation:false}})}
+ }else if(cur==='hr'){
+  const H=D.hr,a=H.all,d=H.dec,sv=H.sv,pc=x=>x===null||x===undefined?'—':(x*100).toFixed(1)+'٪',n1=x=>x===null||x===undefined?'—':x.toFixed(1);
+  const ov=[H.ovl.turn?'رخدادهای Turnover در Hidden_Costs و هزینه ترک خدمت این تب ممکن است همپوشانی داشته باشند؛ در یک جمع کلی هر دو را با هم نیاورید.':'',H.ovl.down&&a&&a.shortage!==null?'هزینه توقف ناشی از کمبود نیروی ماهر ممکن است با رخدادهای Downtime در Hidden_Costs همپوشانی داشته باشد.':''].filter(Boolean);
+  v.innerHTML=head()+ov.map(x=>`<div class="note">${x}</div>`).join('')+`<div class="grid">${card('میانگین تعداد کارکنان',a&&a.head,'','Σ نفرات / تعداد دوره')}${card('نرخ ترک خدمت طی دوره داده',a&&pct(a.turnRate),'٪','خروج‌ها / میانگین نفرات')}${card('هزینه جذب و آموزش',a&&a.hireCost,cu,'جذب‌ها × (جذب + آموزش)')}${card('هزینه شکاف بهره‌وری جدیدها',a&&a.gapCost,cu,'جذب‌ها × شکاف بهره‌وری')}${card('هزینه ترک خدمت',a&&a.turnCost,cu,'خروج‌ها × (جذب + آموزش + شکاف)')}${card('ساعات غیبت',a&&a.absH,' ساعت',a?'نرخ: '+pc(a.abs):'')}${card('اضافه‌کاری',a&&a.otH,' ساعت',a?'نرخ: '+pc(a.ot):'')}${card('هزینه توقف ناشی از کمبود نیروی ماهر',a&&a.shortage,cu,'ورودی تجمیعی')}${card('وابستگی به افراد کلیدی',a&&pct(a.key),'٪','فرایندهای وابسته / فرایندهای حیاتی')}${card('تمرکز تصمیم‌گیری',d&&pct(d.conc),'٪','سهم تصمیم‌های سطح Executive')}${card('میانگین تأخیر تصمیم',d&&d.avg,' روز',d?'میانه: '+n1(d.med)+' روز':'')}${card('نرخ اصلاح تصمیم',d&&pct(d.corr),'٪','تصمیم‌های اصلاح‌شده / کل')}${card('شاخص اعتماد و امنیت روانی',sv.trust,'/۱۰۰','میانگین وزنی، ۰ تا ۱۰۰')}</div>
+  <div class="card wrap"><h3>به تفکیک واحد سازمانی (به ترتیب الفبا، بدون رتبه‌بندی)</h3><table><thead><tr><th>واحد</th><th>میانگین نفرات</th><th>خروج</th><th>نرخ ترک خدمت</th><th>نرخ غیبت</th><th>نرخ اضافه‌کاری</th></tr></thead><tbody>${H.units.map(x=>{const sm2=x.head<H.MINN;return`<tr><td>${esc(x.u)}</td><td>${n1(x.head)}</td><td>${sm2?'—':x.exits}</td><td>${sm2?'—':pc(x.turnRate)}</td><td>${sm2?'—':pc(x.abs)}</td><td>${sm2?'—':pc(x.ot)}</td></tr>`}).join('')||'<tr><td colspan="6">داده‌ای وجود ندارد</td></tr>'}</tbody></table><p class="sub">واحدهای کمتر از ${H.MINN} نفر برای حفظ ناشناسی نشان داده نمی‌شوند.</p></div>
+  <div class="card wrap"><h3>پرسش‌نامه (آیتم‌ها)</h3><table><thead><tr><th>آیتم</th><th>پاسخ‌دهنده</th><th>میانگین (۱ تا ۵)</th></tr></thead><tbody>${sv.items.map(x=>`<tr><td>${esc(x.i)}</td><td>${x.n}</td><td>${n1(x.m)}</td></tr>`).join('')||'<tr><td colspan="3">داده‌ای وجود ندارد</td></tr>'}</tbody></table><p class="sub">ردیف‌های کنارگذاشته‌شده: ${sv.supp} مورد با کمتر از ${H.MINN} پاسخ‌دهنده، ${sv.low} مورد با کیفیت شواهد پایین.</p></div>
+  <div class="card wrap"><h3>اعتماد و امنیت روانی به تفکیک واحد (بدون رتبه‌بندی)</h3><table><thead><tr><th>واحد</th><th>پاسخ‌دهنده</th><th>شاخص (۰ تا ۱۰۰)</th></tr></thead><tbody>${sv.units.map(x=>`<tr><td>${esc(x.u)}</td><td>${x.n}</td><td>${n1(x.idx)}</td></tr>`).join('')||'<tr><td colspan="3">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <p class="sub">فقط داده تجمیعی و ناشناس پذیرفته می‌شود؛ نرم‌افزار رتبه‌بندی تنبیهی یا تشخیص روان‌شناختی کارکنان تولید نمی‌کند. نمره پرسش‌نامه به پول تبدیل نمی‌شود؛ هزینه‌های اقتصادی فقط از ورودی‌های قابل‌اندازه‌گیری می‌آیند. هزینه‌ها به ارز پایه ثبت و با نرخ پایان دوره تبدیل می‌شوند. هزینه ترک خدمت فرض می‌کند جایگزینی انجام می‌شود. شاخص بر پایه آیتم‌های Trust و PsychSafety است. همبستگی بین شاخص‌ها به معنای رابطه علّی نیست.</p>`;
+ }else if(cur==='hid'){
+  const H=D.hc,f=x=>x===null||x===undefined?'—':Math.round(x).toLocaleString('en'),tot=Object.values(H.byType).reduce((u,x)=>u+x,0);
+  const CL={High:'بالا',Medium:'متوسط',Low:'پایین'},SL={Draft:'پیش‌نویس',Approved:'تأییدشده',Rejected:'ردشده'};
+  v.innerHTML=head()+`<div class="grid">${card('هزینه پنهان تأییدشده',H.realized,cu,'Σ max(0، ناخالص−بازیابی) × سهم انتساب')}${card('برآورد محافظه‌کارانه',H.high,cu,'اطمینان ≥ '+({High:'بالا',Medium:'متوسط',Low:'پایین'})[D.set.hc_min_conf])}${card('فرصت فروش ازدست‌رفته',H.opp,cu,'جدا از هزینه تحقق‌یافته')}${card('در انتظار تأیید',H.draft,cu,'پیش‌نویس‌ها؛ در جمع نیستند')}${card('رخداد کنارگذاشته‌شده',H.nExcl,'','تکراری یا قبلاً شمرده‌شده')}</div>
+  <div class="card"><h3>روند ماهانه هزینه پنهان تأییدشده به تفکیک نوع</h3><canvas id="c"></canvas></div>
+  <div class="card wrap"><h3>به تفکیک نوع</h3><table><thead><tr><th>نوع</th><th>زیان قابل‌انتساب</th><th>سهم از جمع</th></tr></thead><tbody>${Object.entries(H.byType).sort((a,b)=>b[1]-a[1]).map(([t,x])=>`<tr><td>${esc(HCT[t])}</td><td>${f(x)}</td><td>${(x/tot*100).toFixed(1)}٪</td></tr>`).join('')||'<tr><td colspan="3">داده تأییدشده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>به تفکیک سطح اطمینان</h3><table><thead><tr><th>سطح</th><th>زیان قابل‌انتساب</th></tr></thead><tbody>${Object.entries(H.byConf).map(([t,x])=>`<tr><td>${CL[t]}</td><td>${f(x)}</td></tr>`).join('')||'<tr><td colspan="2">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>رخدادها</h3><table><thead><tr><th>شناسه</th><th>نوع</th><th>تاریخ</th><th>محل</th><th>شرح / علت</th><th>ناخالص</th><th>بازیابی</th><th>سهم</th><th>قابل‌انتساب</th><th>اطمینان</th><th>وضعیت</th><th>منبع / مسئول</th><th>توضیح</th></tr></thead><tbody>${H.rows.slice(0,200).map(x=>{const h=x.h;return`<tr><td>${esc(h.EventID)}</td><td>${esc(HCT[h.CostType])}</td><td>${esc(h.Date)}</td><td>${esc(h.Location)}</td><td>${esc(h.Description)} / ${esc(h.Cause)}</td><td>${f(h.GrossLoss)}</td><td>${f(h.Recovered)}</td><td>${h.AttributionShare}</td><td>${f(x.loss)}</td><td>${CL[h.Confidence]}</td><td>${SL[h.Status]}</td><td>${esc(h.DataSource)} / ${esc(h.Reviewer)}</td><td class="warn">${esc(x.note||'')}</td></tr>`}).join('')||'<tr><td colspan="13">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <p class="sub">فقط رخدادهای تأییدشده در جمع می‌آیند. هر EconomicID فقط یک‌بار شمرده می‌شود و اگر برابر EventID در Quality_Events باشد (زیان همان رخداد)، دوباره شمرده نمی‌شود. فرصت فروش ازدست‌رفته تخمین است و از هزینه تحقق‌یافته جدا می‌ماند. مبالغ به ارز پایه ثبت می‌شوند. سهم انتساب باید با شواهد و توضیح ثبت شود.</p>`;
+  const ms=Object.keys(H.byMonth).sort(),ts=Object.keys(H.byType);
+  if(ms.length&&window.Chart)ch=new Chart($('#c'),{type:'bar',data:{labels:ms,datasets:ts.map((t,i)=>({label:HCT[t],data:ms.map(m=>H.byMonth[m][t]||0),backgroundColor:`hsl(${i*47%360} 55% 50%)`}))},options:{responsive:true,animation:false,scales:{x:{stacked:true},y:{stacked:true}}}});
+ }else if(cur==='fx'){
+  const c=D.cfgAll,f=(x,d=0)=>x===null||x===undefined?'—':x.toLocaleString('en',{maximumFractionDigits:d}),fgn=Object.keys(D.fxBy).some(k=>k!==D.rc);
+  v.innerHTML=head()+`<div class="card noprint"><h3>تنظیمات ارز و تورم</h3><p><label>ارز گزارشگری <select id="rcSel">${D.curs.map(x=>`<option ${x===D.rc?'selected':''}>${esc(x)}</option>`).join('')}</select></label> <label>ماه مبنای تورم <input id="bm" value="${esc(c.baseMonth||'')}" style="width:100px" placeholder="2026-01"></label> <button onclick="saveFx()">ذخیره و محاسبه مجدد</button></p><p class="sub">ارز پایه داده‌ها (هزینه محصول، موجودی، رخدادهای کیفیت): ${esc(D.base||'—')}؛ در صورت تفاوت با نرخ پایان دوره تبدیل می‌شود. فروش با نرخ روز معامله تبدیل می‌شود. نرخ مفقود حدس زده نمی‌شود.</p></div>
+  <div class="grid">${card('اثر نرخ ارز بر فروش',fgn?D.fxEff:null,cu,'مبلغ × (نرخ روز معامله − نرخ پایان دوره)')}${card('ردیف بدون نرخ پایان دوره',fgn?D.fxMiss:null,'','از اثر ارز کنار گذاشته شد')}${card('ردیف فروش در صف خطا',D.queue.length,'','نرخ روز معامله موجود نیست')}</div>
+  <div class="card wrap"><h3>فروش به تفکیک ارز</h3><table><thead><tr><th>ارز</th><th>ردیف</th><th>مبلغ به ارز اصلی</th><th>معادل ارز گزارشگری</th></tr></thead><tbody>${Object.entries(D.fxBy).map(([k,o])=>`<tr><td>${esc(k)}</td><td>${o.n}</td><td>${f(o.amt)}</td><td>${f(o.conv)}</td></tr>`).join('')||'<tr><td colspan="4">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>نوسان نرخ ارز (انحراف معیار بازده لگاریتمی بین مشاهدات)</h3><table><thead><tr><th>جفت‌ارز</th><th>تعداد نرخ</th><th>نوسان</th></tr></thead><tbody>${D.vol.map(x=>`<tr><td>${esc(x.q)}</td><td>${x.n}</td><td>${x.sd===null?'داده کافی نیست (حداقل ۴ نرخ)':(x.sd*100).toFixed(2)+'٪'}</td></tr>`).join('')||'<tr><td colspan="3">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card wrap"><h3>شاخص‌های تورمی</h3><table><thead><tr><th>شاخص</th><th>تعداد دوره</th><th>از</th><th>تا</th><th>تغییر تجمعی</th></tr></thead><tbody>${D.ixs.map(x=>`<tr><td>${esc(x.t)}</td><td>${x.n}</td><td>${x.a}</td><td>${x.b}</td><td>${x.cum===null?'—':(x.cum*100).toFixed(1)+'٪'}</td></tr>`).join('')||'<tr><td colspan="5">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <div class="card"><h3>فروش اسمی در برابر واقعی (قیمت ثابت ${esc(c.baseMonth||'—')})</h3>${c.baseMonth&&D.ixs.some(x=>x.t==='General')?'':'<p class="sub">برای نمایش مقدار واقعی، ماه مبنا و شاخص General لازم است.</p>'}<canvas id="c"></canvas><div class="wrap"><table><thead><tr><th>ماه</th><th>فروش اسمی</th><th>فروش واقعی</th><th>سود ناخالص اسمی</th><th>سود ناخالص واقعی</th></tr></thead><tbody>${D.real.map(x=>`<tr><td>${x.k}</td><td>${f(x.ns)}</td><td>${f(x.nsr)}</td><td>${f(x.gp)}</td><td>${f(x.gpr)}</td></tr>`).join('')||'<tr><td colspan="5">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div></div>
+  <p class="sub">ابتدا تبدیل ارز و سپس تعدیل تورم انجام می‌شود تا اثر دوبار محاسبه نشود؛ شاخص General باید مربوط به اقتصاد ارز گزارشگری باشد. دوره‌ای که شاخص ندارد «—» می‌ماند. شاخص‌های مواد، بسته‌بندی، انرژی و دستمزد فعلاً فقط نمایش داده می‌شوند.</p>`;
+  const rk=D.real.filter(x=>x.nsr!==null);
+  if(rk.length&&window.Chart){const cs=getComputedStyle(document.documentElement);ch=new Chart($('#c'),{type:'line',data:{labels:rk.map(x=>x.k),datasets:[{label:'فروش اسمی',data:rk.map(x=>x.ns),borderColor:cs.getPropertyValue('--pri').trim()},{label:'فروش واقعی',data:rk.map(x=>x.nsr),borderColor:cs.getPropertyValue('--ok').trim()}]},options:{responsive:true,animation:false}})}
+ }else if(cur==='prd'){
+  const L=D.prods.filter(x=>x.a).sort((a,b)=>(b.cm??-Infinity)-(a.cm??-Infinity)),f=x=>x===null||x===undefined?'—':Math.round(x).toLocaleString('en'),pc=x=>x===null?'—':(x*100).toFixed(1)+'٪';
+  v.innerHTML=head()+(D.orphans.length?`<div class="note">${D.orphans.length} شناسه محصول در فروش، در شیت Products تعریف نشده و در تحلیل محصول نیامده است: ${esc(D.orphans.slice(0,5).join('، '))}</div>`:'')+
+  `<div class="grid">${card('محصولات تعریف‌شده',D.prods.length,'','شیت Products')}${card('محصولات دارای فروش',L.length,'','شیت Sales')}</div>
+  <div class="card wrap"><table><thead><tr><th>#</th><th>SKU</th><th>محصول</th><th>گروه</th><th>مقدار</th><th>فروش خالص</th><th>تخفیف</th><th>برگشت</th><th>حاشیه مشارکت</th><th>٪ مشارکت</th><th>٪ سود ناخالص</th><th>وضعیت</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.p.SKU)}</td><td>${esc(x.p.Name)}</td><td>${esc(x.p.Group)}</td><td>${f(x.a.q)}</td><td>${f(x.a.ns)}</td><td>${pc(x.disc)}</td><td>${pc(x.ret)}</td><td>${f(x.cm)}</td><td>${pc(x.cmr)}</td><td>${pc(x.gm)}</td><td class="${x.cm<0?'bad':'good'}">${x.cm===null?'—':x.cm<0?'زیان‌ده':'مثبت'}</td></tr>`).join('')||'<tr><td colspan="12">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <p class="sub">حاشیه مشارکت = فروش خالص − مقدار×(هزینه متغیر+بسته‌بندی+توزیع). رتبه‌بندی بر اساس حاشیه مشارکت است؛ گردش، ضایعات و سرمایه در گردش محصول در V12. هزینه‌های واحد در ارز گزارشگری فرض می‌شوند.</p>`;
+ }else if(cur==='inv'){
+  const I=D.inv,c=D.cfg,Q=t=>D.qe[t]?D.qe[t].net:null,TL={Expiry:'انقضا',Return:'برگشت',Rework:'دوباره‌کاری',Rejected:'مردود'};
+  v.innerHTML=head()+`<div class="card noprint"><h3>سیاست انقضا (قابل تنظیم)</h3><p>پرریسک: روز باقی‌مانده ≤ زمان تأمین + چرخه فروش<br><label>زمان تأمین (روز) <input id="lead" type="number" min="0" value="${c?c.lead:''}" style="width:80px"></label> <label>چرخه فروش (روز) <input id="cyc" type="number" min="0" value="${c?c.cycle:''}" style="width:80px"></label> <label>بدون خروج برای کم‌گردش (روز) <input id="slow" type="number" min="0" value="${c&&c.slow!=null?c.slow:''}" style="width:80px"></label> <button onclick="saveCfg()">ذخیره</button></p></div>`+
+  (!c?'<div class="note">سیاست انقضا تعریف نشده؛ موجودی پرریسک محاسبه نمی‌شود و فقط منقضی‌شده‌ها نمایش داده می‌شوند.</div>':'')+(D.orphIss?`<div class="note">${D.orphIss} خروج با LotID نامعتبر نادیده گرفته شد.</div>`:'')+(D.overIss?`<div class="note">${D.overIss} خروج بیش از موجودی بچ ثبت شده؛ موجودی آن بچ صفر در نظر گرفته شد (داده را بررسی کنید).</div>`:'')+
+  `<div class="grid">${card('ارزش موجودی',I.lots.length?I.total:null,cu,'مقدار × بهای واحد')}${card('ارزش منقضی‌شده',I.lots.length?I.expired:null,cu,'روز باقی‌مانده < 0')}${card('موجودی در معرض انقضا',I.risk,cu,'طبق سیاست بالا')}${card('تعداد بچ',I.lots.length,'','شیت Inventory_Lots')}${card('گردش موجودی',D.turn,'×','COGS دوره / موجودی پایان دوره (نه میانگین)')}${card('روزهای موجودی',D.doi,' روز','موجودی × روزهای دوره / COGS')}${card('موجودی کم‌گردش',D.slow,cu,'بدون خروج در N روز اخیر')}${card('نرخ رعایت FEFO',D.fefo&&D.fefo.rate*100,'٪',D.fefo?`${D.fefo.ok} از ${D.fefo.n} خروج`:'شیت Inventory_Issues')}${card('هزینه انقضا',Q('Expiry'),cu,'دفع + هزینه دفع − بازیابی')}${card('هزینه برگشت',Q('Return'),cu,'خالص')}${card('هزینه دوباره‌کاری',Q('Rework'),cu,'خالص')}${card('هزینه محصول مردود',Q('Rejected'),cu,'خالص')}</div>
+  <div class="card wrap"><table><thead><tr><th>بچ</th><th>محصول</th><th>محل</th><th>موجود</th><th>ارزش</th><th>انقضا</th><th>روز باقی‌مانده</th><th>ماندگاری باقی‌مانده</th><th>وضعیت</th></tr></thead><tbody>${I.lots.slice(0,200).map(x=>`<tr><td>${esc(x.l.LotID)}</td><td>${esc(x.name||x.l.ProductID)}</td><td>${esc(x.l.Location)}</td><td>${x.oh}</td><td>${Math.round(x.v).toLocaleString('en')}</td><td>${esc(x.l.ExpiryDate)}</td><td>${x.dl}</td><td>${x.frac===null?'—':(x.frac*100).toFixed(0)+'٪'}</td><td class="${x.oh<=0?'':x.exp?'bad':x.risk||x.alert?'warn':''}">${x.oh<=0?'تمام‌شده':x.exp?'منقضی':x.risk===true?'پرریسک':x.alert?'هشدار ماندگاری':x.risk===false?'عادی':'—'}</td></tr>`).join('')||'<tr><td colspan="9">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div><div class="card wrap"><h3>رخدادهای کیفیت و زیان موجودی</h3><table><thead><tr><th>نوع</th><th>تعداد</th><th>ناخالص</th><th>هزینه دفع</th><th>بازیابی</th><th>هزینه خالص</th></tr></thead><tbody>${Object.entries(D.qe).map(([t,o])=>`<tr><td>${TL[t]}</td><td>${o.n}</td><td>${Math.round(o.g).toLocaleString('en')}</td><td>${Math.round(o.d).toLocaleString('en')}</td><td>${Math.round(o.r).toLocaleString('en')}</td><td>${Math.round(o.net).toLocaleString('en')}</td></tr>`).join('')||'<tr><td colspan="6">داده‌ای وجود ندارد</td></tr>'}</tbody></table></div>
+  <p class="sub">Qty در Inventory_Lots مقدار دریافتی است و موجودی = دریافتی − خروج‌ها. گردش بر پایه موجودی پایان دوره است. رخدادهای کیفیت همه تاریخ‌ها را شامل می‌شوند (فیلتر دوره در V12). نمایش حداکثر ۲۰۰ بچ، مرتب بر اساس نزدیک‌ترین انقضا.</p>`;
+ }else v.innerHTML=head()+`<div class="card"><p>این بخش در V12 پیاده‌سازی نشده است و داده یا نمودار نمایشی ندارد.</p><p class="sub">برنامه V12: ${esc(PLAN[cur])}</p></div>`;
+}
+function setF(k,v){F[k]=v;if(k==='group')F.product='';try{localStorage.setItem('fm-flt',JSON.stringify(F))}catch(e){}render()}
+function resetF(){F={from:'',to:'',group:'',product:'',line:'',factory:'',scn:'base'};try{localStorage.removeItem('fm-flt')}catch(e){}render()}
+async function refresh(){
+ const rows=await allRows();ROWS=rows;D=compute(rows);
+ $('#mCo').textContent=D.ctl?.Company||'—';$('#mPer').textContent=D.ctl?`${D.ctl.PeriodStart} تا ${D.ctl.PeriodEnd}`:'—';
+ $('#mCur').textContent=D.rc||'—';const nr=rows.filter(r=>!['cfg','sh','run','log'].includes(r.s)).length;$('#mSt').textContent=nr?`${nr} رکورد`:'بدون داده';
+ render();
+}
+function toggleTheme(){const r=document.documentElement,t=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.setItem('fm-theme',t)}catch(e){}if(D)render()}
+try{const t=localStorage.getItem('fm-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+renderNav();refresh();
+</script>
+</body>
+</html>

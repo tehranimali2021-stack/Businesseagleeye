@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دستیار هوشمند فروش V01</title>
+<style>
+:root{--bg:#eef1ee;--ink:#17283b;--mut:#5d6b78;--card:#fff;--line:#cfd7d2;--acc:#1f5c4d;--warn:#a4570f;--ok:#1f6b3a}
+@media(prefers-color-scheme:dark){:root{--bg:#111a20;--ink:#e6ece8;--mut:#9aa8b0;--card:#1a262e;--line:#2c3c46;--acc:#5fb59c;--warn:#e0a060;--ok:#6fcf8f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Tahoma,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 12px}
+header h1{margin:0 0 6px;font-size:17px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#st{font-size:12px;flex:1 1 100%;color:#cfe}
+#st.w{color:#ffd08a}
+nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;border:0;background:none;color:var(--mut);padding:10px 14px;font:inherit;border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:bold}
+main{padding:12px;max-width:760px;margin:auto}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:5px 12px}
+header button{background:transparent;border-color:#8fb;color:#fff;font-size:13px}
+button.g{background:transparent;color:var(--acc)}
+.card,form,details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 10px}
+form label{display:block;margin:6px 0;font-size:13px;color:var(--mut)}
+input,select,textarea{display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px}
+small{display:block;color:var(--mut)}
+summary{cursor:pointer;font-weight:bold}
+h3{margin:14px 0 6px}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+.kp b{font-size:20px;display:block}
+pre{white-space:pre-wrap;font:12px/1.7 Tahoma,sans-serif;max-height:280px;overflow:auto}
+:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>دستیار هوشمند فروش خدمات مالی و مدیریتی — V01</h1>
+  <div class="bar">
+    <button id="bConn">انتخاب پوشه ذخیره</button>
+    <button id="bSave">ذخیره دستی / دانلود</button>
+    <button id="bImp">بازیابی از فایل</button>
+    <input type="file" id="fImp" accept=".json" hidden>
+    <span id="st">پوشه‌ای انتخاب نشده است.</span>
+  </div>
+</header>
+<nav id="nav"></nav>
+<main id="view"></main>
+
+<script>
+/* ---------- داده‌ها (فقط در حافظه؛ هیچ داده‌ای در localStorage ذخیره نمی‌شود) ---------- */
+const D={customers:[],actions:[],sessions:[],intro:{s20:'',s60:''}};
+let logText='',dirH=null,fH=null,lH=null,pend=null,timer=null,tab=0,ed={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stamp=()=>new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'medium'});
+
+/* ---------- ذخیره‌سازی در پوشه کاربر ---------- */
+function setSt(t,w){const e=$('#st');e.textContent=t;e.className=w?'w':''}
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('salesH',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>r(q.result);q.onerror=j});
+async function idbSet(v){try{(await idb()).transaction('h','readwrite').objectStore('h').put(v,'dir')}catch{}}
+async function idbGet(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch{}}
+const write=async(h,t)=>{const w=await h.createWritable();await w.write(t);await w.close()};
+function log(m){logText+=`[${stamp()}] ${m}\n`}
+function commit(m){log(m);setSt('تغییر ثبت شد؛ در حال ذخیره…');clearTimeout(timer);timer=setTimeout(save,700)}
+async function save(){
+  if(!dirH){setSt('پوشه انتخاب نشده؛ با «ذخیره دستی / دانلود» فایل را بگیرید.',1);return}
+  try{
+    await write(fH,JSON.stringify(D,null,1));
+    await write(lH,logText);
+    setSt('ذخیره شد در پوشه — '+new Date().toLocaleTimeString('fa-IR'));
+  }catch(e){setSt('خطا در ذخیره: '+e.message+' — دوباره پوشه را انتخاب کنید.',1);dirH=null}
+}
+async function openDir(h){
+  dirH=h;
+  fH=await h.getFileHandle('sales-data.json',{create:true});
+  lH=await h.getFileHandle('change-log.txt',{create:true});
+  const t=(await(await fH.getFile()).text()).trim();
+  if(t){try{Object.assign(D,JSON.parse(t))}catch{setSt('فایل داده خراب است؛ پوشه دیگری انتخاب کنید.',1);dirH=null;return}}
+  logText=await(await lH.getFile()).text();
+  if(logText&&!logText.endsWith('\n'))logText+='\n';
+  log(t?'اتصال به پوشه و بارگذاری داده‌های قبلی':'اتصال به پوشه جدید و ایجاد فایل‌ها');
+  idbSet(h);render();await save();
+}
+async function connect(){
+  try{
+    if(pend&&await pend.requestPermission({mode:'readwrite'})==='granted'){const h=pend;pend=null;$('#bConn').textContent='انتخاب پوشه ذخیره';return openDir(h)}
+    if(!window.showDirectoryPicker){alert('این مرورگر انتخاب پوشه را پشتیبانی نمی‌کند. از Chrome به‌روز (اندروید یا دسکتاپ) استفاده کنید، یا از «ذخیره دستی / دانلود» و «بازیابی از فایل» کمک بگیرید.');return}
+    openDir(await showDirectoryPicker({mode:'readwrite',id:'salesassistant'}));
+  }catch(e){if(e.name!=='AbortError')setSt('خطا: '+e.message,1)}
+}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('#bConn').onclick=connect;
+$('#bSave').onclick=()=>{if(dirH){save()}else{log('دانلود دستی فایل‌ها');dl('sales-data.json',JSON.stringify(D,null,1),'application/json');dl('change-log.txt',logText,'text/plain')}};
+$('#bImp').onclick=()=>$('#fImp').click();
+$('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{Object.assign(D,JSON.parse(await f.text()));commit('بازیابی داده از فایل «'+f.name+'»');render()}catch{alert('فایل معتبر نیست.')}e.target.value=''};
+(async()=>{const h=await idbGet();if(!h)return;try{if(await h.queryPermission({mode:'readwrite'})==='granted')await openDir(h);else{pend=h;$('#bConn').textContent='اتصال مجدد به پوشه قبلی';setSt('برای ادامه ذخیره در پوشه قبلی، دکمه اتصال مجدد را بزنید.',1)}}catch{}})();
+
+/* ---------- تعریف بخش‌ها ---------- */
+const STAGES=['مشتری بالقوه شناسایی شده','ارتباط اولیه برقرار شده','جلسه حضوری تنظیم شده','جلسه برگزار شده','نیاز شناسایی شده','مشتری ارزیابی شده','فرصت واجد شرایط','پیشنهاد رسمی ارسال شده','مذاکره در جریان','قرارداد موفق','قرارداد ناموفق','پیگیری آینده','رد مشتری یا توقف همکاری'];
+const OUT=['قرارداد منعقد شد','مذاکره مثبت و در جریان است','نیاز تأیید شد اما تصمیم به تعویق افتاد','پیشنهاد رسمی ارسال شد و منتظر پاسخیم','مشتری به خدمت علاقه نداشت','قیمت مانع اصلی بود','اعتماد کافی ایجاد نشد','نیاز واقعی وجود نداشت','تصمیم‌گیرنده حضور نداشت','اطلاعات کافی ارائه نشد','مشتری نامتناسب تشخیص داده شد','دلیل نامشخص و نیازمند پیگیری'];
+const SC=[['pay','توان پرداخت',10],['scale','مقیاس و پیچیدگی',5],['value','ارزش بالقوه پروژه',5],['open','پذیرش نظر مخالف',5],['honest','صداقت و شفافیت',5],['ready','آمادگی اصلاح',5],['respect','احترام به تخصص و قرارداد',5],['need','نیاز واقعی',15],['motiv','انگیزه تغییر',15],['access','دسترسی اطلاعات',10],['auth','اختیار تصمیم‌گیری',20]];
+const score=c=>SC.reduce((s,[k,,m])=>s+Math.min(m,+c['s_'+k]||0),0);
+const grade=n=>n>=80?'A':n>=65?'B':n>=50?'C':'D';
+const C={
+customers:{t:'مشتری',title:'name',
+  f:[['name','نام شرکت'],['industry','صنعت'],['city','شهر'],['contact','نام و سمت مخاطب'],['source','منبع آشنایی'],['group','گروه مشتری','sel',['اول','دوم','سوم']],['need','نیاز یا مسئله اصلی','ta'],['finteam','وضعیت مدیر مالی و تیم مالی'],['budget','بودجه یا ظرفیت اقتصادی (در صورت مشخص بودن)'],['decDate','زمان احتمالی تصمیم‌گیری','date'],['stage','مرحله قیف','sel',STAGES],['nextAction','اقدام بعدی'],['nextDate','تاریخ پیگیری بعدی','date'],...SC.map(([k,l,m])=>['s_'+k,`امتیاز ${l} (۰ تا ${m})`,'num',m])],
+  sum:c=>{const n=score(c);return `${esc(c.industry)} | ${esc(c.stage)} | امتیاز ${n} (رده ${grade(n)})`+(c.nextDate?` | پیگیری: ${esc(c.nextDate)}`:'')}},
+actions:{t:'اقدام',title:'name',
+  f:[['name','نام اقدام'],['product','محصول مرتبط'],['prio','اولویت','sel',['بالا','متوسط','پایین']],['start','تاریخ شروع','date'],['due','مهلت انجام','date'],['status','وضعیت','sel',['شروع نشده','در حال انجام','نیازمند اصلاح','متوقف','تکمیل شده']],['pct','درصد پیشرفت','num',100],['owner','مسئول'],['block','مانع'],['next','اقدام بعدی']],
+  sum:a=>`${esc(a.status)} | ${esc(a.pct||0)}٪ | اولویت ${esc(a.prio)} | مهلت: ${esc(a.due)}`},
+sections:{t:'بخش',title:'title',f:[['title','عنوان بخش'],['body','توضیحات','ta']],det:x=>`<p style="white-space:pre-wrap">${esc(x.body)}</p>`},
+objs:{t:'اعتراض',title:'title',f:[['title','اعتراض مشتری'],['cause','علت احتمالی','ta'],['answer','پاسخ پیشنهادی','ta'],['avoid','پاسخ نامناسب'],['q','سؤال تکمیلی']],det:o=>`<p style="white-space:pre-wrap"><small>علت احتمالی</small>${esc(o.cause)}<small>پاسخ پیشنهادی</small>${esc(o.answer)}<small>پرهیز</small>${esc(o.avoid)}<small>سؤال تکمیلی</small>${esc(o.q)}</p>`},
+sessions:{t:'جلسه',title:'company',
+  f:[['company','نام شرکت'],['date','تاریخ جلسه','date'],['people','نام و سمت حاضران'],['group','گروه مشتری','sel',['اول','دوم','سوم']],['goal','هدف از مراجعه'],['intro','آیا معرفی حرفه‌ای موفق بود؟ واکنش اولیه؟','ta'],['problem','مسئله‌ی مطرح‌شده و نیاز پذیرفته‌شده','ta'],['product','محصول یا خدمت معرفی‌شده'],['objs','اعتراض‌ها و پاسخ من','ta'],['docs','اطلاعات یا مستندات دریافت شد؟'],['nextMeet','جلسه بعد / پیشنهاد رسمی / قرارداد؟'],['outcome','طبقه‌بندی نتیجه','sel',OUT],['why','اگر قرارداد منعقد نشد، علت'],['next','اقدام بعدی'],['lesson','مهم‌ترین درس این جلسه','ta']],
+  sum:s=>`${esc(s.date)} | ${esc(s.outcome)}`}
+};
+
+/* ---------- محتوای ثابت تب‌ها ---------- */
+const OBJ=[
+['ما مدیر مالی داریم','نگرانی از جایگزینی یا بی‌احترامی به تیم','وجود مدیر مالی توانمند مزیت است؛ هدف جایگزینی نیست، نگاه مستقل و ابزار تخصصی در کنار تیم است.','«مدیر مالی هستید که ایشان را کنار نمی‌گذارم»؛ نقد سیستم فعلی','چه تصمیم‌هایی هنوز بدون اطلاعات کافی گرفته می‌شود؟'],
+['ما حسابدار داریم','حسابداری و تحلیل مدیریتی یکی فرض شده','حسابداری ثبت و گزارش است؛ تحلیل سودآوری و نقدینگی برای تصمیم مدیریتی کار مکمل است.','تحقیر حسابداری','گزارش‌های فعلی چه اندازه در تصمیم‌های ماهانه استفاده می‌شود؟'],
+['خودمان این مسائل را می‌دانیم','حفظ جایگاه یا تجربه‌ی واقعی','تجربه شما ارزشمند است؛ فقط یک ارزیابی مستقل کوتاه می‌تواند فرضیات را با داده بسنجد.','بحث و اثبات برتری','کدام عدد را الان با اطمینان کامل می‌دانید؟'],
+['نرم‌افزار ERP داریم','تصور اینکه ابزار = تحلیل','ERP داده را جمع می‌کند؛ پرسش این است که داده به تصمیم تبدیل می‌شود یا نه.','گفتن اینکه ERP شما ضعیف است','از داده‌های ERP چه گزارش‌هایی را عملاً استفاده می‌کنید؟'],
+['قبلاً مشاور داشته‌ایم','تجربه ناموفق یا بی‌اعتمادی','می‌خواهم بدانم قبلاً چه کار شد و چه چیزی کارساز نبود تا همان خطا تکرار نشود.','مقایسه تحقیرآمیز با مشاور قبلی','خروجی قبلی چه شد و چه انتظاری برآورده نشد؟'],
+['فعلاً بودجه نداریم','محدودیت واقعی نقدینگی یا ارزش درک‌نشده','می‌توان با گام کوچک و محدود شروع کرد؛ هزینه ادامه ندانستن را هم بسنجیم.','تخفیف زودهنگام','اگر مسئله حل شود، چه ارزشی برایتان دارد؟'],
+['الان زمان مناسبی نیست','اولویت‌های دیگر یا تعلل','متوجه‌ام. بیایید زمان مشخصی برای بررسی دوباره بگذاریم و فقط اطلاعات لازم را آماده کنیم.','فشار برای قرارداد','چه چیزی باید تغییر کند تا زمان مناسب شود؟'],
+['فقط قیمت را اعلام کنید','بدون شناخت دامنه، قیمت معنی ندارد','قیمت به پیچیدگی، حجم داده، ماژول و پشتیبانی بستگی دارد؛ پس از یک جلسه شناخت، برآورد شفاف می‌دهم.','اعلام قیمت قطعی بدون دامنه','هدفتان از پروژه چیست تا برآورد دقیق بدهم؟'],
+['اطلاعات محرمانه است','نگرانی از افشا و سوءاستفاده','کاملاً بجاست؛ قرارداد محرمانگی امضا می‌شود و می‌توان با داده‌ی ناشناس شروع کرد.','اصرار بر دریافت اطلاعات','چه اطلاعاتی را بدون نگرانی می‌توانید به اشتراک بگذارید؟'],
+['نتیجه کار شما چیست؟','نیاز به خروجی ملموس','خروجی مشخص: گزارش، شاخص‌ها و برنامه اقدام؛ بدون وعده سود قطعی.','وعده بازده قطعی','کدام خروجی برای تصمیم شما مفیدتر است؟'],
+['چرا باید به شما اعتماد کنیم؟','طبیعی؛ ریسک ناشناخته','با شروع محدود، شفافیت درباره‌ی محدودیت‌ها و معیار پذیرش خروجی، اعتماد قدم‌به‌قدم ساخته می‌شود.','اغراق در سابقه یا ادعای غیرقابل اثبات','چه چیزی اعتماد شما را بیشتر می‌کند؟']];
+const PRODUCTS=[
+['۱. دستیار ارزیابی سلامت کسب‌وکار','۴۰ سؤال ساختاریافته؛ ارزیابی مقدماتی، شناسایی حوزه‌های نیازمند بررسی. خروجی: گزارش مقدماتی و اولویت‌ها. محدودیت: خوداظهاری است نه تشخیص قطعی؛ نیازمند اعتبارسنجی انسانی.'],
+['۲. دیده‌بان کسب‌وکار','۴۰ سؤال وضعیت + ۱۰ سؤال غربالگری حقوقی، ارزیابی آمادگی تغییر و تناسب مشتری. محدودیت: بخش حقوقی نظر وکیل نیست.'],
+['۳. تحلیلگر جامع کسب‌وکار','درآمد، سودآوری، هزینه، نقدینگی، مطالبات، عملکرد واحدها، انحراف و سناریو. نیازمند داده واقعی؛ خروجی باید با میزان اطمینان و منبع داده ثبت شود.'],
+['۴. نقشه‌راه مالی','وضع موجود، اهداف، اولویت‌ها، KPI، مسئولیت‌ها، زمان‌بندی، منابع و سناریو؛ برنامه کوتاه، میان و بلندمدت. ERP می‌تواند زیرساخت اجرای آن باشد.']];
+const PLAN=[['روز ۱ تا ۱۵: استانداردسازی','پیام حرفه‌ای و خدمت ورودی، اصلاح پرسش‌نامه سلامت و دیده‌بان، مستندسازی فرمول‌ها، قالب نقشه‌راه، گزارش نمونه، قرارداد و محرمانگی.'],['روز ۱۶ تا ۳۰: اعتبارسنجی داخلی','سناریوهای آزمایشی، کنترل فرمول‌ها، داده ناقص، تجربه کاربری، کاتالوگ نهایی.'],['روز ۳۱ تا ۶۰: ورود آزمایشی','شناسایی مشتریان و معرف‌ها، جلسات شناخت، ۳ تا ۵ پروژه آزمایشی، ثبت زمان/هزینه/خطا، اصلاح قیمت.'],['روز ۶۱ تا ۹۰: عرضه کنترل‌شده','تحلیل فروش، اصلاح محصولات، انتخاب بستر فنی، فرایند فروش استاندارد، اولویت توسعه سه‌ماهه بعد.']];
+
+/* ---------- نمایش ---------- */
+const TABS=['هویت حرفه‌ای','استراتژی و مذاکره','کاتالوگ محصولات','برنامه ۹۰ روزه','قیف فروش و CRM','دفترچه جلسات'];
+function field([k,l,t,o],v){
+  let h;
+  if(t==='sel')h=`<select name="${k}">${o.map(x=>`<option ${x==v?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  else if(t==='ta')h=`<textarea name="${k}" rows="3">${esc(v)}</textarea>`;
+  else h=`<input name="${k}" type="${t==='num'?'number':t||'text'}" ${t==='num'?`min="0" max="${o}" inputmode="numeric"`:''} value="${esc(v)}">`;
+  return `<label>${l}${h}</label>`;
+}
+function coll(k,t){
+  const c=C[k];let e=ed[k]?D[k].find(x=>x.id===ed[k]):null;
+  if(k==='sections'&&e&&e.tab!==t)e=null;
+  const form=`<form data-k="${k}"><b>${e?'ویرایش':'افزودن'} ${c.t}</b>${k==='sections'?`<input type="hidden" name="_tab" value="${t}">`:''}${c.f.map(f=>field(f,e?e[f[0]]:'')).join('')}<button>ثبت</button> ${e?`<button type="button" class="g" data-cancel="${k}">انصراف</button>`:''}</form>`;
+  const items=D[k].filter(x=>k!=='sections'||x.tab===t);
+  const btn=x=>`<div style="margin-top:6px"><button class="g" data-ed="${k}:${x.id}">ویرایش</button> <button class="g" data-del="${k}:${x.id}">حذف</button></div>`;
+  const list=items.length?items.map(x=>c.det?`<details><summary>${esc(x[c.title])}</summary>${c.det(x)}${btn(x)}</details>`:`<div class="card"><b>${esc(x[c.title])}</b><small>${c.sum(x)}</small>${btn(x)}</div>`).join(''):`<div class="card"><small>هنوز موردی ثبت نشده. با فرم بالا اولین ${c.t} را اضافه کنید.</small></div>`;
+  return form+list;
+}
+function dash(){
+  const cs=D.customers,n=(i)=>cs.filter(c=>STAGES.indexOf(c.stage)===i).length;
+  const won=n(9),prop=cs.filter(c=>STAGES.indexOf(c.stage)>=7&&STAGES.indexOf(c.stage)<=10).length,
+        opp=cs.filter(c=>STAGES.indexOf(c.stage)>=6&&STAGES.indexOf(c.stage)<=10).length;
+  const rate=(a,b)=>b?Math.round(a/b*100)+'٪':'—';
+  const K=[['مشتریان ثبت‌شده',cs.length],['جلسه‌های ثبت‌شده',D.sessions.length],['فرصت واجد شرایط به بعد',opp],['پیشنهاد رسمی به بعد',prop],['قرارداد موفق',won+' از هدف ۱۰'],['قرارداد ناموفق',n(10)],['تبدیل جلسه به فرصت',rate(opp,D.sessions.length)],['تبدیل پیشنهاد به قرارداد',rate(won,prop)]];
+  return `<div class="kp">${K.map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div><small style="margin-bottom:10px">مقادیر ریالی، درآمد وصول‌شده و حاشیه سود پروژه در این نسخه محاسبه نمی‌شوند؛ نیازمند افزودن فیلد مبلغ هستند.</small>`;
+}
+function bank(){
+  const g={};D.sessions.filter(s=>s.lesson).forEach(s=>(g[s.outcome]=g[s.outcome]||[]).push(s));
+  const ks=Object.keys(g);
+  return `<h3>بانک درس‌آموخته‌ها (بر اساس نتیجه جلسه)</h3>`+(ks.length?ks.map(k=>`<details><summary>${esc(k)} (${g[k].length})</summary>${g[k].map(s=>`<p><small>${esc(s.company)} — ${esc(s.date)}</small>${esc(s.lesson)}</p>`).join('')}</details>`).join(''):'<div class="card"><small>پس از ثبت جلسه و نوشتن «مهم‌ترین درس»، اینجا دسته‌بندی می‌شود.</small></div>');
+}
+const SEED=[
+[0,'اصول رفتاری','اول گوش بده، بعد معرفی کن. مسئله را بشناس، بعد راهکار بده. از موضع همکاری صحبت کن. ادعای غیرقابل اثبات و وعده نتیجه قطعی نده. ارزش اقتصادی را توضیح بده، نه ابزار را. محرمانگی را رعایت کن. اگر پروژه متناسب نیست، مؤدبانه کنار بکش.'],
+[0,'اشتباهات ممنوع','معرفی طولانی، صحبت از همه قابلیت‌ها پیش از شناخت مسئله، انتقاد از سیستم فعلی، مقایسه با مشاور قبلی، فشار برای قرارداد، تخفیف زودهنگام، وعده حل همه مشکلات، معرفی نسخه اولیه به‌عنوان محصول نهایی.'],
+[1,'گروه اول: ناآگاه از نیاز','هدف: ایجاد آگاهی بدون ترساندن. سؤال باز، مثال ملموس، نشان دادن شکاف اطلاعات و تصمیم. مثال: «آیا دقیقاً می‌دانید کدام محصول یا خدمت بیشترین سود واقعی را ایجاد می‌کند؟» بدون شواهد نگو کسب‌وکارش مشکل دارد.'],
+[1,'گروه دوم: آگاه از نیاز، ناآگاه از راهکار','مسئله را دقیق تعریف کن؛ اثر مالی و عملیاتی، اقدامات قبلی، داده‌های موجود، علت‌های احتمالی و خروجی مورد انتظار را بپرس؛ سپس مسیر و جلسه ارزیابی پیشنهاد بده.'],
+[1,'گروه سوم: گارد بالا / دارای مدیر مالی','تجربه او را به رسمیت بشناس، رقابت نکن، مکمل بودن و ارزیابی مستقل را توضیح بده و ترجیحاً با مشارکت مدیر مالی پیشنهاد بده.'],
+[1,'شرایط اقتصادی ایران','راهکار مرحله‌ای، بازگشت سرمایه با فرضیات شفاف، توضیح هزینه تعلل، بدون وعده بازده قطعی، قیمت با تاریخ و واحد پول و شرایط پرداخت.'],
+[1,'مراحل تبدیل مذاکره به قرارداد','ارتباط، کشف نیاز، تعریف مسئله، ارائه بینش، ارزیابی صلاحیت، جلسه تخصصی، دریافت اطلاعات، پیشنهاد رسمی، مذاکره دامنه و قیمت، قرارداد. بدون شناخت دامنه، قیمت قطعی نده.'],
+...PRODUCTS.map(p=>[2,p[0],p[1]]),
+[2,'بخش‌های پیشنهاد تجاری','شناخت وضعیت، مسئله و ضرورت، اهداف، دامنه خدمات، روش اجرا، خروجی‌ها، زمان‌بندی، مسئولیت‌ها، اطلاعات مورد نیاز، معیار پذیرش، هزینه و پرداخت، محرمانگی و مالکیت داده و کد، تغییر دامنه و خاتمه.'],
+...PLAN.map(p=>[3,p[0],p[1]])];
+function seed(){
+  if(!D.sections)D.sections=SEED.map((x,i)=>({id:'s'+i,tab:x[0],title:x[1],body:x[2]}));
+  if(!D.objs)D.objs=OBJ.map((o,i)=>({id:'o'+i,title:o[0],cause:o[1],answer:o[2],avoid:o[3],q:o[4]}));
+}
+const VIEWS=[
+()=>`<div class="card"><b>معرفی ۲۰ ثانیه‌ای</b><small>کوتاه، شفاف؛ مسئله‌ای که حل می‌کنید، نه فهرست قابلیت‌ها.</small><textarea id="i20" rows="3">${esc(D.intro.s20)}</textarea></div>
+<div class="card"><b>معرفی ۶۰ ثانیه‌ای</b><small>من کیستم، چه مسئله‌ای حل می‌کنم، چه خدماتی، تفاوت رویکرد، شروع همکاری.</small><textarea id="i60" rows="6">${esc(D.intro.s60)}</textarea></div>`+coll('sections',0),
+()=>coll('sections',1)+`<h3>بانک اعتراضات</h3>`+coll('objs'),
+()=>`<div class="card"><small>هر چهار محصول «نسخه اولیه قابل توسعه» هستند؛ قابلیت‌های موجود را از برنامه‌ریزی‌شده جدا کنید. هر بخش یا محصول جدید را با فرم زیر اضافه کنید.</small></div>`+coll('sections',2),
+()=>coll('sections',3)+`<h3>داشبورد اقدام‌ها</h3>`+coll('actions'),
+()=>dash()+coll('customers'),
+()=>coll('sessions')+bank()
+];
+function render(){seed();
+  $('#nav').innerHTML=TABS.map((t,i)=>`<button class="${i===tab?'on':''}" data-t="${i}">${t}</button>`).join('');
+  $('#view').innerHTML=VIEWS[tab]()+`<details><summary>لاگ تغییرات (${logText.split('\n').filter(Boolean).length} خط)</summary><pre>${esc(logText||'هنوز تغییری ثبت نشده.')}</pre></details>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t!==undefined){tab=+b.dataset.t;render();scrollTo(0,0)}
+  else if(b.dataset.ed){const[k,id]=b.dataset.ed.split(':');ed[k]=id;render();scrollTo(0,0)}
+  else if(b.dataset.cancel){ed[b.dataset.cancel]=null;render()}
+  else if(b.dataset.del){const[k,id]=b.dataset.del.split(':'),c=C[k],i=D[k].findIndex(x=>x.id===id);if(i<0||!confirm('حذف شود؟'))return;const n=D[k][i][c.title];D[k].splice(i,1);commit(`حذف ${c.t} «${n}»`);render()}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.dataset.k;if(!f)return;e.preventDefault();
+  const c=C[f],fd=new FormData(e.target),o={};
+  c.f.forEach(x=>o[x[0]]=fd.get(x[0])??'');
+  if(!o[c.title].trim()){alert('عنوان را وارد کنید.');return}
+  const cur=ed[f]?D[f].find(x=>x.id===ed[f]):null;
+  if(f==='sections')o.tab=cur&&cur.tab!==undefined?cur.tab:+fd.get('_tab');
+  if(cur){
+    const ch=c.f.filter(x=>String(cur[x[0]]??'')!==o[x[0]]).map(x=>`${x[1]}: از «${cur[x[0]]??''}» به «${o[x[0]]}»`);
+    Object.assign(cur,o);ed[f]=null;
+    commit(`ویرایش ${c.t} «${o[c.title]}»`+(ch.length?' | '+ch.join(' ; '):' | بدون تغییر محتوا'));
+  }else{o.id=Date.now().toString(36);D[f].push(o);commit(`افزودن ${c.t} «${o[c.title]}»`)}
+  render();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='i20'||e.target.id==='i60'){
+    const k=e.target.id==='i20'?'s20':'s60';
+    commit(`ویرایش متن معرفی ${k==='s20'?'۲۰ ثانیه‌ای':'۶۰ ثانیه‌ای'} | از «${D.intro[k]}» به «${e.target.value}»`);
+    D.intro[k]=e.target.value;
+  }
+});
+render();
+</script>
+</body>
+</html>
