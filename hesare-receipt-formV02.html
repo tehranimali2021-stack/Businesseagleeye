@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم رسید درون‌شرکتی - کانون تبلیغات هه‌ساره</title>
+<style>
+:root{--paper:#f2f4f0;--ink:#1c2321;--line:#cfd6cf;--in:#14524f;--out:#8e2f3a;--adm:#4a4a6a;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.7}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px 60px}
+header{border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+h1{margin:0;font-size:26px}
+header p{margin:2px 0 0;color:#55605b;font-size:14px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+label{display:block;font-size:13px;color:#46514c;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+textarea{resize:vertical;min-height:62px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:12px;font:inherit;font-size:16px;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:#55605b}
+.tab.in.on{background:var(--in);border-color:var(--in);color:#fff}
+.tab.out.on{background:var(--out);border-color:var(--out);color:#fff}
+.tab.adm.on{background:var(--adm);border-color:var(--adm);color:#fff}
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-right:6px solid var(--in);border-radius:8px;padding:14px;margin-bottom:14px}
+.sec.out .card{border-right-color:var(--out)}
+.sec.adm .card{border-right-color:var(--adm)}
+.card-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
+.card-h button{border:0;background:none;color:#a33;cursor:pointer;font:inherit;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pair{display:grid;grid-template-columns:110px 1fr;gap:6px}
+.amt{display:grid;grid-template-columns:1fr 100px;gap:6px}
+.amt input{direction:ltr;text-align:right}
+.full{grid-column:1/-1}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo img{max-height:110px;max-width:160px;border:1px solid var(--line);border-radius:6px;display:none}
+.photo img.has{display:block}
+.btn{font:inherit;font-size:15px;padding:10px 18px;border-radius:8px;border:2px solid var(--ink);background:#fff;cursor:pointer;color:var(--ink)}
+.btn.add{width:100%;border-style:dashed;margin-bottom:6px}
+.sum{font-weight:700;margin:6px 2px 0}
+.hint{font-size:13px;color:#55605b;margin:0 0 12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:3px solid var(--ink)}
+.btn.xl{background:var(--ink);color:#fff}
+.btn.clr{border-color:var(--out);color:var(--out);margin-right:auto}
+.addrow{display:flex;gap:6px;margin-bottom:10px}
+.addrow .btn{padding:6px 14px;font-size:14px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.chip{background:#eceef3;border-radius:14px;padding:2px 6px 2px 12px;font-size:13px;display:flex;align-items:center;gap:6px}
+.chip button{border:0;background:#cfd2de;border-radius:50%;width:20px;height:20px;line-height:18px;padding:0;cursor:pointer;font-size:14px}
+.empty{color:#8a918d;font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+.ov[hidden]{display:none}
+.mb{background:#fff;border-radius:10px;padding:20px;max-width:380px;width:100%}
+.mb p{margin:0 0 16px;font-size:15px}
+.mbtn{display:flex;gap:8px;justify-content:flex-start}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#print{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  .wrap,.ov{display:none!important}
+  #print{display:block;color:#000;font-size:12px}
+  #print h1{font-size:20px;margin:0 0 4px}
+  #print h2{font-size:15px;margin:16px 0 8px;border-bottom:2px solid #000;padding-bottom:3px}
+  .pr-m{margin:0 0 8px}
+  .pr-card{border:1px solid #666;border-radius:4px;padding:8px;margin-bottom:8px;page-break-inside:avoid}
+  .pr-card table{width:100%;border-collapse:collapse}
+  .pr-card th{width:15%;text-align:right;color:#444;font-weight:600;padding:3px 4px;vertical-align:top}
+  .pr-card td{padding:3px 4px;vertical-align:top}
+  .pr-card img{display:block;max-width:100%;max-height:240px;margin-top:6px;border:1px solid #bbb}
+}
+@media(max-width:640px){.top,.grid{grid-template-columns:1fr}.pair{grid-template-columns:96px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>فرم رسید درون‌شرکتی</h1>
+  <p>کانون تبلیغات هه‌ساره</p>
+</header>
+
+<div class="top">
+  <div><label for="date">تاریخ</label><input id="date" inputmode="numeric" placeholder="1405/07/21"></div>
+  <div><label for="filler">نام تنظیم‌کننده فرم</label><input id="filler" placeholder="نام و نام خانوادگی"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab in on" data-k="in">دریافت <span id="cin"></span></button>
+  <button class="tab out" data-k="out">پرداخت <span id="cout"></span></button>
+  <button class="tab adm" data-k="adm">مدیریت</button>
+</div>
+
+<section class="sec in on" id="sec-in">
+  <div class="list"></div>
+  <button type="button" class="btn add" data-add="in">+ افزودن رسید دریافت</button>
+  <div class="sum" id="sum-in"></div>
+</section>
+<section class="sec out" id="sec-out">
+  <div class="list"></div>
+  <button type="button" class="btn add" data-add="out">+ افزودن رسید پرداخت</button>
+  <div class="sum" id="sum-out"></div>
+</section>
+<section class="sec adm" id="sec-adm">
+  <p class="hint">نام‌هایی که اینجا تعریف کنید، در لیست کشویی «نام» رسیدها نمایش داده می‌شود. پاک کردن اطلاعات رسیدها، این لیست‌ها را پاک نمی‌کند.</p>
+  <div class="tools">
+    <button type="button" class="btn" id="lsave">ذخیره نام‌ها در اکسل</button>
+    <button type="button" class="btn" id="lload">بارگذاری نام‌ها از اکسل</button>
+    <input type="file" id="lfile" accept=".xlsx" hidden>
+  </div>
+  <div class="card"><div class="card-h"><span>شماره‌گذاری رسیدها</span></div>
+    <div class="grid">
+      <div><label for="nin">شماره رسید بعدی - دریافت</label><input id="nin" inputmode="numeric"></div>
+      <div><label for="nout">شماره رسید بعدی - پرداخت</label><input id="nout" inputmode="numeric"></div>
+    </div>
+    <p class="hint" style="margin:10px 0 0">شماره رسیدها پشت‌سر هم است و با «پاک کردن کل اطلاعات» از اول شروع نمی‌شود. برای شروع از عدد دیگر، همین‌جا آن را تغییر دهید.</p>
+  </div>
+  <div class="grid" id="adm"></div>
+</section>
+
+<div class="bar">
+  <button type="button" class="btn xl" id="xl">دریافت فایل اکسل</button>
+  <button type="button" class="btn" id="pdf">ذخیره / چاپ PDF</button>
+  <button type="button" class="btn" id="rload">فراخوانی رسیدها از اکسل</button>
+  <input type="file" id="rfile" accept=".xlsx" hidden>
+  <button type="button" class="btn clr" id="clear">پاک کردن کل اطلاعات</button>
+</div>
+</div>
+
+<div class="ov" id="modal" hidden><div class="mb"><p id="mmsg"></p>
+  <div class="mbtn"><button type="button" class="btn xl" id="myes">تأیید</button><button type="button" class="btn" id="mno">انصراف</button></div></div></div>
+
+<div id="print"></div>
+
+<script>
+const PARTY=['بانک','شرکت','شخص','حساب'];
+const CATS=['بازاریاب','تنخواه','مسئول اجرا','سایر'];
+const GROUPS=PARTY.concat(CATS);
+const CURS=['ریال','تومان'];
+const KEY='hesare_receipts_v2',LKEY='hesare_lists_v1',NKEY='hesare_counter_v1';
+let N={in:1,out:1};
+let S={date:'',filler:'',in:[],out:[]};
+let L={};GROUPS.forEach(g=>L[g]=[]);
+const $=s=>document.querySelector(s);
+
+/* پیام و تأیید داخل صفحه (جایگزین confirm و alert) */
+function ask(msg,cb,info){
+  $('#mmsg').textContent=msg;
+  $('#mno').style.display=info?'none':'';
+  $('#myes').textContent=info?'باشه':'تأیید';
+  $('#modal').hidden=false;
+  $('#myes').onclick=()=>{$('#modal').hidden=true;if(cb)cb()};
+  $('#mno').onclick=()=>{$('#modal').hidden=true};
+}
+
+function today(){
+  try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+  catch(e){return new Date().toISOString().slice(0,10)}
+}
+const digits=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const num=s=>Number(digits(s).replace(/\D/g,''))||0;
+const sep=s=>String(s||'').replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const fmt=n=>n.toLocaleString('en-US');
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveL(){try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
+function saveN(){try{localStorage.setItem(NKEY,JSON.stringify(N))}catch(e){}}
+function syncN(){const a=$('#nin'),b=$('#nout');if(a)a.value=N.in;if(b)b.value=N.out}
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+  try{const r=localStorage.getItem(LKEY);if(r)L=Object.assign(L,JSON.parse(r))}catch(e){}
+  try{const r=localStorage.getItem(NKEY);if(r)N=Object.assign(N,JSON.parse(r))}catch(e){}
+}
+
+function opts(a,v){return a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
+function nameOpts(type,val){
+  const arr=(L[type]||[]).slice();
+  if(val&&arr.indexOf(val)<0)arr.push(val);
+  return '<option value="">— انتخاب کنید —</option>'+arr.map(x=>`<option${x===val?' selected':''}>${esc(x)}</option>`).join('');
+}
+function pairField(label,tk,nk,list,r){
+  return `<div><label>${label}</label><div class="pair">
+    <select data-t="${tk}" data-n="${nk}">${opts(list,r[tk])}</select>
+    <select data-f="${nk}">${nameOpts(r[tk],r[nk])}</select></div></div>`;
+}
+
+/* ورود مبلغ با جداکننده سه‌رقمی */
+function fmtInput(el){
+  const pos=el.selectionStart==null?el.value.length:el.selectionStart;
+  const before=digits(el.value.slice(0,pos)).replace(/\D/g,'').length;
+  const raw=digits(el.value).replace(/\D/g,'');
+  const v=sep(raw);el.value=v;
+  let c=0,i=0;
+  if(before>0){for(i=0;i<v.length;i++){if(/\d/.test(v[i]))c++;if(c===before){i++;break}}}
+  try{el.setSelectionRange(i,i)}catch(e){}
+  return raw;
+}
+
+function render(k){
+  const box=$('#sec-'+k+' .list');box.innerHTML='';
+  S[k].forEach((r,i)=>{
+    if(!r.cur)r.cur='ریال';
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML=`<div class="card-h"><span>رسید ${k==='in'?'دریافت':'پرداخت'} شماره ${r.no}</span><button type="button" class="del">حذف رسید</button></div>
+    <div class="grid">
+      ${pairField('نام پرداخت‌کننده','pt','pn',PARTY,r)}
+      ${pairField('نام دریافت‌کننده','rt','rn',PARTY,r)}
+      ${pairField('عنوان','ct','cn',CATS,r)}
+      <div><label>مبلغ</label><div class="amt">
+        <input data-amt inputmode="numeric" autocomplete="off" value="${sep(r.amt)}" placeholder="5,000,000">
+        <select data-f="cur">${opts(CURS,r.cur)}</select></div></div>
+      <div class="full"><label>توضیحات رسید</label><textarea data-f="desc">${esc(r.desc)}</textarea></div>
+      <div class="full"><label>عکس رسید</label><div class="photo">
+        <input type="file" accept="image/*" style="width:auto">
+        <img alt="رسید" ${r.img?`src="${r.img}" class="has"`:''}></div></div>
+    </div>`;
+    c.querySelectorAll('select[data-t]').forEach(sel=>{
+      sel.onchange=()=>{
+        const nk=sel.dataset.n;r[sel.dataset.t]=sel.value;r[nk]='';
+        c.querySelector(`[data-f="${nk}"]`).innerHTML=nameOpts(sel.value,'');
+        save();
+      };
+    });
+    c.querySelectorAll('[data-f]').forEach(el=>{
+      const h=()=>{r[el.dataset.f]=el.value;sums();save()};
+      el.addEventListener('input',h);el.addEventListener('change',h);
+    });
+    c.querySelector('[data-amt]').addEventListener('input',e=>{r.amt=fmtInput(e.target);sums();save()});
+    c.querySelector('.del').onclick=()=>ask('این رسید حذف شود؟',()=>{
+      const idx=S[k].indexOf(r);if(idx>-1)S[k].splice(idx,1);
+      if(r.no===N[k]-1){N[k]--;saveN();syncN()}
+      render(k);save();
+    });
+    const fi=c.querySelector('input[type=file]'),im=c.querySelector('img');
+    fi.onchange=()=>{const f=fi.files[0];if(!f)return;shrink(f).then(d=>{r.img=d;im.src=d;im.className='has';save()})};
+    box.appendChild(c);
+  });
+  sums();
+}
+
+function shrink(file){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const i=new Image();i.onload=()=>{
+      const m=900,s=Math.min(1,m/Math.max(i.width,i.height));
+      const cv=document.createElement('canvas');cv.width=Math.round(i.width*s);cv.height=Math.round(i.height*s);
+      cv.getContext('2d').drawImage(i,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.8));
+    };i.src=fr.result};
+    fr.readAsDataURL(file);
+  });
+}
+
+function totals(arr){const t={};arr.forEach(r=>{const c=r.cur||'ریال';t[c]=(t[c]||0)+num(r.amt)});return t}
+function sums(){
+  ['in','out'].forEach(k=>{
+    $('#c'+k).textContent=S[k].length?'('+S[k].length+')':'';
+    const t=totals(S[k]),parts=Object.keys(t).map(c=>fmt(t[c])+' '+c);
+    $('#sum-'+k).textContent=S[k].length?'جمع '+(k==='in'?'دریافت':'پرداخت')+': '+parts.join(' ، '):'';
+  });
+}
+
+/* صفحه مدیریت: تعریف نام‌ها */
+function renderChips(g,box){
+  box.innerHTML='';
+  if(!L[g].length){box.innerHTML='<span class="empty">هنوز نامی تعریف نشده</span>';return}
+  L[g].forEach(n=>{
+    const ch=document.createElement('span');ch.className='chip';
+    ch.innerHTML=`${esc(n)}<button type="button" title="حذف">×</button>`;
+    ch.querySelector('button').onclick=()=>{L[g]=L[g].filter(x=>x!==n);saveL();renderChips(g,box);render('in');render('out')};
+    box.appendChild(ch);
+  });
+}
+function renderAdmin(){
+  const box=$('#adm');box.innerHTML='';
+  GROUPS.forEach(g=>{
+    const d=document.createElement('div');d.className='card';
+    d.innerHTML=`<div class="card-h"><span>${g}</span></div>
+      <div class="addrow"><input placeholder="نام جدید برای ${g}"><button type="button" class="btn">افزودن</button></div><div class="chips"></div>`;
+    const inp=d.querySelector('input'),chips=d.querySelector('.chips');
+    const add=()=>{
+      const v=inp.value.trim();if(!v)return;
+      if(L[g].indexOf(v)<0){L[g].push(v);saveL();renderChips(g,chips);render('in');render('out')}
+      inp.value='';inp.focus();
+    };
+    d.querySelector('.btn').onclick=add;
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+    renderChips(g,chips);
+    box.appendChild(d);
+  });
+}
+
+function newRec(k){const no=N[k]++;saveN();syncN();return{no:no,pt:PARTY[0],pn:'',rt:PARTY[0],rn:'',ct:CATS[0],cn:'',amt:'',cur:'ریال',desc:'',img:''}}
+
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.add;S[k].push(newRec(k));render(k);save();
+  const cs=document.querySelectorAll('#sec-'+k+' .card');cs[cs.length-1].scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab,.sec').forEach(e=>e.classList.remove('on'));
+  t.classList.add('on');$('#sec-'+t.dataset.k).classList.add('on');
+});
+$('#date').oninput=e=>{S.date=e.target.value;save()};
+$('#filler').oninput=e=>{S.filler=e.target.value;save()};
+
+$('#clear').onclick=()=>ask('همه رسیدها و اطلاعات فرم پاک شود؟ (لیست نام‌های بخش مدیریت پاک نمی‌شود.) اگر فایل اکسل را هنوز نگرفته‌اید، اول آن را بگیرید.',()=>{
+  S={date:today(),filler:'',in:[],out:[]};
+  $('#date').value=S.date;$('#filler').value='';
+  render('in');render('out');save();
+});
+
+/* ===== ساخت و خواندن xlsx بدون نیاز به اینترنت ===== */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+const enc=new TextEncoder();
+function zipStore(files){
+  const parts=[],cen=[];let off=0;
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),d=f.data,crc=crc32(d);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);
+    lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,d.length,true);lh.setUint32(22,d.length,true);lh.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(lh.buffer),nm,d);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);
+    ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,d.length,true);ch.setUint32(24,d.length,true);ch.setUint16(28,nm.length,true);
+    ch.setUint32(42,off,true);
+    cen.push(new Uint8Array(ch.buffer),nm);
+    off+=30+nm.length+d.length;
+  });
+  let cs=0;cen.forEach(x=>{cs+=x.length});
+  const e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=parts.concat(cen,[new Uint8Array(e.buffer)]);
+  let tot=0;all.forEach(x=>{tot+=x.length});
+  const out=new Uint8Array(tot);let p=0;all.forEach(x=>{out.set(x,p);p+=x.length});
+  return out;
+}
+const xe=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function colL(n){let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function b64u(d){const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function cellXml(ref,v,s){
+  if(v===''||v==null)return `<c r="${ref}" s="${s}"/>`;
+  if(typeof v==='number')return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+  return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+}
+/* sheets: [{name,widths:[],rows:[{h,cells:[[value,styleIndex]]}],imgs:[{row,col,data,w,h}]}]
+   styles: 1=هدر سبز 2=هدر قرمز 3=متن 4=عدد 5=جمع(متن) 6=جمع(عدد) */
+function makeXlsx(sheets){
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const PR='http://schemas.openxmlformats.org/package/2006/relationships';
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const files=[],ct=[],wbS=[],wbR=[];let img=0,dr=0;
+  const add=(n,t)=>files.push({name:n,data:enc.encode(t)});
+  sheets.forEach((sh,i)=>{
+    const n=i+1;let sd='';
+    sh.rows.forEach((r,ri)=>{
+      sd+=`<row r="${ri+1}"${r.h?` ht="${r.h}" customHeight="1"`:''}>`+r.cells.map((c,ci)=>cellXml(colL(ci)+(ri+1),c[0],c[1])).join('')+'</row>';
+    });
+    const hasD=sh.imgs&&sh.imgs.length;
+    add(`xl/worksheets/sheet${n}.xml`,X+`<worksheet xmlns="${NS}" xmlns:r="${RN}"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>`+sh.widths.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('')+`</cols><sheetData>${sd}</sheetData>${hasD?'<drawing r:id="rId1"/>':''}</worksheet>`);
+    ct.push(`<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+    wbS.push(`<sheet name="${xe(sh.name)}" sheetId="${n}" r:id="rId${n}"/>`);
+    wbR.push(`<Relationship Id="rId${n}" Type="${RN}/worksheet" Target="worksheets/sheet${n}.xml"/>`);
+    if(hasD){
+      dr++;
+      let dx=X+`<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${RN}">`,drr='';
+      sh.imgs.forEach((m,k)=>{
+        img++;
+        files.push({name:`xl/media/image${img}.jpeg`,data:b64u(m.data)});
+        drr+=`<Relationship Id="rId${k+1}" Type="${RN}/image" Target="../media/image${img}.jpeg"/>`;
+        const cx=Math.round(m.w*9525),cy=Math.round(m.h*9525);
+        dx+=`<xdr:oneCellAnchor><xdr:from><xdr:col>${m.col}</xdr:col><xdr:colOff>47625</xdr:colOff><xdr:row>${m.row}</xdr:row><xdr:rowOff>47625</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${k+2}" name="Picture ${k+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${k+1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+      });
+      add(`xl/drawings/drawing${dr}.xml`,dx+'</xdr:wsDr>');
+      add(`xl/drawings/_rels/drawing${dr}.xml.rels`,X+`<Relationships xmlns="${PR}">${drr}</Relationships>`);
+      add(`xl/worksheets/_rels/sheet${n}.xml.rels`,X+`<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${RN}/drawing" Target="../drawings/drawing${dr}.xml"/></Relationships>`);
+      ct.push(`<Override PartName="/xl/drawings/drawing${dr}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+    }
+  });
+  const bd='<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>';
+  const al='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+  const xf=(num,font,fill,border,a)=>`<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${a?al:''}</xf>`;
+  add('xl/styles.xml',X+`<styleSheet xmlns="${NS}"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF14524F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF8E2F3A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7">${xf(0,0,0,0,0)}${xf(0,1,2,1,1)}${xf(0,1,3,1,1)}${xf(0,0,0,1,1)}${xf(3,0,0,1,1)}${xf(0,2,0,1,1)}${xf(3,2,0,1,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  const ns=sheets.length;
+  wbR.push(`<Relationship Id="rId${ns+1}" Type="${RN}/styles" Target="styles.xml"/>`);
+  add('xl/workbook.xml',X+`<workbook xmlns="${NS}" xmlns:r="${RN}"><sheets>${wbS.join('')}</sheets></workbook>`);
+  add('xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${PR}">${wbR.join('')}</Relationships>`);
+  add('_rels/.rels',X+`<Relationships xmlns="${PR}"><Relationship Id="rId1" Type="${RN}/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  files.unshift({name:'[Content_Types].xml',data:enc.encode(X+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${ct.join('')}</Types>`)});
+  return zipStore(files);
+}
+function dl(bytes,name){
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function imgDim(d){return new Promise(res=>{const i=new Image();i.onload=()=>res([i.width,i.height]);i.onerror=()=>res([120,120]);i.src=d})}
+
+/* خواندن xlsx (فایل‌های فشرده‌شده توسط اکسل هم خوانده می‌شود) */
+async function inflateRaw(u){
+  const ds=new DecompressionStream('deflate-raw');
+  const w=ds.writable.getWriter();w.write(u);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+function u8b64(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+async function unzip(buf,media){
+  const u=new Uint8Array(buf),dv=new DataView(buf);
+  let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip');
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  const out={},dec=new TextDecoder();
+  for(let i=0;i<cnt;i++){
+    const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+nl));
+    p+=46+nl+el+cl;
+    const isMedia=media&&/^xl\/media\/[^\/]+$/.test(name);
+    if(!isMedia&&!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^\/]+\.xml|worksheets\/_rels\/[^\/]+\.rels|drawings\/[^\/]+\.xml|drawings\/_rels\/[^\/]+\.rels)$/.test(name))continue;
+    const st=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    const raw=u.subarray(st,st+cs);
+    const bytes=m===0?raw:await inflateRaw(raw);
+    if(isMedia){const ext=name.split('.').pop().toLowerCase();out[name]='data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+u8b64(bytes)}
+    else out[name]=dec.decode(bytes);
+  }
+  return out;
+}
+function ux(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,d)=>String.fromCharCode(d)).replace(/&amp;/g,'&')}
+function tText(x){let r='';x.replace(/<rPh\b[\s\S]*?<\/rPh>/g,'').replace(/<t\b[^>]*>([\s\S]*?)<\/t>/g,(m,t)=>{r+=t;return m});return ux(r)}
+function resolvePath(base,tg){
+  if(tg[0]==='/')return tg.slice(1);
+  const parts=base.split('/').slice(0,-1).concat(tg.split('/')),o=[];
+  parts.forEach(p=>{if(p==='..')o.pop();else if(p&&p!=='.')o.push(p)});
+  return o.join('/');
+}
+function relMap(x){const m={};(x.match(/<Relationship\b[^>]*>/g)||[]).forEach(t=>{const i=(t.match(/\bId="([^"]+)"/)||[])[1],g=(t.match(/\bTarget="([^"]+)"/)||[])[1];if(i&&g)m[i]=g});return m}
+/* want: {name, idx} — شیت را با نام یا ترتیب پیدا می‌کند. خروجی: {rows:{شماره سطر:{ستون از صفر:متن}}, path} */
+function readSheetInfo(f,want){
+  const ss=[];
+  if(f['xl/sharedStrings.xml'])f['xl/sharedStrings.xml'].replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g,(m,b)=>{ss.push(tText(b));return m});
+  const wb=f['xl/workbook.xml']||'',rm=relMap(f['xl/_rels/workbook.xml.rels']||'');
+  const list=(wb.match(/<sheet\b[^>]*>/g)||[]).map(t=>({name:ux((t.match(/\bname="([^"]*)"/)||[])[1]||'').trim(),rid:(t.match(/\br:id="([^"]+)"/)||[])[1]}));
+  let sh=want.name?list.find(x=>x.name===want.name):null;
+  if(!sh)sh=list[want.idx||0];
+  let path='xl/worksheets/sheet'+((want.idx||0)+1)+'.xml';
+  if(sh&&sh.rid&&rm[sh.rid])path=resolvePath('xl/workbook.xml',rm[sh.rid]);
+  const sx=f[path];if(!sx)return null;
+  const rows={};
+  sx.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,(m,a,b)=>{
+    if(!b)return m;
+    const ref=a.match(/\br="([A-Z]+)(\d+)"/);if(!ref)return m;
+    const t=(a.match(/\bt="([^"]+)"/)||[])[1];
+    let v='';
+    if(t==='inlineStr')v=tText(b);
+    else{const vm=b.match(/<v>([\s\S]*?)<\/v>/);if(vm)v=t==='s'?(ss[+vm[1]]||''):ux(vm[1])}
+    let ci=0;for(let i=0;i<ref[1].length;i++)ci=ci*26+ref[1].charCodeAt(i)-64;
+    (rows[ref[2]]=rows[ref[2]]||{})[ci-1]=String(v).trim();
+    return m;
+  });
+  return {rows:rows,path:path};
+}
+function readSheet(f){const i=readSheetInfo(f,{idx:0});if(!i)throw new Error('sheet');return i.rows}
+/* عکس‌های داخل شیت: {شماره سطر: dataURL} */
+function sheetImages(f,path){
+  const out={},base=path.split('/').pop(),rel=f['xl/worksheets/_rels/'+base+'.rels'];
+  if(!rel)return out;
+  let dp='';
+  (rel.match(/<Relationship\b[^>]*>/g)||[]).forEach(t=>{
+    if(/\/drawing"/.test(t)){const g=(t.match(/\bTarget="([^"]+)"/)||[])[1];if(g)dp=resolvePath(path,g)}
+  });
+  const dx=f[dp];if(!dx)return out;
+  const dm=relMap(f['xl/drawings/_rels/'+dp.split('/').pop()+'.rels']||'');
+  (dx.match(/<(?:xdr:)?(?:oneCellAnchor|twoCellAnchor)\b[\s\S]*?<\/(?:xdr:)?(?:oneCellAnchor|twoCellAnchor)>/g)||[]).forEach(b=>{
+    const r=b.match(/<(?:xdr:)?from>[\s\S]*?<(?:xdr:)?row>(\d+)</),e=b.match(/\br:embed="([^"]+)"/);
+    if(r&&e&&dm[e[1]]){const d=f[resolvePath(dp,dm[e[1]])];if(d)out[+r[1]+1]=d}
+  });
+  return out;
+}
+
+$('#xl').onclick=async()=>{
+  if(!S.in.length&&!S.out.length){ask('هنوز رسیدی ثبت نشده است.',null,true);return}
+  try{
+    const heads=['شماره رسید','تاریخ','تنظیم‌کننده','نوع پرداخت‌کننده','نام پرداخت‌کننده','نوع دریافت‌کننده','نام دریافت‌کننده','عنوان','نام (بازاریاب/تنخواه/...)','مبلغ','واحد','توضیحات','عکس رسید'];
+    const widths=[10,12,16,14,20,14,20,12,20,16,9,34,24];
+    const sheets=[];
+    for(const [k,title,hs] of [['in','دریافت',1],['out','پرداخت',2]]){
+      const rows=[{h:26,cells:heads.map(h=>[h,hs])}],imgs=[];
+      for(const r of S[k]){
+        rows.push({h:r.img?95:24,cells:[[r.no,3],[S.date,3],[S.filler,3],[r.pt,3],[r.pn,3],[r.rt,3],[r.rn,3],[r.ct,3],[r.cn,3],[num(r.amt),4],[r.cur||'ریال',3],[r.desc,3],['',3]]});
+        if(r.img){
+          const d=await imgDim(r.img),sc=Math.min(160/d[0],115/d[1],1);
+          imgs.push({row:rows.length-1,col:12,data:r.img,w:Math.round(d[0]*sc),h:Math.round(d[1]*sc)});
+        }
+      }
+      const t=totals(S[k]);
+      Object.keys(t).forEach(c=>{
+        rows.push({cells:[['',5],['',5],['',5],['',5],['',5],['',5],['',5],['',5],['جمع کل',5],[t[c],6],[c,5],['',5],['',5]]});
+      });
+      sheets.push({name:title,widths:widths,rows:rows,imgs:imgs});
+    }
+    dl(makeXlsx(sheets),'receipts-'+(digits(S.date).replace(/[^\d]/g,'-')||'form')+'.xlsx');
+  }catch(err){ask('ساخت فایل اکسل ممکن نشد.',null,true)}
+};
+
+/* ذخیره / چاپ PDF */
+function buildPrint(){
+  const nm=(t,n)=>esc(t)+(n?': '+esc(n):'');
+  let h=`<h1>فرم رسید درون‌شرکتی - کانون تبلیغات هه‌ساره</h1><p class="pr-m">تاریخ: ${esc(S.date)} &nbsp;|&nbsp; تنظیم‌کننده: ${esc(S.filler)}</p>`;
+  [['in','رسیدهای دریافت'],['out','رسیدهای پرداخت']].forEach(([k,t])=>{
+    if(!S[k].length)return;
+    const tt=totals(S[k]);
+    h+=`<h2>${t} (${S[k].length}) — جمع: ${Object.keys(tt).map(c=>fmt(tt[c])+' '+c).join(' ، ')}</h2>`;
+    S[k].forEach(r=>{
+      h+=`<div class="pr-card"><table>
+        <tr><th>شماره رسید</th><td>${r.no}</td><th>مبلغ</th><td>${fmt(num(r.amt))} ${esc(r.cur||'ریال')}</td></tr>
+        <tr><th>پرداخت‌کننده</th><td>${nm(r.pt,r.pn)}</td><th>دریافت‌کننده</th><td>${nm(r.rt,r.rn)}</td></tr>
+        <tr><th>عنوان</th><td colspan="3">${nm(r.ct,r.cn)}</td></tr>
+        <tr><th>توضیحات</th><td colspan="3">${esc(r.desc)}</td></tr></table>${r.img?`<img src="${r.img}" alt="">`:''}</div>`;
+    });
+  });
+  $('#print').innerHTML=h;
+}
+$('#pdf').onclick=()=>{
+  if(!S.in.length&&!S.out.length){ask('هنوز رسیدی ثبت نشده است.',null,true);return}
+  buildPrint();
+  const imgs=[].slice.call(document.querySelectorAll('#print img'));
+  Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>setTimeout(()=>window.print(),50));
+};
+
+load();
+['in','out'].forEach(k=>{S[k].forEach(r=>{if(!r.no)r.no=N[k]++})});saveN();save();
+if(!S.date)S.date=today();
+$('#date').value=S.date;$('#filler').value=S.filler||'';
+render('in');render('out');renderAdmin();syncN();
+
+/* شماره رسید بعدی */
+[['in','#nin'],['out','#nout']].forEach(([k,sel])=>{
+  $(sel).addEventListener('change',e=>{N[k]=Math.max(1,num(e.target.value)||1);saveN();syncN()});
+});
+
+/* فراخوانی رسیدها از فایل اکسلِ خود فرم */
+function shrinkData(src){
+  return new Promise(res=>{
+    const i=new Image();
+    i.onload=()=>{
+      const m=900,sc=Math.min(1,m/Math.max(i.width,i.height));
+      const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(i.width*sc));cv.height=Math.max(1,Math.round(i.height*sc));
+      const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(i,0,0,cv.width,cv.height);
+      res(cv.toDataURL('image/jpeg',.8));
+    };
+    i.onerror=()=>res('');i.src=src;
+  });
+}
+$('#rload').onclick=()=>$('#rfile').click();
+$('#rfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const files=await unzip(await f.arrayBuffer(),true);
+    const norm=x=>String(x||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').replace(/\s+/g,' ').trim();
+    const pick=(v,a)=>a.indexOf(v)>-1?v:a[0];
+    const got={in:[],out:[]};let date='',filler='',found=0;
+    for(const [k,name,idx] of [['in','دریافت',0],['out','پرداخت',1]]){
+      const info=readSheetInfo(files,{name:name,idx:idx});
+      if(!info)continue;
+      const rows=info.rows,head=rows['1']||{},col={};
+      Object.keys(head).forEach(ci=>{col[norm(head[ci])]=+ci});
+      if(col[norm('شماره رسید')]==null||col[norm('مبلغ')]==null)continue;
+      found++;
+      const imgs=sheetImages(files,info.path);
+      const get=(rw,n)=>{const ci=col[norm(n)];return ci==null?'':(rows[rw][ci]||'')};
+      Object.keys(rows).map(Number).filter(n=>n>1).sort((a,b)=>a-b).forEach(rw=>{
+        const vals=Object.keys(rows[rw]).map(c=>rows[rw][c]);
+        if(!vals.some(v=>v!==''))return;
+        if(vals.indexOf('جمع کل')>-1)return;
+        if(!date)date=get(rw,'تاریخ');
+        if(!filler)filler=get(rw,'تنظیم‌کننده');
+        const n=Number(digits(get(rw,'مبلغ')).replace(/[,،\s]/g,''));
+        got[k].push({
+          no:parseInt(digits(get(rw,'شماره رسید')),10)||0,
+          pt:pick(get(rw,'نوع پرداخت‌کننده'),PARTY),pn:get(rw,'نام پرداخت‌کننده'),
+          rt:pick(get(rw,'نوع دریافت‌کننده'),PARTY),rn:get(rw,'نام دریافت‌کننده'),
+          ct:pick(get(rw,'عنوان'),CATS),cn:get(rw,'نام (بازاریاب/تنخواه/...)'),
+          amt:isFinite(n)&&n?String(Math.round(n)):'',cur:pick(get(rw,'واحد'),CURS),
+          desc:get(rw,'توضیحات'),img:imgs[rw]||''
+        });
+      });
+    }
+    if(!found){ask('این فایل، فایل اکسل رسیدهای همین فرم نیست. شیت‌های «دریافت» و «پرداخت» با ستون‌های «شماره رسید» و «مبلغ» پیدا نشد.',null,true);return}
+    const total=got.in.length+got.out.length;
+    if(!total){ask('در فایل رسیدی پیدا نشد.',null,true);return}
+    const apply=async()=>{
+      for(const k of ['in','out']){
+        let mx=0;
+        for(const r of got[k]){if(r.img)r.img=await shrinkData(r.img);if(r.no>mx)mx=r.no}
+        got[k].forEach(r=>{if(!r.no)r.no=++mx});
+        N[k]=Math.max(N[k],mx+1);
+        S[k]=got[k];
+      }
+      if(date){S.date=date;$('#date').value=date}
+      if(filler){S.filler=filler;$('#filler').value=filler}
+      saveN();syncN();render('in');render('out');save();
+      ask(`${got.in.length} رسید دریافت و ${got.out.length} رسید پرداخت فراخوانی شد. حالا می‌توانید آن‌ها را ویرایش کنید.`,null,true);
+    };
+    if(S.in.length||S.out.length)ask(`فرم فعلی رسید دارد. رسیدهای فعلی با ${total} رسید این فایل جایگزین شود؟`,apply);
+    else apply();
+  }catch(err){ask('خواندن فایل اکسل ممکن نشد. فایل باید خروجی اکسل همین فرم با فرمت xlsx باشد.',null,true)}
+};
+
+/* ذخیره و بارگذاری لیست نام‌ها با اکسل */
+$('#lsave').onclick=()=>{
+  const max=Math.max.apply(null,GROUPS.map(g=>L[g].length));
+  const rows=[{h:24,cells:GROUPS.map(g=>[g,1])}];
+  for(let i=0;i<max;i++)rows.push({cells:GROUPS.map(g=>[L[g][i]||'',3])});
+  dl(makeXlsx([{name:'نام‌ها',widths:GROUPS.map(()=>22),rows:rows,imgs:[]}]),'names-list.xlsx');
+};
+$('#lload').onclick=()=>$('#lfile').click();
+$('#lfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const rows=readSheet(await unzip(await f.arrayBuffer()));
+    const norm=x=>String(x||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\u200c/g,' ').replace(/\s+/g,' ').trim();
+    const head=rows['1']||{};let added=0;
+    Object.keys(head).forEach(ci=>{
+      const g=GROUPS.find(x=>norm(x)===norm(head[ci]));
+      if(!g)return;
+      Object.keys(rows).forEach(rn=>{
+        if(rn==='1')return;
+        const v=(rows[rn][ci]||'').trim();
+        if(v&&L[g].indexOf(v)<0){L[g].push(v);added++}
+      });
+    });
+    saveL();renderAdmin();render('in');render('out');
+    ask(added?added+' نام جدید به لیست اضافه شد.':'نام جدیدی پیدا نشد. سطر اول فایل باید عنوان گروه‌ها (بانک، شرکت، شخص، ...) باشد.',null,true);
+  }catch(err){ask('خواندن فایل اکسل ممکن نشد. فایل باید با فرمت xlsx باشد.',null,true)}
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قالب عکس تابلو</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--tx:#1b2433;--mu:#6b7686;--bd:#dfe4ec;--ac:#ff6b2c}
+@media (prefers-color-scheme:dark){:root{--bg:#10141b;--card:#1a202b;--tx:#eef1f6;--mu:#98a3b5;--bd:#2c3442}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Vazirmatn',Tahoma,sans-serif;padding:14px;max-width:1150px;margin-inline:auto}
+h1{font-size:19px;margin:6px 0 14px}
+h2{font-size:14px;margin:0 0 10px;color:var(--ac)}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12.5px;color:var(--mu);margin-bottom:4px}
+input[type=text],select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:9px;background:transparent;color:var(--tx);font:inherit;font-size:14px}
+textarea{min-height:92px;resize:vertical;line-height:1.8}
+input[type=range]{width:100%}
+input[type=color]{width:100%;height:40px;border:1px solid var(--bd);border-radius:9px;background:transparent;padding:2px}
+.file{display:block;border:2px dashed var(--ac);border-radius:12px;padding:18px;text-align:center;color:var(--ac);font-weight:700;cursor:pointer}
+.file input{display:none}
+button{width:100%;padding:13px;border:0;border-radius:11px;background:var(--ac);color:#fff;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+button.sec{background:transparent;color:var(--ac);border:1.5px solid var(--ac);padding:9px;font-size:13px}
+canvas{width:100%;height:auto;border-radius:10px;display:block;border:1px solid var(--bd)}
+.hint{font-size:12px;color:var(--mu);margin-top:8px;line-height:1.9}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--tx)}
+.sticky{position:sticky;top:10px}
+@media(min-width:900px){.wrap{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}}
+</style>
+</head>
+<body>
+<h1>🪧 قالب حرفه‌ای عکس تابلو — کانون تبلیغات هه‌ساره</h1>
+<div class="wrap">
+<div>
+ <div class="box">
+  <h2>عکس و چیدمان</h2>
+  <label class="file">📷 انتخاب عکس تابلو<input type="file" id="file" accept="image/*"></label>
+  <div class="grid" style="margin-top:12px">
+   <div><label>جهت خروجی</label><select id="orient"><option value="land">افقی</option><option value="portrait">عمودی</option></select></div>
+   <div><label>نسبت (فقط عمودی)</label><select id="ratio"><option value="auto">خودکار</option><option value="916">استوری ۹:۱۶</option></select></div>
+   <div class="full"><label>حالت نوار (فقط افقی)</label>
+    <select id="mode"><option value="below">زیر عکس (پیشنهادی)</option><option value="overlay">روی عکس (شیشه‌ای)</option></select></div>
+   <div class="full"><label>حذف برچسب قدیمی: برش از پایین (<span id="vB">12</span>٪)</label><input type="range" id="cropB" min="0" max="30" step="0.5" value="12"></div>
+   <div class="full"><label>برش از بالا (<span id="vT">0</span>٪)</label><input type="range" id="cropT" min="0" max="30" step="0.5" value="0"></div>
+  </div>
+ </div>
+ <div class="box">
+  <h2>اطلاعات تابلو</h2>
+  <div class="grid">
+   <div><label>نام تابلو</label><input type="text" id="name" value="آناهیتا"></div>
+   <div><label>نوع تابلو</label><input type="text" id="type" value="بیلبورد پل عابر"></div>
+   <div class="full"><label>مکان تابلو</label><input type="text" id="loc" value="کرمانشاه، بلوار پیامبر اعظم، پل عابر پیاده"></div>
+   <div><label>شهر / منطقه</label><input type="text" id="city" value="کرمانشاه"></div>
+   <div><label>جهت دید</label><input type="text" id="dir" value=""></div>
+   <div><label>ابعاد تابلو (متر)</label><input type="text" id="size" value="3×20"></div>
+   <div><label>ابعاد چاپ (متر)</label><input type="text" id="print" value="3.1×20.1"></div>
+  </div>
+ </div>
+ <div class="box">
+  <h2>رنگ‌ها</h2>
+  <div class="grid">
+   <div><label>رنگ نوار</label><input type="color" id="bg" value="#13243d"></div>
+   <div><label>رنگ تاکید و برچسب‌ها</label><input type="color" id="ac" value="#ff6b2c"></div>
+   <div><label>رنگ نام تابلو</label><input type="color" id="cName" value="#ffffff"></div>
+   <div><label>رنگ متن اطلاعات</label><input type="color" id="cVal" value="#ffffff"></div>
+   <div class="chk"><input type="checkbox" id="fa" checked><span>ارقام فارسی</span></div>
+   <div><label>عرض خروجی</label><select id="outW"><option value="1200">1200</option><option value="1600" selected>1600</option><option value="2400">2400</option></select></div>
+  </div>
+ </div>
+ <div class="box">
+  <h2>واترمارک</h2>
+  <div class="grid">
+   <div class="full chk"><input type="checkbox" id="wmOn" checked><span>واترمارک «کانون تبلیغات هه‌ساره» روی کل عکس</span></div>
+   <div class="full"><label>متن واترمارک</label><input type="text" id="wmText" value="کانون تبلیغات هه‌ساره"></div>
+   <div><label>شفافیت (<span id="vO">14</span>٪)</label><input type="range" id="wmO" min="4" max="40" value="14"></div>
+   <div><label>اندازه (<span id="vS">100</span>٪)</label><input type="range" id="wmS" min="60" max="180" value="100"></div>
+  </div>
+ </div>
+ <div class="box">
+  <h2>متن مخفی (برای نابینایان و صفحه‌خوان‌ها)</h2>
+  <label>این متن داخل فایل JPEG ذخیره می‌شود و روی عکس دیده نمی‌شود</label>
+  <textarea id="hid"></textarea>
+  <div class="grid" style="margin-top:8px">
+   <button class="sec" id="regen" type="button">بازسازی خودکار</button>
+   <button class="sec" id="copy" type="button">کپی متن جایگزین</button>
+  </div>
+  <div class="hint">متن در متادیتای EXIF (عنوان، توضیح، سازنده) و XMP ذخیره می‌شود؛ در ویندوز از Properties → Details قابل مشاهده است. پیام‌رسان‌ها و شبکه‌های اجتماعی معمولاً متادیتا را حذف می‌کنند؛ برای آن‌ها از «کپی متن جایگزین» استفاده کنید و در بخش Alt text یا توضیح تصویر بگذارید.</div>
+ </div>
+</div>
+<div>
+ <div class="box sticky">
+  <canvas id="cv" width="1600" height="900"></canvas>
+  <div class="hint" id="empty">ابتدا عکس را انتخاب کنید. (می‌توانید عکسی را که قبلاً با همین قالب ساخته‌اید هم انتخاب کنید تا اطلاعاتش خودکار پر شود.)</div>
+  <div class="hint" id="note" style="color:var(--ac);font-weight:700"></div>
+  <div style="margin-top:12px"><button id="dl" type="button">⬇️ دانلود JPEG</button></div>
+  <div class="hint">اگر دانلود در گوشی کار نکرد، روی تصویر نگه دارید و ذخیره کنید (در این حالت متن مخفی ذخیره نمی‌شود).</div>
+ </div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), ctx=cv.getContext('2d');
+let img=null, hidEdited=false;
+const F="'Vazirmatn',Tahoma,sans-serif";
+const faD=s=>s.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g,'٫');
+const T=s=>{s=(s||'').replace(/[x*]/gi,'×');return $('fa').checked?faD(s):s};
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function txt(s,x,y,size,color,weight,align){ctx.font=`${weight||700} ${size}px ${F}`;ctx.fillStyle=color;ctx.direction='rtl';ctx.textAlign=align||'right';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function wrap(s,maxW,size,maxLines){
+ let sz=size;
+ for(;;){
+  ctx.font=`700 ${sz}px ${F}`;
+  const words=s.split(/\s+/),lines=[];let cur='';
+  for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}
+  lines.push(cur);
+  if(lines.length<=maxLines||sz<=size*0.5)return{lines,sz};
+  sz-=1;
+ }
+}
+function card(rx,y,w,h,label,val,maxLines,vs,ls,u){
+ const ac=$('ac').value,cx=rx-w;
+ ctx.fillStyle='rgba(255,255,255,.09)';rr(cx,y,w,h,14*u);ctx.fill();
+ ctx.fillStyle=ac;rr(rx-5*u,y+18*u,5*u,h-36*u,3*u);ctx.fill();
+ const ix=rx-20*u,iw=w-36*u;
+ txt(label,ix,y+ls*1.1+8*u,ls,ac,700);
+ const o=wrap(val,iw,vs,maxLines),lh=o.sz*1.4,top=y+ls*1.1+8*u+ls*.6;
+ const mid=top+(y+h-top)/2,s0=mid-((o.lines.length-1)*lh)/2;
+ o.lines.forEach((l,i)=>txt(l,ix,s0+i*lh,o.sz,$('cVal').value,800));
+}
+function watermark(W,H,u){
+ if(!$('wmOn').checked)return;
+ const s=(+$('wmS').value/100)*34*u,t=($('wmText').value||'')+'     ✦     ';
+ ctx.save();
+ ctx.globalAlpha=$('wmO').value/100;
+ ctx.font=`800 ${s}px ${F}`;ctx.direction='rtl';ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=s*.12;ctx.shadowOffsetY=s*.04;
+ const tw=ctx.measureText(t).width,rowH=s*3.4,diag=Math.hypot(W,H);
+ ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/7);
+ let r=0;
+ for(let y=-diag/2;y<diag/2;y+=rowH,r++){
+  const shift=(r%2)*tw/2;
+  for(let x=-diag/2-tw+shift;x<diag/2;x+=tw)ctx.fillText(t,x,y);
+ }
+ ctx.restore();
+}
+function autoHidden(){
+ if(hidEdited)return;
+ const p=[`تابلو تبلیغاتی «${$('name').value}»`,$('type').value,$('loc').value?'مکان: '+$('loc').value:'',
+  $('size').value?'ابعاد تابلو: '+T($('size').value)+' متر':'',$('print').value?'ابعاد چاپ: '+T($('print').value)+' متر':'',
+  'متعلق به کانون تبلیغات هه‌ساره'].filter(Boolean);
+ $('hid').value=p.join('، ')+'.';
+}
+function draw(){
+ $('vB').textContent=$('cropB').value;$('vT').textContent=$('cropT').value;
+ $('vO').textContent=$('wmO').value;$('vS').textContent=$('wmS').value;
+ const portrait=$('orient').value==='portrait';
+ $('mode').disabled=portrait;$('ratio').disabled=!portrait;
+ autoHidden();
+ if(!img)return;
+ $('empty').style.display='none';
+ const W=+$('outW').value,u=W/1000;
+ const t=$('cropT').value/100,b=$('cropB').value/100;
+ const iw=img.naturalWidth,ih=img.naturalHeight,sy=ih*t,sh=ih*(1-t-b);
+ const photoH=Math.round(W*sh/iw);
+ const bg=$('bg').value,ac=$('ac').value;
+ const size=T($('size').value)+' متر',prn=T($('print').value)+' متر',loc=T($('loc').value);
+ const type=T($('type').value),nameS=T($('name').value);
+ const sub=[$('city').value,$('dir').value].filter(Boolean).join(' • ');
+ if(!portrait){
+  const bandH=Math.round(178*u),overlay=$('mode').value==='overlay';
+  cv.width=W;cv.height=overlay?photoH:photoH+bandH;
+  ctx.drawImage(img,0,sy,iw,sh,0,0,W,photoH);
+  const by=cv.height-bandH;
+  ctx.save();if(overlay)ctx.globalAlpha=.93;
+  ctx.fillStyle=bg;ctx.fillRect(0,by,W,bandH);
+  const g=ctx.createLinearGradient(0,by,W,by+bandH);g.addColorStop(0,bg);g.addColorStop(1,'#000');
+  ctx.globalAlpha*=.35;ctx.fillStyle=g;ctx.fillRect(0,by,W,bandH);ctx.restore();
+  ctx.fillStyle=ac;ctx.fillRect(0,by,W,5*u);
+  const pad=24*u,R=W-pad,tbW=235*u,ty=by+30*u;
+  ctx.font=`700 ${15*u}px ${F}`;
+  const pw=Math.min(ctx.measureText(type).width+26*u,tbW);
+  ctx.fillStyle=ac;rr(R-pw,ty,pw,28*u,14*u);ctx.fill();
+  txt(type,R-13*u,ty+14.5*u,15*u,'#fff',700);
+  const nm=wrap(nameS,tbW,50*u,1);
+  txt(nm.lines[0],R,by+88*u,nm.sz,$('cName').value,800);
+  if(sub){const s=wrap(T(sub),tbW,19*u,1);txt(s.lines[0],R,by+132*u,s.sz,ac,700)}
+  const dx=R-tbW-14*u;
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(dx,by+26*u,1.5*u,bandH-52*u);
+  const cy=by+26*u,ch=bandH-52*u,gap=14*u,x0=dx-14*u,total=x0-pad,wl=total*.40,ws=(total-wl-2*gap)/2;
+  card(x0,cy,wl,ch,'موقعیت تابلو',loc,2,25*u,15*u,u);
+  card(x0-wl-gap,cy,ws,ch,'ابعاد تابلو',size,1,32*u,15*u,u);
+  card(x0-wl-ws-2*gap,cy,ws,ch,'ابعاد چاپ',prn,1,32*u,15*u,u);
+  watermark(W,cv.height,u);
+ }else{
+  const panelH=Math.round(630*u);
+  let H=photoH+panelH;
+  if($('ratio').value==='916')H=Math.max(H,Math.round(W*16/9));
+  cv.width=W;cv.height=H;
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,bg);g.addColorStop(1,'#000');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.35;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+  const off=Math.round((H-photoH-panelH)/2),y0=off+photoH;
+  ctx.drawImage(img,0,sy,iw,sh,0,off,W,photoH);
+  ctx.fillStyle=ac;ctx.fillRect(0,y0,W,6*u);
+  const pad=40*u,R=W-pad,tbW=W-2*pad;
+  ctx.font=`700 ${22*u}px ${F}`;
+  const pw=ctx.measureText(type).width+40*u;
+  ctx.fillStyle=ac;rr(R-pw,y0+34*u,pw,40*u,20*u);ctx.fill();
+  txt(type,R-20*u,y0+55*u,22*u,'#fff',700);
+  const nm=wrap(nameS,tbW,68*u,1);
+  txt(nm.lines[0],R,y0+122*u,nm.sz,$('cName').value,800);
+  if(sub){const s=wrap(T(sub),tbW,26*u,1);txt(s.lines[0],R,y0+178*u,s.sz,ac,700)}
+  const cy=y0+215*u,gap=16*u;
+  card(R+0,cy,tbW,140*u,'موقعیت تابلو',loc,2,32*u,19*u,u);
+  card(R,cy+140*u+gap,tbW,116*u,'ابعاد تابلو',size,1,40*u,19*u,u);
+  card(R,cy+256*u+2*gap,tbW,116*u,'ابعاد چاپ',prn,1,40*u,19*u,u);
+  watermark(W,H,u);
+ }
+}
+/* ---- hidden metadata (EXIF XP* tags + XMP) ---- */
+const u16=s=>{const a=[];for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a.push(c&255,c>>8)}a.push(0,0);return new Uint8Array(a)};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function buildExif(items){
+ const n=items.length,ifd=2+n*12+4,dl=items.reduce((s,i)=>s+i[1].length,0),tl=8+ifd+dl;
+ const buf=new Uint8Array(tl),dv=new DataView(buf.buffer);
+ buf.set([0x49,0x49,42,0,8,0,0,0]);dv.setUint16(8,n,true);
+ let off=8+ifd;
+ items.forEach(([tag,b],i)=>{const p=10+i*12;dv.setUint16(p,tag,true);dv.setUint16(p+2,1,true);dv.setUint32(p+4,b.length,true);dv.setUint32(p+8,off,true);buf.set(b,off);off+=b.length});
+ dv.setUint32(10+n*12,0,true);
+ return buf;
+}
+function seg(header,body){
+ const h=new TextEncoder().encode(header),len=2+h.length+body.length,o=new Uint8Array(2+len);
+ o[0]=0xFF;o[1]=0xE1;o[2]=len>>8;o[3]=len&255;o.set(h,4);o.set(body,4+h.length);return o;
+}
+function injectMeta(jpg,title,desc,author,extra){
+ extra=extra||[];
+ const tiff=buildExif([[0x9C9B,u16(title)],[0x9C9C,u16(desc)],[0x9C9D,u16(author)],[0x9C9F,u16(desc)]]);
+ const exif=seg('Exif\0\0',tiff);
+ const xml=`<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">${esc(title)}</rdf:li></rdf:Alt></dc:title><dc:description><rdf:Alt><rdf:li xml:lang="x-default">${esc(desc)}</rdf:li></rdf:Alt></dc:description><dc:creator><rdf:Seq><rdf:li>${esc(author)}</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>`;
+ const xmp=seg('http://ns.adobe.com/xap/1.0/\0',new TextEncoder().encode(xml));
+ const rest=jpg.subarray(2),xl=extra.reduce((s,e)=>s+e.length,0),out=new Uint8Array(2+exif.length+xmp.length+xl+rest.length);
+ out.set([0xFF,0xD8]);out.set(exif,2);out.set(xmp,2+exif.length);
+ let p=2+exif.length+xmp.length;extra.forEach(e=>{out.set(e,p);p+=e.length});
+ out.set(rest,p);
+ return out;
+}
+/* ---- re-editable files: settings + original photo stored inside the JPEG ---- */
+const IDS=['orient','ratio','mode','cropB','cropT','name','type','loc','city','dir','size','print','bg','ac','cName','cVal','fa','outW','wmOn','wmText','wmO','wmS','hid'];
+function getSettings(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});return o}
+function setSettings(o){IDS.forEach(i=>{if(!(i in o))return;const e=$(i);if(e.type==='checkbox')e.checked=!!o[i];else e.value=o[i]});hidEdited=true}
+function app15(tag,body){
+ const h=new TextEncoder().encode(tag+'\0'),len=2+h.length+body.length,o=new Uint8Array(2+len);
+ o[0]=0xFF;o[1]=0xEF;o[2]=len>>8;o[3]=len&255;o.set(h,4);o.set(body,4+h.length);return o;
+}
+function origBytes(){return new Promise(res=>{
+ const s=Math.min(1,2000/img.naturalWidth),c=document.createElement('canvas');
+ c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ c.toBlob(async b=>res(new Uint8Array(await b.arrayBuffer())),'image/jpeg',.88);
+})}
+async function buildExtra(){
+ const segs=[app15('HSRSET',new TextEncoder().encode(JSON.stringify(getSettings())))];
+ const ob=await origBytes(),CH=60000,total=Math.ceil(ob.length/CH);
+ if(total<=255)for(let i=0;i<total;i++){
+  const part=ob.subarray(i*CH,(i+1)*CH),body=new Uint8Array(part.length+2);
+  body[0]=i;body[1]=total;body.set(part,2);segs.push(app15('HSRORG',body));
+ }
+ return segs;
+}
+function readHSR(u8){
+ if(u8[0]!==0xFF||u8[1]!==0xD8)return null;
+ let p=2,set=null,total=0;const chunks=[],dec=new TextDecoder();
+ while(p+4<u8.length&&u8[p]===0xFF){
+  const m=u8[p+1];if(m===0xDA||m===0xD9)break;
+  const len=(u8[p+2]<<8)|u8[p+3];
+  if(m===0xEF){
+   const hdr=dec.decode(u8.subarray(p+4,p+11));
+   if(hdr==='HSRSET\0')set=JSON.parse(dec.decode(u8.subarray(p+11,p+2+len)));
+   else if(hdr==='HSRORG\0'){total=u8[p+12];chunks[u8[p+11]]=u8.subarray(p+13,p+2+len)}
+  }
+  p+=2+len;
+ }
+ if(!set)return null;
+ const ok=total>0&&chunks.length===total&&Array.from(chunks).every(Boolean);
+ return{set,orig:ok?new Blob(chunks,{type:'image/jpeg'}):null};
+}
+$('dl').onclick=()=>{
+ if(!img){alert('ابتدا عکس را انتخاب کنید');return}
+ cv.toBlob(async bl=>{
+  let out=bl;
+  try{
+   const u8=new Uint8Array(await bl.arrayBuffer());
+   const meta=injectMeta(u8,'تابلو '+$('name').value,$('hid').value,'کانون تبلیغات هه‌ساره',await buildExtra());
+   out=new Blob([meta],{type:'image/jpeg'});
+  }catch(e){console.error(e)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(out);
+  a.download=($('name').value||'billboard')+'.jpg';document.body.appendChild(a);a.click();a.remove();
+ },'image/jpeg',.93);
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('hid').value);$('copy').textContent='کپی شد ✓'}catch(e){$('hid').select();document.execCommand('copy')}setTimeout(()=>$('copy').textContent='کپی متن جایگزین',1500)};
+$('regen').onclick=()=>{hidEdited=false;draw()};
+$('hid').addEventListener('input',()=>{hidEdited=true});
+$('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ let src=f,note='';
+ try{
+  if(/jpe?g/i.test(f.type)||/\.jpe?g$/i.test(f.name)){
+   const r=readHSR(new Uint8Array(await f.arrayBuffer()));
+   if(r){
+    setSettings(r.set);
+    if(r.orig){src=r.orig;note='✓ اطلاعات و عکس اصلی از فایل خوانده شد؛ می‌توانید ویرایش کنید.'}
+    else note='اطلاعات خوانده شد ولی عکس اصلی داخل فایل نبود؛ بهتر است عکس اصلی را دوباره انتخاب کنید.';
+   }
+  }
+ }catch(err){console.error(err)}
+ const i=new Image();i.onload=()=>{img=i;draw();$('note').textContent=note};i.src=URL.createObjectURL(src);
+});
+document.querySelectorAll('input:not(#file),select').forEach(el=>el.addEventListener('input',draw));
+(document.fonts?document.fonts.load("800 20px Vazirmatn","آ").catch(()=>{}):Promise.resolve()).then(()=>{
+ const w=cv.width=1600,h=cv.height=900;ctx.fillStyle='#d9dee7';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#8a94a6';ctx.font=`700 40px ${F}`;ctx.textAlign='center';ctx.fillText('پیش‌نمایش پس از انتخاب عکس',w/2,h/2);
+ autoHidden();
+ document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',draw);
+});
+</script>
+</body>
+</html>
